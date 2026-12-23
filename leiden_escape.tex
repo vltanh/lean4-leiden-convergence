@@ -23,21 +23,27 @@
 \newcommand{\OPT}{\mathrm{OPT}}
 \newcommand{\prob}{p_{k,h}}
 
-\title[Sharp worst-case waiting in Leiden]{Sharp worst-case waiting for subset optimality\\ in the Leiden algorithm}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\gain}{\Delta}
+\newcommand{\vc}{\operatorname{vc}}
+\newcommand{\pr}{\mathbb P}
+\title[Sharp convergence bounds for Leiden]{Sharp convergence bounds for Leiden\\ under CPM and modularity}
 \date{December 23, 2026}
 \begin{document}
 \begin{abstract}
-How long can Leiden return a partition that still admits a profitable
-group move? At fixed resolution and temperature, the worst expected
-wait from singleton initialization on $n$-vertex graphs is
-$n^{\Theta(n)}$. This holds even for connected unweighted graphs and
-even when the missed gain is quadratic. We prove matching dependence
-on temperature, and bounds in terms of degeneracy and cycle rank.
-The lower construction can be attached to any prescribed connected
-graph. A separate seven-vertex example gives an exact escape law and
-over $10^{21}$ expected iterations at resolution $1/2$ and temperature $0.01$.
-We also prove coNP-completeness of recognition at every fixed rational
-resolution, resolving the corresponding Seidel switching question.
+How long can Leiden repeatedly miss a profitable group move?
+From singleton initialization, the largest expected wait for subset
+optimality on $n$ vertices is $n^{\Theta(n)}$ for both CPM and
+modularity at fixed positive temperature. On graphs of bounded
+degree, fixed-resolution CPM takes polynomially many iterations
+in expectation, yet modularity can take exponentially many.
+For modularity we determine the worst-case exponent up to constant
+factors as the maximum or average degree budget varies. On a planar
+bipartite family with just three hubs, even exponentially many
+independent restarts can all miss the same fixed improvement with
+probability tending to one. We also give sharp temperature dependence
+and prove coNP-completeness of CPM subset-optimality recognition
+at every fixed rational resolution in $(0,1)$.
 \end{abstract}
 \maketitle
 
@@ -86,11 +92,37 @@ already have selected a small collection of target vertices. Bounding
 both events closes the gap between exponential and factorial-scale
 waiting. The argument controls the entire hierarchy by its first level.
 
+The most pronounced difference between the objectives occurs in
+sparse graphs. At fixed positive temperature, applying
+Theorem~\ref{thm:local} and
+Theorems~\ref{thm:budget}--\ref{thm:hubs} gives the following
+comparison. Entries are worst-case expectations on connected
+graphs from singletons, with fixed CPM resolution in $(0,1)$.
+\[
+\begin{array}{lcc}
+\toprule
+\text{Graph family} &\text{CPM}&\text{Modularity}\\
+\midrule
+\text{Unrestricted}& n^{\Theta(n)}& n^{\Theta(n)}\\
+\text{Maximum degree at most a large fixed constant}
+   &n^{O(1)}&\exp(\Theta(n))\\
+\text{Vertex cover at most three} &n^{O(1)}&\exp(\Theta(n))\\
+\bottomrule
+\end{array}
+\]
+In particular, the large degrees in a star-shaped example can be
+removed while retaining an exponential lower bound on the expectation.
+The fixed cap proved here is deliberately large. Finding a small cap,
+or proving a faster rate for low maximum degree, remains open.
+
 Section~\ref{sec:seven} gives a small exact example. Section~\ref{sec:sharp}
 proves the lower bound mechanism. Sections~\ref{sec:cliques}--\ref{sec:rates}
 give a different obstruction based on symmetry. Sections~\ref{sec:upper}
 and~\ref{sec:extensions} prove the general upper bound and finish
-Theorem~\ref{thm:worst}. Section~\ref{sec:hard} concerns recognition.
+Theorem~\ref{thm:worst}. Section~\ref{sec:hard} concerns CPM recognition.
+Sections~\ref{sec:mod}--\ref{sec:moddense} develop the modularity
+bounds. The number of iterations is a property of the sampling
+law specified below. It is distinct from elapsed time in software.
 
 \section{Model and elementary facts}\label{sec:model}
 For disjoint sets let $w(A,B)=E(A,B)-\gamma |A||B|$, where $E(A,B)$
@@ -1124,6 +1156,970 @@ randomized algorithms. The explicit lower bounds above apply even
 with exact real sampling, without a complexity assumption.
 \end{proof}
 
+\section{Modularity and the number of edges}\label{sec:mod}
+We now change the objective. The CPM proof bounds the size of a locally
+stable community using degeneracy. This fails for modularity. For example,
+even when every edge meets one of three hubs, a community can contain
+a linear number of vertices whose choices all matter for a single move.
+
+Write $M=2m>0$, $d_i$ for vertex degrees, and $\vol(X)=\sum_{i\in X}d_i$.
+Use standard modularity at resolution one~\cite{newman} and set
+\[
+ Q=\sum_{A\in\Pp}\left(\frac{e(A)}m-
+ \left(\frac{\vol(A)}{M}\right)^2\right),\qquad
+ H=mQ,\qquad w_{ij}=A_{ij}-\frac{d_i d_j}{M}.
+\]
+For distinct vertices $A_{ij}$ denotes adjacency. Within-block pair
+sums of $w$ equal $H$ up to a constant. Use the iteration in
+Section~\ref{sec:model}, replacing interactions throughout, including
+eligibility, by the corresponding sums of $w$. Use sampling weights
+$\exp(\lambda\Delta H)$ with $\lambda\ge0$. Thus $\lambda=1/\theta_H$
+for temperature in $H$ units, and $\lambda=1/(m\theta_Q)$ for temperature
+in $Q$ units. A fixed temperature in one convention usually changes with
+graph size in the other. We specify both.
+
+\begin{theorem}[Degree budgets]\label{thm:budget}
+There are absolute constants $D_0,n_0$ such that for $D_0\le D\le n$
+and $n\ge n_0$, over connected simple $n$-vertex graphs with maximum
+degree at most $D$, the worst expected time from singletons satisfies
+\begin{align*}
+ \log\sup_G \E_G\tau &= \Theta(n\log D+n/\theta_H)
+            &&\text{in $H$ units},\\
+ \log\sup_G \E_G\tau &= \Theta(n\log D+1/\theta_Q)
+            &&\text{in $Q$ units}.
+\end{align*}
+These estimates are uniform in both parameters, including infinite
+temperature. They hold also with an average-degree budget in place of
+the maximum-degree budget, or if disconnected graphs are allowed.
+The lower examples can have diameter $O(\log n)$.
+\end{theorem}
+
+\begin{theorem}[A fixed maximum degree]\label{thm:finite}
+Already for maximum degree at most $450\,000$ the worst
+expectation over connected graphs at any fixed positive temperature is
+$\exp(\Theta(n))$. More precisely its logarithm is $\Theta(n+n/\theta_H)$
+or $\Theta(n+1/\theta_Q)$, uniformly in temperature. The configurations
+responsible for the lower bound admit a single move with a constant
+positive gain in $Q$.
+\end{theorem}
+
+The degree in Theorem~\ref{thm:finite} is sufficient. Its optimal value is unknown. The proof pays for a rare initial order. It does not
+assert a typical exponential delay under a degree cap. The next result
+on three hubs gives a different probability guarantee.
+
+\begin{theorem}[Three hubs and restarts]\label{thm:hubs}
+On connected bipartite planar graphs with minimum vertex cover three
+there are examples where, with probability $1-\exp(-\Omega(n))$, all
+outputs through $\lfloor\exp(cn(1+\lambda))\rfloor$ iterations coincide
+and still miss a constant improvement in $Q$. The assertion holds
+simultaneously for $\lfloor\exp(c'n)\rfloor$ independent restarts
+with sufficiently small $c,c'>0$. For every fixed vertex cover bound
+at least three the worst expected time therefore has the same order
+on the logarithmic scale as in Theorem~\ref{thm:finite}.
+\end{theorem}
+
+\subsection{A sparse upper bound without any degree cap}
+Let $N$ be the number of nonisolated vertices. Isolates remain in their
+singleton communities. We prove the instance bound
+\begin{equation}\label{eq:sparseupper}
+ \log(1+\E\tau)=O\big(N\log(1+M/N)+N\lambda\big).
+\end{equation}
+The argument counts many admissible orders even when no two vertices
+have identical neighborhoods. A single prescribed order would introduce
+an unnecessary factorial.
+
+As in Theorem~\ref{thm:upper}, each iteration terminates almost surely.
+There are at most $4m^2$ strict moves since $-m\le H\le m$ and all
+differences are multiples of $1/M$. If the first phase makes no move
+and the input fails subset optimality, take the same inclusion-minimal
+improving set $X$ as in the proof there. Require all outsiders in its
+parent to visit first and stay. This relative-order event costs at most
+$2^N$ in reciprocal probability. Let the first vertex of $X$ stay and
+grow its block $Y$ by taking any next vertex with nonnegative interaction
+with $Y$. All proper nonempty prefixes are eligible and every internal
+cut of $X$ has positive interaction. At each step the competing targets
+other than staying are singleton neighbors. The probability of all
+prescribed actions conditional on any such order is at least
+\[
+ \prod_{i\ \mathrm{in\ the\ parent}}\frac{e^{-\lambda}}{1+d_i}
+ \ \ge\ e^{-N\lambda}(1+M/N)^{-N}.
+\]
+
+\smallskip\noindent\textbf{How many next vertices are possible?}
+At a growing prefix let $a=\vol(Y)$ and $r=|X\setminus Y|>0$.
+Define $\delta$ as the minimum of $1$ and the strictly positive
+fractional parts of $da/M$ for $1\le d\le\lfloor4M/r\rfloor$.
+Write $P$ for the vertices still available with nonnegative interaction,
+and $W=\sum_{i\in P}d_i$. At least $3r/4$ remaining vertices have
+degree at most $4M/r$. Each such vertex outside $P$ has deficit at
+least $\delta$, since its edge count into $Y$ is integral. This
+includes integral thresholds, where a negative score costs at least
+one. Positive total interaction gives
+\[
+ W\ge |P|,\qquad W\ge(3r/4-|P|)\delta,\qquad W\ge r\delta/4 .
+\]
+Consider an auxiliary order rule choosing $i\in P$ with probability
+$d_i/W$. At each step the uniform-order probability of the chosen
+vertex divided by this auxiliary probability is $W/(rd_i)\ge
+\delta/(4d_i)$. The seed is uniform for both laws. We lower bound the
+product of the ratios on every auxiliary path, then sum over paths.
+
+\smallskip\noindent\textbf{Small deficits cannot recur too often.}
+List the $\ell=|X|-1$ values of $\delta$ on a path in increasing
+order as $\delta_{(i)}$. Then
+\[
+ \delta_{(i)}\ge (i/(4M))^2 \qquad (1\le i\le\ell).
+\]
+Indeed, for fixed $d$ and $a=0,\ldots,M-1$, the positive residues
+$da\bmod M$ up to $q$ occur at most $q$ times. They are multiples
+of $\gcd(d,M)$, each with that multiplicity. Prefix volumes are
+distinct. Among the first $i$ ranked values, discard steps with
+$r\le i/2$, at most $i/2$ steps. If $\delta_{(i)}<1$, every other
+one uses some $d\le8M/i$ and a positive residue at most
+$q=M\delta_{(i)}$. Consequently $i/2\le(8M/i)q$. The case
+$\delta_{(i)}=1$ is immediate.
+
+The product of the deficits is at least
+$(\ell!/(4M)^\ell)^2$. Its negative logarithm is
+$O(N\log(1+M/N))$ by $\ell!\ge(\ell/e)^\ell$ and
+$\ell\log(N/\ell)\le N/e$. The product of chosen degrees is at
+most $(1+M/N)^N$. Combining the two costs, the successful order and
+moves have probability at least the exponential of the negative
+right side of~\eqref{eq:sparseupper}, up to an absolute factor in
+the exponent. The next level forces a strict improvement. Geometric
+domination of at most $4m^2$ waits proves~\eqref{eq:sparseupper}.
+For an average-degree bound use monotonicity of
+$x\log(1+M/x)$ and $N\le n$. In normalized units $N\lambda\le
+2/\theta_Q$. A graph with vertex cover size $h$ has $m\le hn$.
+This proves all the claimed upper bounds.
+
+\section{Three hubs suffice for an exponential delay}\label{sec:three}
+Take hubs $a,b,c$ without edges between them. Every other vertex
+has the neighborhood indicated below. There are no further edges.
+The last row gives the intended parent of each class. Parents
+$A,B,C$ contain $a,b,c$ respectively.
+\[
+\begin{array}{lccccc}
+\toprule
+\text{Class}&L_a&L_b&L_c&T&U\\
+\midrule
+\text{Neighborhood}&\{a\}&\{b\}&\{c\}&\{a,c\}&\{a,b\}\\
+\text{Size}&6k&k&15k&2k&7k\\
+\text{Parent}& A&B&C&A&B\\
+\bottomrule
+\end{array}
+\]
+This is a connected bipartite graph on $31k+3$ vertices. Bundles of
+internally disjoint paths of length two join $a$ to $b$ and $a$ to
+$c$, giving a planar drawing. The hubs cover all edges and three
+disjoint pendant edges certify minimality. In units of $k$ the hub
+degrees are $(15,8,17)$, the parent volumes $(25,23,32)$ and
+$2m/k=80$.
+
+\subsection*{Which moves can help?}
+Any cut of a parent separates a set of nonhubs from its hub.
+Each separated vertex contributes at least $1-2(32/80)>0$
+to this cut. Hence splitting off cannot help, and all refinement
+targets are eligible. A set of nonhubs alone gets at most one external
+edge per vertex. For shared vertices, the only adjacent external
+parent has larger volume than their original parent ($32>25$ for
+$T$ and $25>23$ for $U$). Thus no move of nonhubs helps.
+
+For a move taking the hub, let $xk$ shared vertices and $yk$ private
+leaves stay behind. Write $v,v'$ for source and destination volumes
+in units of $k$, and $j k$ for edges from the moving set to its
+destination. Direct subtraction gives
+\[
+ 80\gain H/k=80(j-x-y)-(v-2x-y)(v'-2x-y).
+\]
+For $A\to B$ we have $j=7$, hence
+\[
+ \boxed{80\gain H/k=1-4(x-2)^2-32y-4xy-y^2.}
+\]
+A gain requires $x>3/2$. Leaving precisely $T$ behind gains
+$k/80$ in $H$, or exactly $1/3200$ in $Q$.
+
+For $A\to C$, $B\to A$ and $C\to A$ the values of $j$ are
+$2-x$, $7-x$ and $2$, respectively, with $x=0$ for $C$.
+The expression is maximized at $x=y=0$, since $v+v'<80$.
+The respective maxima are $-640,-15,-640$. Between $B$ and $C$
+there is no edge, so a move is worse than splitting off.
+This exhausts the destinations and also proves singleton stability.
+
+\subsection*{Entry with exponentially small failure probability}
+Generate the initial queue by independent uniform priorities on
+$[0,1]$. For each of the five classes and all $p$, the number
+visited by time $p$ is within $\epsilon k$ of $p$ times its size
+except on an event of probability $e^{-\Omega_\epsilon(k)}$.
+Indeed use a grid of mesh at most $\epsilon/40$, the binomial
+Hoeffding bound at its points with tolerance $\epsilon k/2$, and
+monotonicity between points.
+
+We claim that each nonhub joins its intended hub on its visit and
+that a hub can at worst exchange a single early partner for a private
+leaf. During the initial pass the three blocks then have volumes,
+divided by $k$, within $O(\epsilon+1/k)$ of
+\[
+ 15+10p,\qquad 8+15p,\qquad 17+15p .
+\]
+The error includes at most three passive partners and three abandoned
+vertices. These formulas prove the claim inductively. Each shared
+visitor prefers the adjacent hub of smaller volume, since each
+offers one edge. The volume gaps are at least two in the indicated
+units. Private leaves prefer their sole neighbor. These scores are
+positive, and removing the visitor itself changes volumes by at most
+two unscaled units.
+
+For the hub visits, the limiting scores divided by $k$ against their
+own other members and the only potentially relevant rival are
+\[
+\begin{array}{ccl}
+\toprule
+\text{Hub}&\text{Own}&\text{Rival}\\
+\midrule
+ a& 6.125p & 4.1875p-1.5\quad (B)\\
+ b& 6.5p & \text{negative}\\
+ c& 11.8125p & 2p-17(15+10p)/80\quad (A)\\
+\bottomrule
+\end{array}
+\]
+All unlisted rival blocks have zero incident edges to the visitor
+under the induction invariant, up to bounded errors. The own score
+beats every rival hub block with a uniform positive margin. Take
+$\epsilon$ sufficiently small and $k$ large. If at least two nonhubs
+are present, their score exceeds one since each contributes at least
+$1-34/80$. A singleton alternative cannot win. With at most one
+member, an available private leaf is a best singleton and strictly
+beats any shared singleton. Thus a moving hub joins a private leaf.
+Only an early shared partner can be displaced.
+
+After the initial pass all blocks are within bounded error of the
+target. Displaced partners have been requeued as outside neighbors of
+their moving hubs. The strict volume and hub comparisons at $p=1$
+persist, so only displaced partners need to move and they all return.
+This proves entry for every tie rule.
+
+\subsection*{The first refinement controls every later level}
+Before the first strict move at a higher level, each node is a union
+of blocks of the first refinement. Within $A$, two nonhubs have
+strictly negative interaction. Consequently, each vertex of $T$
+that avoids the block of $a$ must end the first refinement as a
+singleton. It must have chosen to stay at its visit. If already
+merged it cannot qualify. The block of $a$ is always eligible and
+offers at least $1-2(25/80)=3/8$ in $H$.
+
+Even after conditioning on the order and the past, the probability
+of a qualifying stay at each visit is at most
+\[
+ p_\lambda=(1+e^{3\lambda/8})^{-1}.
+\]
+Here the test counts a singleton choosing to stay, whether or not
+it later gets absorbed. Repeated conditional expectation bounds the
+exponential moment of the number of such stays by the corresponding
+moment for $2k$ independent Bernoulli trials of parameter $p_\lambda$.
+An improvement requires more than $3k/2$ stays. Thus the per-iteration
+escape probability, including all levels, is at most
+\[
+ \exp\{-2kD(3/4\Vert p_\lambda)\}
+ \le \exp\{-2k[D(3/4\Vert 1/2)+3\lambda/32]\},
+\]
+where $D(z\Vert p)=z\log(z/p)+(1-z)\log((1-z)/(1-p))$.
+The last step uses the derivative $(3/8)(3/4-p_\lambda)$.
+
+A union bound, including the first refinement, proves persistence
+for $\lfloor\exp(c k(1+\lambda))\rfloor$ iterations with failure
+probability $e^{-\Omega(k)}$. Another union bound permits
+$\lfloor e^{c'k}\rfloor$ independent restarts with the same conclusion,
+for small enough $c,c'>0$. If refinement must merge whenever possible,
+the intended partition is absorbing. This follows because no $T$
+singleton can survive. Even an adaptive nonnegative inverse
+temperature at each visit preserves the bound with $\lambda=0$.
+
+For every sufficiently large order take $k=\lfloor(n-3)/31\rfloor$
+and add the remaining vertices as private leaves at $c$. This changes
+scaled coefficients by $O(1/k)$. The strict comparisons persist.
+On $0\le x\le1.4$ the gain polynomial is at most $-0.44$ before
+perturbation, uniformly in $y\ge0$. The same argument therefore uses
+a stay fraction $0.7$ and attraction $1/3$ for large $k$, and the
+missed gain tends to $1/3200$. This proves the lower bounds in
+Theorem~\ref{thm:hubs} and the $1/\theta_Q$ term of
+Theorem~\ref{thm:budget} without a maximum-degree restriction.
+
+\smallskip
+\noindent\textbf{Stopping consequence.}
+For fixed temperature, even a polynomial number of restarts and a
+polynomial number of unchanged outer iterations per restart miss a
+constant gain with probability $1-e^{-\Omega(n)}$ on this family.
+Only the flat outputs after completed iterations are being compared.
+
+
+\section{A framework for bounded-degree examples}\label{sec:cell}
+We give two choices of parameters. The first gives an explicit
+maximum degree independent of the order, the second the whole range
+of degree budgets. Both constructions are simple and connected.
+
+\subsection{Two copies of an expanding graph}
+For each sufficiently large $g$ there is a graph $F$ on the binary
+heap $1,\ldots,g$ containing its parent edges, with maximum degree
+at most $21$, average degree $20+o(1)$, and at least $|U|$
+edges leaving every set $U$ of size at most $g/2$.
+To see this, add the undirected edges of nine independent uniform
+permutations, deleting loops and duplicates. Fix $|U|=u\le g/2$.
+If at most $u$ of its $9u$ outgoing arcs leave $U$, one can mark
+$u$ arcs so that the other $8u$ stay inside. The probability for
+specified internal arcs is at most $(u/g)^{8u}$ by sampling
+without replacement within each permutation. The union bound is
+\[
+ \binom gu\binom{9u}u (u/g)^{8u}
+ \le [9e^2(u/g)^7]^u .
+\]
+Summed over $u$ this tends to zero by geometric domination since
+$9e^2/128<1$. Each permutation has equal numbers of arcs entering
+and leaving $U$. Hence more than $2u$ arcs cross. The expected
+total number of edges discarded is bounded independently of $g$
+by counting loops, two-cycles, coincidences between permutations
+and hits on heap edges. With probability tending to one at most
+$\sqrt g$ are discarded, enough for $u\ge\sqrt g$. For $u<\sqrt g$
+failure of expansion would place all images inside $U$ and at most
+$u$ other vertices. The union bound $\binom gu^2(2u/g)^{9u}$
+summed over these sizes tends to zero. This also proves the claimed
+average degree.
+
+Replace each vertex by a cell of $k$ ordinary hubs forming a clique.
+In each cell designate $p k$ hubs as connectors, with $p=1$ or $1/8$.
+Join the connector sets completely along edges of $F$. We use two
+copies, with $r=gk$ ordinary hubs apiece. In each copy add two
+adjacent seeds joined to the same two connectors of the root cell.
+Let $S$ and $B$ denote these copies including their seeds.
+Add $J$ edges between the ordinary hubs of the two copies. Use
+successive cyclic shifts starting at offset $k$ in cell order, with
+possibly a partial last matching. Our parameters have $J/r<k$.
+Thus no two root cells are linked and no vertex gets more than
+$\lceil J/r\rceil$ such edges.
+
+\begin{lemma}[Cost of separating hubs]\label{lem:round}
+If $h$ ordinary hubs are on the smaller shore of a cut of a copy,
+the cut between ordinary hubs costs at least $kh/2$ for $p=1$
+and $kh/25000$ for $p=1/8$.
+\end{lemma}
+\begin{proof}
+Round each cell to its majority, breaking ties arbitrarily. Let $e$
+be the total number of exceptions and $u$ the smaller rounded shore
+in cells. Then $h\le ku+e$. Within cells at least $ke/2$
+edges cross. For $p=1$, every pair of oppositely rounded adjacent
+cells with minority counts $x,y$ contributes
+$(k-x)(k-y)+xy\ge k^2/2$ since $(k-2x)(k-2y)\ge0$.
+Adding both contributions gives the first result.
+For $p=1/8$ use the weaker expansion $u/4$. For the number $C$
+of cut edges,
+\[
+ C\ge ke/2,\qquad C\ge p^2 k^2u/4-43ke .
+\]
+The second inequality counts
+rounded intercell edges and allows the loss of all edges incident to
+exceptions. Hence $kh\le(348/p^2+2)C$, which suffices.
+\end{proof}
+
+\subsection{The partition and its gain}
+Add an independent set $T$ of $t$ tips, each with $q$ neighbors
+in $S$, none in $B$, and total degree $d$. All remaining neighbors
+lie in private or cell-specific exterior cliques. The key parents are
+$A=S\cup T$ and $B$. Write
+\[
+ s=\vol(S),\quad b=\vol(B),\quad v=dt,\quad
+ F_A=(s+v)/M,\quad F_B=b/M,\quad
+ \Phi=J-qt-s(b-v)/M .
+\]
+An improving move must be detected while the two parents are intact.
+For any source of volume $y$, destination of volume $z$, and moved
+set of volume $u$, the gain in $H$ is
+\begin{equation}\label{eq:move}
+ G=\text{edges gained}-\text{edges lost}+u(y-z-u)/M.
+\end{equation}
+In particular moving $S$ together with $x$ tips to $B$ has gain
+\begin{equation}\label{eq:take}
+ G(x)=\Phi+x\big[q-d(s+b-v)/M\big]-d^2x^2/M .
+\end{equation}
+We choose $\Phi>0$ small and $d(s+b-v)/M>q$. The move taking all
+of $S$ is then profitable while taking all of $A$ loses.
+
+Here is the rounding comparison used below. Round all ordinary hubs
+of the source to their majority and both seeds to that same value,
+keeping the moved tips unchanged. Let $h$ be the number of ordinary
+exceptions and $e$ the number of seed exceptions. Subtract the
+ordinary cut in Lemma~\ref{lem:round} from the rounded gain. Subtract
+also at least $2e-2h$ for the seed cut, since each wrongly placed
+seed has two ordinary neighbors. Add back at most the number of
+noninternal incident edges of the $h$ exceptions, plus
+\[
+ (D_* h+3e)(y+z)/M ,
+\]
+where $D_*$ bounds ordinary hub degrees. Indeed the difference of
+the quadratic terms for two volumes $u,u'$ factors as
+$(u-u')(y-z-u-u')/M$, with the second factor bounded in absolute
+value by $(y+z)/M$.
+
+For destinations among $A,B,\varnothing$, the only rounded moves
+still to check are simple. A set of $x$ tips alone loses at least
+$(q-dF_A)x$. Splitting $S$ with $x$ tips off to a fresh block loses
+at least $(q-dF_A)(t-x)$ by taking the complementary cut. Moving
+$B$ to $A$ gives $G(t)$ by symmetry. Thus if $q>dF_A$ and $G(t)<0$,
+and the rounding comparison is strictly costly for any error, both
+parents have nonnegative internal cuts. The only possible strict
+improvement between them takes a majority of the ordinary hubs of
+$S$ to $B$, subject to~\eqref{eq:take} and the rounding cost.
+
+\subsection{Entering the partition and leaving it}
+Each seed pair can start its own block. Its first visitor prefers
+the other seed, of degree three, to an ordinary hub. Visiting their
+two common neighbors next gives two edges against any singleton's
+one, with negligible penalty for a sufficiently large graph.
+Finish both roots before visiting other cells. Visit cells by
+increasing tree depth, with connectors before ordinary nonconnectors
+in each depth. Each connector then has at least $pk$ neighbors
+present, and each nonconnector sees all its own connectors. We will
+check the margins for these comparisons in both constructions.
+
+A full depth order on the $2r$ ordinary hubs costs only $\exp(O(r))$
+in reciprocal probability. In a heap the fraction at distance $j$
+from the last depth is at most $2^{1-j}$. For example, assign each
+hub an independent uniform priority and reserve consecutive intervals
+of lengths $2^{-j-1}$ in depth order, dividing each into two equal
+parts for the two roles when needed. The negative log probability is bounded by
+$2r\log 2\sum_{j\ge0}(j+2)2^{1-j}$. Fixed initial seed and root
+visits can be specified separately. Equivalently pay only for the
+roles of the first two neighbors, leaving the rest of each root free.
+
+Once entered, look at the very first strict change concerning these
+parents. No level can separate a block of the first refinement. An
+improving set containing $x$ tips and omitting $h$ hubs therefore
+allows at most
+\begin{equation}\label{eq:charge}
+ x+\ell h
+\end{equation}
+nonsingleton tips, where $\ell$ bounds the number of tips incident
+to a hub. Indeed a nonsingleton tip must have an adjacent ordinary
+hub in its block. Two tips cannot merge, and joining an existing
+block needs an edge. Every nonsingleton tip outside the moved set
+can therefore be charged to an omitted hub. A final singleton tip
+had to choose to stay at its visit, and was available as a target
+throughout. We will only use these as necessary conditions on histories.
+
+For $p=1$ we need a numerical bound. Do not divide the intervals.
+A random cell has distance $J_*$ from the last level with
+$\Prb(J_*\ge j)\le2^{1-j}$ for $j\ge1$, so $\E J_*\le2$.
+Thus the negative log probability for both copies is at most
+$6r\log 2$. This still bounds the schedule cost on the remaining
+cells after specifying the two roots separately.
+
+\section{An explicit absolute maximum degree}\label{sec:fixed}
+We first prove Theorem~\ref{thm:finite}. These intentionally generous
+constants separate the price of entry from the waiting time. Use
+\[
+ L=120,\quad d=500,\quad k=20000,\quad p=1,\quad
+ t=Lr,\quad q=4,\quad J=jr,\qquad j=2250 .
+\]
+For each of $L$ rounds introduce one tip at each cyclic index, joined
+to the four consecutive ordinary hubs of $S$ beginning there. Each
+hub then has $\ell=4L$ tip neighbors. Give each tip $d-4$ private
+exterior cliques with one edge to one vertex of each clique. The
+cliques will have between $35$ and $42$ vertices.
+
+\subsection*{Choosing the volume}
+Put $\sigma=21k-1+j+4L$ and $\rho=21k-1+j$. Then $s/r\to\sigma$
+and $b/r\to\rho$ by the average degree of $F$. Choose $M/r$ tending to
+\[
+ \mu=\frac{\sigma(\rho-dL)}{j-4.01L}.
+\]
+This gives $\Phi/t\to0.01$. To realize the limit, the average
+exterior contribution $u(u-1)+1$ per clique of size $u$ must tend to
+\[
+ \frac{\mu-\sigma-\rho-dL}{(d-4)L}.
+\]
+It lies strictly between $1439$ and $1440$. Mix the
+two consecutive sizes $38,39$ bracketing it in the required proportions.
+All sufficiently large orders occur. If $\bar u$ is the resulting
+mean size, choose $g$ by rounding down
+$(n-4)/(k(2+L+(d-4)L\bar u))$. Start with the required proportions
+rounded to integer counts and distribute the bounded remaining
+discrepancy by unit changes in distinct clique sizes. The discrepancy
+is bounded independently of $g$, so the limiting volume is unchanged.
+
+Direct substitution, with strict slack at the limit, gives for all
+large $g$
+\[
+ .005t\le\Phi\le .02t,\quad
+ 2.4<dF_A,dF_B<2.8,\qquad d(s+b-v)/M>4.5 .
+\]
+The maximum degree is at most $22k-1+j+4L<450\,000$.
+The root cell has at most twenty adjacent cells since the heap root has
+two children, leaving room for the two seed edges. In the rounding comparison
+the errors before subtracting the two cuts cost at most
+$(2250+480+450000\cdot6/d)h+e/10\le8200h+e/10$.
+Consequently the actual gain is at most the rounded one minus
+$1700h+3e/2$. In particular every nontrivial internal cut of
+either parent costs more than one. A clique has at most one edge
+to either parent, and its whole interaction with each is negative by
+its volume. Proper clique cuts cost more than one as $g$ grows.
+Different cliques have no edges between them. Thus no exterior move
+is profitable. The only improvements have
+\begin{equation}\label{eq:finitecheck}
+ 0<.02t-.5x-1700h .
+\end{equation}
+The missed move $S\to B$ has $Q$ gain $2\Phi/M$ bounded away from
+zero. Its limit is $2.4/\mu$, about $2.77\cdot10^{-8}$.
+
+\subsection*{Paying for entry}
+Allow the exterior cliques to be visited in any order. A clique
+seeds internally since ordinary clique vertices have lower degree
+than a tip, and the contact vertex has only one external edge.
+Once a pair has formed, every new member sees at least two edges
+to it with vanishing penalty. A passive partner stays. Hence each
+clique forms independently of the interleaving.
+
+In the relative core order require all ordinary hubs and seeds
+before all tips, and use the depth schedule of Section~\ref{sec:cell}.
+For a nonroot hub the intended score is at least $k-450000(3/d)$,
+whereas the rival offers at most $j$ and singletons at most one.
+The two roots have no edges between them. Their fixed orders,
+including the initial seed choices, cost $\exp(o(r))$ since $k$
+is fixed. A tip then gets at least $4-2.8>1$ at $A$, and at most
+one elsewhere. No requeued node can change this partition.
+The reciprocal price of putting hubs and seeds before tips is
+$\binom{2r+4+t}{2r+4}\le\exp(10.4r)$ for large $r$, by
+$\binom ab\le(ea/b)^b$. Together with the depth bound and the
+fixed prefix, entry has probability at least $\exp(-15r)$.
+
+\subsection*{A larger price for escape}
+By~\eqref{eq:charge} and~\eqref{eq:finitecheck} over $90\%$ of
+tips must stay. At each singleton tip's visit the total interaction
+with its parent is at least $4-2.8$, and at most four blocks have
+an edge to it. All are eligible, so one offers at least $1/4$.
+A skipped visit counts as a failure. Put $w=e^{\lambda/8}$.
+The conditional probability of a stay is at most $(1+w^2)^{-1}$.
+If $Z$ counts stays over the $t$ visits, repeated conditioning yields
+\[
+ \E(3w)^Z\le (11/5)^t,\qquad
+ 1+\frac{3w-1}{1+w^2}\le 11/5 ,
+\]
+the latter by completing the square. With $t=10a$, $a=12r$, the
+escape probability per iteration is at most
+\[
+ \left(\frac{(11/5)^{10}}{(3w)^9}\right)^a
+ \le \exp[-a(3/2+\lambda)] .
+\]
+For the last inequality use $(11/5)^{10}/3^9\le(7/10)^5
+\le e^{-3/2}$ and $w^9\ge e^\lambda$.
+This includes the first refinement on entry. Summing the geometric
+lower bound on survival and paying for entry gives
+$\E\tau\ge\exp[r(3+12\lambda)]$. Here $r=\Theta(n)$ and
+$m=\Theta(n)$. This proves Theorem~\ref{thm:finite}. Its expectation
+bound also holds in the sense of an infinite wait if one forbids
+staying whenever another target is available, since then the
+necessary stays are impossible.
+
+\section{Matching the dependence on the degree budget}\label{sec:budget}
+The explicit construction already proves exponential waiting at a
+fixed maximum degree. To obtain the additional $\log D$ factor we
+increase the number of hub neighbors per tip. Even if most tips
+must stay, their choices could be cheap if the hubs have already
+coalesced. We bound the cost of that earlier coalescence within
+individual cells.
+
+\subsection{A graph at every scale}
+Take $d_0=10^9$, $\eta=1/(100d_0)$ and $p=1/8$.
+Let $k$ be a sufficiently large multiple of $10^{11}$, with
+$k\le n/(100d_0)$. Put $g=\lfloor n/(10d_0 k)\rfloor$.
+We can and do require $g$ above the threshold for $F$ by reducing
+the constant in the upper constraint on $k$ if necessary. Take
+\[
+ t=\eta gk,\qquad q=k,\qquad d=d_0 k.
+\]
+Each cell of $S$ has $\eta k$ tips, each adjacent to all its ordinary
+hubs. Write $H_0=1+\bar d_F/64\in[1,1.68]$ using the actual average
+degree of the heap graph. Per cell add $f=10(d_0-1)$ exterior cliques,
+each of order
+\[
+ u=\left\lfloor k\sqrt{\frac{4d_0H_0}{3f}}\right\rfloor
+ \quad\text{so}\quad k/4<u<k/2 .
+\]
+In each clique join the first $k/10$ vertices to all tips of the
+associated cell. The tip degrees are exactly $d$. Use the remaining
+vertices for a binary heap tree attached by one edge to one exterior
+clique. There is room since $n\ge10d_0gk$ and $u<k/2$.
+Treat each exterior clique, including its tree if present, as a separate
+exterior component. The resulting graph is connected, has diameter
+$O(\log n)$, and maximum degree at most $d_0 k$.
+
+For $0\le J\le r\lfloor 3k/d_0\rfloor$ choose the subsequent
+intercopy edges as in Section~\ref{sec:cell}. Uniformly in this range,
+with volumes normalized by $gk^2$,
+\begin{align*}
+ s/(gk^2)&=H_0-1/k+\eta+J/(gk^2)+10/(gk^2),\\
+ b/(gk^2)&=H_0-1/k+J/(gk^2)+10/(gk^2),\\
+ v/(gk^2)&=1/100,\\
+ M/(gk^2)&=\tfrac43 d_0H_0+O(1)+O(d_0/k).
+\end{align*}
+The seed contribution in either copy is ten, from five edges.
+For the last line the exact additional exterior terms, beyond
+$s+b+v$, are $gf u(u-1)+(d-k)t$ and twice the number of tree
+vertices. In particular the absolute error in the last line is at
+most $10+60d_0/k$. These estimates imply, with room to spare,
+\[
+ .7/d_0<F_A,F_B<.8/d_0,\qquad
+ d(s+b-v)/M>1.4k,\qquad M\le3d_0gk^2 .
+\]
+
+\subsection{Tuning the gain and checking the moves}
+At $J=0$, $\Phi<0$. At the other endpoint
+$J/(gk^2)\ge3/d_0-1/k$ while
+$qt/(gk^2)=\eta$ and $s(b-v)/(Mgk^2)<1.4/d_0$.
+When adding one edge, $s,b,M$ increase by $1,1,2$. Consequently
+\[
+ \Phi(J+1)-\Phi(J)
+ =1-\frac{(s+b-v+1)M-2s(b-v)}{M(M+2)}\in(0,1].
+\]
+Stop at the first crossing of $10^{-8}gk$. For all large $k$ this gives
+\begin{equation}\label{eq:fine}
+ 10^{-8}gk\le\Phi\le2\cdot10^{-8}gk .
+\end{equation}
+The resulting missed $Q$ gain is $\Omega(1/k)$. Tuning on this
+scale matters because one omitted hub can shelter $\eta k$ tips.
+
+Ordinary hub degrees are at most $7k$. For internal moves or a
+fresh destination the rounding errors before the two cuts are at
+most $(4/d_0+\eta+7\cdot6/d_0)kh+e/10\le kh/10^6+e/10$.
+By Lemma~\ref{lem:round} the actual gain is at most the rounded
+one minus $kh/30000+3e/2$ for large $k$.
+The results of Section~\ref{sec:cell} apply. In particular
+$G(t)\le\Phi-.4kt<0$. The only improvements involving just the
+two parents must satisfy
+\begin{equation}\label{eq:errors}
+ .4kx+kh/30000 < 2\cdot10^{-8}gk .
+\end{equation}
+
+Exterior activity cannot invalidate this conclusion. Every exterior
+vertex has nonpositive interaction with $A$ and with $B$. Indeed
+a clique vertex has degree at least $u-1$ and at most $\eta k$
+edges to $A$. A fresh destination therefore dominates entry into
+either parent. With strict decisions, different exterior components
+can never combine, since their interaction is negative.
+A piece of $B$ gains no edges externally. A piece of $A$ containing
+at least half the ordinary hubs has nonpositive interaction with
+each exterior vertex, since its volume is at least $gk(k-1)/2$,
+$M\le3d_0gk^2$ and $(u-1)(k-1)/(6d_0k)>\eta k$.
+With a minority of hubs, splitting off already loses at least
+$.2kx$ for $x$ moved tips by rounding to the tips alone. An exterior
+component offers at most $kx/10$ edges. These arguments hold for
+arbitrary unions within an exterior component and at every level.
+
+\subsection{Cost of entry}
+Require the exterior cliques to visit first, then the remaining tree
+vertices, then the two copies, and finally the tips. This costs at
+most $4^n$ in reciprocal probability. In the clique carrying the
+tree, put two ordinary vertices without contacts or the bridge
+first in its relative order. This has constant cost. In each clique
+the first visitor chooses internally, since the tip degree exceeds
+all clique degrees. A pair attracts every subsequent visitor, its
+members stay on ties, and adding to a block of size $l$ inside the
+clique offers at least $l(1-k^2/M)$, above one for $l\ge2$.
+The tree cannot reach the tips.
+
+Use the seed and depth order of Section~\ref{sec:cell}. Only the
+first two neighbors need be specified in either root, followed by
+the rest of both root cells in arbitrary order. The two seeds
+have degree three. A root visitor sees no intercopy rival in a
+nontrivial block and has at least two neighbors in the root block
+after its first two connectors have joined. At size $l\ge4$ the
+score is at least $l-2-49k^2l/M>1$. Elsewhere an ordinary hub
+obtains at least $k/8-7k(3/d_0)>4k/d_0+1$ against its own block.
+The initial seed and root scheduling can be imposed at cost
+$\exp(O(n))$, for instance by requiring the two root cells first
+among the hubs, which costs at most $2^{2r+4}$ apart from a
+polynomial factor for the distinguished vertices. The same
+exponential bound holds for the depth order. A tip then scores
+at least $.2k$ against $A$ and at most $k/10$ elsewhere.
+Revisits preserve these two parents by the move checks. Hence
+entry probability is at least $\exp(-C n)$ with $C$ absolute.
+
+\subsection{The probability of a successful refinement}
+Fix the first refinement order of $A$. Equations~\eqref{eq:charge}
+and~\eqref{eq:errors} imply that the number of nonsingleton tips
+is at most $x+\eta k h<.01t$ for all sufficiently large $k$.
+At least half the cells have at least $\eta k/2$ final singleton
+tips. Consider one such cell. For a current block $U$ let $a_U,b_U$
+count its ordinary hubs and tips \emph{of this cell only}, and put
+\[
+ l_U=d\vol(U)/M,\qquad z_U=a_U-l_U .
+\]
+Call it useful in this cell if $a_U\ge1$, $b_U\le a_U$ and
+$l_U\le15a_U/16$. Then $z_U\ge a_U/16$. Since
+$\sum l_U\le.8k$ and $\sum b_U=\eta k$, useful blocks contain at
+least $k-\eta k-(16/15)(.8k)>.14k$ of this cell's hubs.
+At a singleton tip visit all these blocks are eligible and offer $z_U$.
+
+Let $Z=\sum_{\rm useful}\exp(\lambda z_U)$,
+$h_0=\max((\log k)/128,\lambda/16)$, and $c_0=(\log k+\lambda)/256$.
+If all visits of this cell's surviving tips have $Z\ge e^{h_0}$,
+each stay has conditional probability at most $e^{-h_0}\le e^{-c_0}$.
+
+Otherwise consider a visit with $Z<e^{h_0}$. Then
+$\lambda/16<(\log k)/128$ and $Z<k^{1/128}$.
+The useful blocks have fewer than $k^{1/128}$ distinct roots.
+Since only $k/8$ hubs are connectors, more than $.01k$ earlier
+nonconnector visitors from this cell must have joined these roots.
+A nonconnector has no neighbors in $A$ outside its own cell's hubs
+and tips. Its earlier score to a block with such a root is therefore
+at most $a_U+b_U\le32z_U$ for the later useful block $U$.
+Thus the total weight to those roots was at most $Z^{32}<k^{1/4}$.
+Its denominator was at least $\eta k/2$ from the permanently singleton
+tips of this cell, each offering a nonnegative score.
+The conditional probability of hitting the indicated roots in these
+circumstances is at most $2k^{-3/4}/\eta\le k^{-1/2}\le e^{-c_0}$
+for all large $k$.
+
+\smallskip\noindent\textbf{Counting the guesses across cells.}
+A separate arbitrary subset of global roots per cell would introduce
+an unwanted factor depending on $g$. Instead guess, for each useful
+block at the low-$Z$ visit, one of the first local hubs to belong
+to it while it was nonsingleton. Ignore the first step at which it
+became nonsingleton with a local hub, losing at most two local hubs
+per useful block, including any passive partner. More than $.01k$
+nonconnector arrivals still qualify for large $k$. At each such
+earlier step use the test of hitting a \emph{currently nonsingleton}
+target containing a guessed local hub. Any such target is a subset
+of its later useful block, and two such targets cannot correspond to
+the same later block because only singletons move. Hence their total
+weight satisfies exactly the bound above. This test needs no knowledge
+of the eventual block or the time of the low-$Z$ visit.
+
+Guess a case per cell (including unused), the local representatives
+and $\lfloor\eta k/2\rfloor$ marked visitors per used cell. There
+are $\exp(O(gk))$ guesses since local vertex sets are disjoint.
+For marked tips require the current large-$Z$ test and a stay.
+For marked nonconnectors require the temperature inequality, current
+weight and denominator bounds, and a hit as specified. A skipped
+mark fails. Every escaping history passes one guess with at least
+$\eta gk/8$ marks. Conditioning in global visit order and summing over
+guesses bounds the per-iteration probability of any first change in
+the two parents by
+\[
+ \exp\{O(gk)-(\eta gk/8)c_0\} .
+\]
+The estimate holds through all subsequent levels and regardless of
+the tree's activity.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:budget}]
+Take $k$ the largest multiple of $10^{11}$ at most $D/C_*$,
+where $C_*$ is a sufficiently large absolute constant ensuring the
+heap size condition. Then $gk\ge n/(11d_0)$ and the maximum degree
+is at most $D$. By increasing the absolute $D_0$, the exponent saved
+in the escape estimate dominates both the guesses and the
+$\exp(Cn)$ reciprocal entry price. Geometric survival after entry
+gives $\log\E\tau=\Omega(n(\log D+\lambda))$. The move of gain
+$\Phi$ is available throughout survival, including the first output
+if no escape occurs.
+
+For normalized temperature this supplies the $n\log D$ term.
+Separately use Theorem~\ref{thm:finite}, increasing $D_0$ if needed,
+to obtain $\Omega(1/\theta_Q)$. Taking the larger lower bound
+gives the claimed sum up to a factor two. All lower examples meet
+the maximum-degree bound, hence also the average-degree bound.
+\end{proof}
+
+\section{A dense example with constant entry probability}\label{sec:moddense}
+Here is a dense construction that supplies the $n\log n$ term.
+Its additional difficulty is that a visitor can have linearly many
+attractive choices. It adapts the independent-set argument of Section~\ref{sec:sharp}
+to degree-dependent interactions.
+
+Use five classes $E,T,S,P,R$ in this order with sizes
+$(8,1,22,21,1)k$. Put every edge between consecutive classes,
+no other cross edges, and make each class except $T$ a clique.
+The intended parents are $E$, $A=T\cup S$ and $B=P\cup R$.
+The degree vector is $(9k-1,30k,44k-1,44k-1,22k-1)$ and
+$2m=2016k^2-52k$. Put $s_k=2m/k^2$. In units of $1/s_k$,
+the pair interactions have the following limits.
+\[
+\begin{array}{c|rrrrr}
+ &E&T&S&P&R\\
+\hline
+E&1935&1746&-396&-396&-198\\
+T&1746&-900&696&-1320&-660\\
+S&-396&696&80&80&-968\\
+P&-396&-1320&80&80&1048\\
+R&-198&-660&-968&1048&1532
+\end{array}
+\]
+Diagonal entries refer to distinct vertices of the same class.
+All nontrivial parent cuts are positive. For $A$ the limiting cut
+polynomial for counts $(uk,xk)$ from $(S,T)$ is
+\[
+ 80u(22-u)+696[u(1-x)+(22-u)x]-900x(1-x).
+\]
+It is concave in $u$ with nonnegative endpoints, strictly positive
+away from trivial cuts. The endpoint factors retain strict margins
+after perturbing the coefficients by $O(1/k)$.
+
+\smallskip\noindent
+\textbf{Move check.}
+Measure gains in units of $k^2/s_k$. For $A\to B$ the limiting gain is
+\[
+ u[16-80(22-u)]+x[1392(u-22)-12168-900x].
+\]
+Taking $S$ alone increases $Q$ by an amount tending to
+$704/2016^2=11/63504$. Every improving move has $u>21.79$ and
+$x<0.04$ for large $k$. Indeed the coefficient of $x$ is uniformly
+negative and the coefficient of $u$ has its zero at $21.8$ in the
+limit. Then $x\le(22\cdot16+o(1))/(12168-o(1))$.
+
+For $A\to E$ the gain is convex in $u$. At zero it is
+$x(-444-900x)$, and at $22$ it increases in $x$ to a negative value.
+For $B\to A$ the polynomial is convex separately in both counts.
+Moving $P$ alone gives $-608\cdot21$, moving $R$ alone is negative,
+and moving both gives $-12716$. A piece of $E$ has negative
+interaction with $A$ ($-6966$ per scaled vertex), and $E,B$ have
+no cross edges. These tests persist for large $k$, since the zero
+at an empty move is exact and the remaining comparisons are strict.
+
+\subsection*{Entry from singletons}
+Require the first visits to have types $S^{4L}R^L E^L$, with $L$
+a sufficiently large fixed integer. This costs constant probability.
+The first $S$ prefers a singleton $T$, then all visited $S$ join
+that pair. The $R$ visitors seed their own block since $1532>1048$,
+and $E$ does likewise since $1935>1746$. A passive partner stays on
+a tie. There is at most one extra unvisited partner per block.
+
+For a subsequent visitor compare its score against its intended block
+with zero and each rival block. Use the interaction table times the
+visited counts, with bounded corrections for passive partners and
+the visitor itself. The smallest ideal margins after the prefix,
+divided by $L$, and after the full pass, divided by $k$, are
+\[
+\begin{array}{c|rrrrr}
+\text{Visitor}&E&T&S&P&R\\
+\hline
+\text{Prefix}&1935&1038&320&728&1532\\
+\text{Full pass}&15480&444&1744&2288&23540
+\end{array}
+\]
+The full score for $R$ is $21\cdot1048+1532=23540$.
+The finite coefficient errors change these entries by $o(1)$.
+Every comparison has bounded increments and positive mean on the
+remaining population. For a suffix prefix of length $j$ the probability
+that its margin falls below any fixed threshold is at most
+$\exp[-c(L+j)^2/j]$ by the without-replacement Hoeffding bound.
+Indeed its expected margin is at least $c_1(L+j)$ and the range
+of a single increment is bounded absolutely. Summing over $j$ and
+the finite comparisons leaves probability at least $1/2$ of success
+for large $L$. Choose the threshold to absorb the bounded errors and
+all singleton alternatives. Induction now forces the intended blocks.
+The move check makes requeued visits inert.
+
+\subsection*{How many visitors must stay?}
+Any escape first moves a union of first-refinement blocks from $A$
+to $B$. Call it $X$. A nonsingleton block with $a$ vertices of $S$
+and $b$ of $T$ satisfies $b\le a$. In fact two $T$ vertices cannot
+pair, and another $T$ can join only when $b<a$ since $696<900$.
+An $S$ addition preserves the inequality. Thus fewer than $0.04k$
+nonsingleton $T$ vertices can be inside $X$ and fewer than
+$(22-21.79)k$ outside. At least $3k/4$ vertices of $T$ must remain
+singletons throughout. This necessary condition applies regardless
+of how many subsequent levels are used.
+
+Call a current block useful when $a\ge1$ and $3b\le a$.
+Each block failing the test has $a\le 3b$, with $a=0$ for an isolated
+$T$ singleton. Hence useful blocks contain at least
+$21k$ vertices of $S$ throughout a successful refinement.
+
+\subsection*{Bounding the probability without conditioning on success}
+Fix the order of the first refinement of $A$. For a useful block $F$
+let $g_F$ be its interaction in $H$ units with an outside vertex of
+$T$. For large $k$,
+\[
+ g_F\ge a/6,\qquad
+ Z=\sum_{F\ {\rm useful}}e^{\lambda g_F},\qquad
+ h_0=\max\{(\log k)/4,\lambda/6\}.
+\]
+The inequality follows from $(696-900/3)/2016>1/6$. All these
+blocks are eligible. Two possibilities cover success.
+
+\smallskip\noindent
+\textbf{Many attractive targets.}
+If $Z\ge e^{h_0}$ at each visit of a final $T$ singleton, each such
+visit requires a stay whose conditional probability, given the past,
+is at most $e^{-h_0}$.
+
+\smallskip\noindent
+\textbf{Few attractive targets.}
+Otherwise at some such visit $Z< k^{1/4}$ and $\lambda/6<(\log k)/4$,
+since $Z\ge e^{\lambda/6}$ on a successful history. The useful blocks
+then have fewer than $k^{1/4}$ roots, where the root is the original
+singleton to which later visitors were added. Let $J$ be this root
+set. More than $k$ earlier $S$ visitors must have joined these roots.
+
+At each such earlier visit the interaction with a target rooted in
+$J$ was at most twice the corresponding $g_F$. Indeed that target
+was contained in its later block $F$ and both interactions of an $S$
+visitor inside $A$ are positive. Its score is at most
+$(80a+696b+o(a))/s_k$, whereas $g_F\ge a/6$.
+Thus the earlier total weight toward $J$ was at most
+$\sum_F e^{2\lambda g_F}\le Z^2<\sqrt{k}$. The denominator was at
+least $3k/4$ since all surviving $T$ singletons were available.
+The required choices therefore had probabilities at most
+$4/(3\sqrt{k})\le k^{-1/4}$ for large $k$.
+
+\smallskip\noindent
+\textbf{Counting histories.}
+Guess the case, the set $J$ and $\lfloor k/2\rfloor$ marked
+visitors in advance. Require the indicated current tests at every
+mark and the indicated action. A skipped mark fails. In the second
+case the tests are the temperature bound, the current weight and
+denominator bounds, with the action of joining a guessed root.
+All tests use only past information and the guess. For either case
+successive conditioning costs at most
+$\exp[-c(\log k+\lambda)]$ per mark. There are at most $2\cdot4^{23k}$
+guesses, so escape per iteration is at most
+$\exp[-\Omega(k(\log k+\lambda))]$.
+
+Combining this with constant entry probability proves the dense
+lower bound by a union bound over iterations. Adding fewer than
+$53$ vertices to $E$ covers all orders with the same limiting tests.
+For normalized sampling take the larger of the dense and sparse
+lower bounds, using $\max(u,v)\ge(u+v)/2$. This completes the proof.
+\hfill$\square$
+
+
+\subsection*{Sparsity and the objective}
+The role of sparsity depends on the objective. In the CPM analysis
+of Theorem~\ref{thm:local}, a fixed positive resolution forces a locally stable
+parent of size $s$ to have internal minimum degree at least
+$\gamma(s-1)$. The three-hub construction has degeneracy two,
+yet it supports parents of size proportional to $n$. Under modularity,
+the penalty for pairing a low-degree vertex with a hub depends on
+their degrees and on the total graph volume. A shared vertex can
+prefer its present hub and still have a substantial incentive to join
+its block during refinement. The rare event is that enough of these
+vertices all decline that incentive in one refinement.
+
+\subsection*{A finite example}
+For $k=20$ the three-hub family of Section~\ref{sec:three} has $623$ vertices and $800$ edges.
+Once the designated partition is reached, any improving move needs
+strictly more than $30$ of the $40$ vertices in $T$ left behind.
+Even at uniform refinement the per-iteration probability of any
+improvement is at most
+\[
+ 2^{-40}\sum_{i=31}^{40}\binom{40}{i}
+ =\frac{373585604}{1099511627776}.
+\]
+The bound uses the first refinement only, so it continues to hold
+if the iteration runs through many levels. It is conditional on the
+specified partition. The asymptotic entry proof does not assign a
+numerical entry probability to this finite graph. An independent
+integer calculation enumerated all move counts and destinations for
+$k=1,2,5,10,20,40$ in the three-hub family and $k=2,5,10,20,40$
+in the dense family. The move identities agreed in every case.
+
 \section{Checks and formal scope}
 \subsection*{Exact finite calculations}
 The companion program computes~\eqref{eq:exact} by rational arithmetic
@@ -1191,16 +2187,52 @@ into the exponent. For the clique example, \texttt{theoremE} and
 the nested-history and relabelling hypotheses. The latter is transferred
 to a mean bound in \texttt{expected\_iterations}.
 
+\subsection*{Modularity verification}
+The exact checks cover 544,365 combinations of move counts and
+destinations in the three-hub and five-class examples.
+The additional parameter checker works directly with integers and
+rational numbers. It verifies volume targets and gain margins without
+allocating the very large graphs.
+
+In Lean, \texttt{Modularity.move} derives the gain from pair sums.
+\texttt{Bounded} and \texttt{Certificate} combine the cut bounds,
+rounding comparison, possible move types and charge for omitted hubs.
+\texttt{Waiting} proves exponential tail estimates on finite binary
+trees of adaptive trials. \texttt{Delay} converts them to waiting
+bounds. In particular, \texttt{bounded\_convergence} proves both
+a missed gain and the finite exponential mean bound given the volume
+conditions, a lower bound for entry, the conditional trial model and
+move data for escapes. It does not assume an escape rate.
+\texttt{Hubs} treats the three-hub example, and \texttt{Dense} checks
+the limiting five-class gain inequalities. \texttt{SparseOrder}
+checks the residue count including noncoprime degrees, degree mass
+and rank estimates. \texttt{PathBound} combines per-step bounds along
+a trajectory and sums over the auxiliary orders. \texttt{Parameters}
+checks the exact limiting inequalities for the explicit cap.
+\texttt{Budget} and \texttt{LocalMarks} verify the refined cell cut,
+one-edge adjustment, move restrictions, useful mass and score
+comparison for growing degrees, including the weight bound under an
+injective assignment of earlier targets to later useful blocks.
+
 The identification of these finite experiments with Algorithm A.2
 is a written proof. This includes the construction of the history
 cover from actual refinement runs, the queue coupling, and the
 probability of entry in the independent-set construction. Assembly
 of the asymptotic bounds, attachment to general graphs and the full
 complexity reduction are also written proofs. The project does not
-certify a software implementation. The order of the worst-case exponent
-is determined here. Its optimal leading constant remains open.
+certify a software implementation. For modularity the graph existence
+and padding arguments, the entry probabilities, the interpretation of
+the trial and move data, the full order comparison and the growing
+degree history cover are written proofs. The results are not
+end-to-end machine-checked theorems about the algorithm. Two open problems are the smallest fixed maximum degree that
+admits an exponential mean and whether the delay can be made typical
+under a fixed degree cap. The leading constant in the unrestricted
+exponent also remains open.
 
 \begin{thebibliography}{9}
+\bibitem{newman} M. E. J. Newman, \emph{Modularity and community
+structure in networks}, Proc. Natl. Acad. Sci. USA \textbf{103}
+(2006), 8577--8582. \href{https://doi.org/10.1073/pnas.0601602103}{doi:10.1073/pnas.0601602103}.
 \bibitem{bonsma} P. Bonsma, H. Broersma, V. Patel and A. Pyatkin,
 \emph{The complexity of finding uniform sparsest cuts in various graph
 classes}, J. Discrete Algorithms \textbf{14} (2012), 136--149.

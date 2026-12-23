@@ -1,20 +1,34 @@
 Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)
-Checking Leiden.Graph
-Checking Leiden.Ballot
-Checking Leiden.Entry
-Checking Leiden.Queue
-Checking Leiden.Hierarchy
-Checking Leiden.Robust
-Checking Leiden.Time
-Checking Leiden.Scale
-Checking Leiden.Labels
-Checking Leiden.Mean
-Checking Leiden.Switch
-Checking Leiden.General
-Checking Leiden.Split
-Checking Leiden.Barrier
-Checking Leiden.Exposure
-Checking Leiden.Seven
+✔ [2061/2090] Built Leiden.Graph (4.9s)
+✔ [2062/2090] Built Leiden.General (4.9s)
+✔ [2063/2090] Built Leiden.Split (5.8s)
+✔ [2064/2090] Built Leiden.Hierarchy (3.3s)
+✔ [2065/2090] Built Leiden.SparseOrder (3.5s)
+✔ [2066/2090] Built Leiden.Modularity (3.9s)
+✔ [2067/2090] Built Leiden.Switch (4.2s)
+✔ [2068/2090] Built Leiden.Barrier (3.4s)
+✔ [2069/2090] Built Leiden.Seven (4.4s)
+✔ [2070/2090] Built Leiden.PathBound (2.9s)
+✔ [2071/2090] Built Leiden.Ballot (6.0s)
+✔ [2072/2090] Built Leiden.Robust (3.7s)
+✔ [2073/2090] Built Leiden.Bounded (3.5s)
+✔ [2074/2090] Built Leiden.Dense (3.6s)
+✔ [2075/2090] Built Leiden.Exposure (3.6s)
+✔ [2076/2090] Built Leiden.Waiting (2.9s)
+✔ [2077/2090] Built Leiden.Budget (3.4s)
+✔ [2078/2090] Built Leiden.Entry (5.7s)
+✔ [2079/2090] Built Leiden.Delay (2.5s)
+✔ [2080/2090] Built Leiden.Hubs (2.9s)
+✔ [2081/2090] Built Leiden.LocalMarks (2.4s)
+✔ [2082/2090] Built Leiden.Queue (2.8s)
+✔ [2083/2090] Built Leiden.Certificate (2.7s)
+✔ [2084/2090] Built Leiden.Time (2.0s)
+✔ [2085/2090] Built Leiden.Parameters (2.1s)
+✔ [2086/2090] Built Leiden.Scale (2.1s)
+✔ [2087/2090] Built Leiden.Labels (1.9s)
+✔ [2088/2090] Built Leiden.Mean (2.4s)
+✔ [2089/2090] Built Leiden (1.9s)
+Build completed successfully (2090 jobs).
 'Leiden.theoremE' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.quadratic_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.queue_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -60,3 +74,77 @@ Checking Leiden.Seven
 'Leiden.Seven.no_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.Seven.renewal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.Seven.cold_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.pair_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.blowup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.opposite_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.cell_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.parent_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.take_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.planted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.tips_alone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.split_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.attractive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Trials.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.cap_from_attraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.three_hubs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.bounded_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.escape_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.mean_of_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.bounded_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.exact_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.tip_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.prefix_margins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Hubs.three_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.noExternal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.noReverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.survivors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Dense.useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.small_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.degree_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.bad_prefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.gap_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.expander_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.majority' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.one_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.fine_tuning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.only_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.useful_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.local_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.two_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.mode_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.move_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.bounded_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.fixed_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.fixed_padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.bounded_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.path_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.order_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.compare_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.representative_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.marked_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.light_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Modularity.Budget.enough_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
