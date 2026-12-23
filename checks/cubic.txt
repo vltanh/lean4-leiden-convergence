@@ -1,0 +1,8 @@
+Port budgets, spacing, expansion estimate and exponent margins matched
+Connected simple cubic graph: 3072 vertices, 4608 edges
+Normalized gain of a side split: 1/4608
+Size 1: 1536 sibling pairs, 24 queues matched
+Size 2: 768 sibling pairs, 24 queues matched
+Size 4: 384 sibling pairs, 24 queues matched
+Size 8: 192 sibling pairs, 24 queues matched
+Mixed units: 6 intact cores, 24 interleavings matched

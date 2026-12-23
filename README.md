@@ -2,14 +2,16 @@
 
 [Paper (PDF)](leiden_escape.pdf) · [LaTeX source](leiden_escape.tex) · [Lean root](Leiden.lean) · [Proof audit](checks/axioms.txt)
 
-**Exponential waiting can be typical even at fixed maximum degree.** For standard modularity from singletons, a family of connected simple graphs has $\Pr(\tau > e^{cn}) \ge 1-e^{-cn}$ for some $c>0$. Every delayed output is at least $1/(40\cdot 10^9)$ below an explicit partition in normalized modularity. The construction works for every positive temperature, uniform refinement and every local tie rule. Its degree cap is very large, $3\cdot 10^{30}$.
+**Three is the minimum possible degree cap for exponential expected waiting from singletons at some fixed positive temperature.** On a sequence of connected simple cubic graphs, a fixed binary-label rule and $\lambda \ge 64$ give $\log\mathbb E\tau\ge10^{-24} n$. Here the weights are $\exp(\lambda\Delta H)$ with $H=mQ$. This includes $\theta_H=0.01$. Every connected graph of maximum degree two has polynomial expected waiting at fixed temperature.
+
+**Exponential waiting can also be typical at a larger fixed cap.** For standard modularity from singletons, a family of connected simple graphs has $\Pr(\tau > e^{cn}) \ge 1-e^{-cn}$ for some $c>0$. Every delayed output is at least $1/(40\cdot 10^9)$ below an explicit partition in normalized modularity. The construction works for every positive temperature, uniform refinement and every local tie rule. Its degree cap is very large, $3\cdot 10^{30}$.
 
 | Question | Result | Paper |
 | --- | --- | --- |
-| How small can the degree be? | Paths and cycles take polynomial expected time at fixed temperature. Cubic graphs give exponential delay from a supplied partition. The cubic singleton case remains open. | Theorems 24–25 |
+| How small can the degree be? | Degree three is sharp for the existence of an exponential mean from singletons under the rule and temperature above. Supplied cubic partitions give a high-probability result at every temperature. | Theorems 24–26 |
 | Can the delay occur on almost every run? | Yes, even with exponentially many restarts at a fixed degree cap. The smaller cap 450,000 suffices for an exponential mean from singletons. | Theorems 20, 23 |
-| How much is machine checked? | 37 Lean modules and 163 audited results. The construction and parts of the correspondence to full runs remain written proofs. | Section 21 |
-| What is the leading constant? | One in the cold regime in $H=mQ$ units, and for the one-step small-witness result below. At fixed positive inverse temperature the general coefficient lies between one and two. | Theorem 26 |
+| How much is machine checked? | 49 Lean modules and 221 audited results. The cubic theorem checks a finite experiment under structural certificates. Graph existence and the full algorithm correspondence are written proofs. | Sections 20, 22 |
+| What is the leading constant? | One in the cold regime in $H=mQ$ units, and for the one-step small-witness result below. At fixed positive inverse temperature the general coefficient lies between one and two. | Theorem 27 |
 
 ## Results from singleton initialization
 
@@ -50,7 +52,11 @@ $$
 
 At bounded degree and fixed temperature, an exponential lower bound requires a linear number of vertices of degree at least three. The proof protects the boundary of an improving set over several contraction levels.
 
-**What happens in degree three?** The ring of cubic cores in Section 19 starts with one community per core. A profitable split must put almost every vertex on the correct side of a cut. With exponentially high probability, refinement joins too many disjoint pairs across that cut for any later level to expose the split. The probability of reaching such a partition from singletons is unknown.
+**What happens in degree three?** The ring of cubic cores in Section 19 starts with one community per core. A profitable split must put almost every vertex on the correct side of a cut. With exponentially high probability, refinement joins too many disjoint pairs across that cut for any later level to expose the split.
+
+**Entry from singletons.** Section 20 constructs a new cubic family. At a tie between improving destinations the rule minimizes the bitwise exclusive-or of the least vertex labels of the visiting node and target. A fresh destination is last in a tie. This pairs consecutive groups of equal size. On a successful run, 111 levels of pair contractions create units containing equal numbers of vertices from opposite sides of a profitable cut. Once these units assemble into the intended communities, no union of them can expose that cut. The first output has entry probability at least $\exp(-10^{-26}n)$. Each later iteration changes it with probability at most $\exp(-3\cdot10^{-24}n)$.
+
+The expected delay includes the cost of this rare initial event. Typical behavior on cubic graphs, robustness to arbitrary tie choices, and the cubic case at fixed $\theta_Q$ or uniform refinement remain open. The constants give an asymptotic existence result. They are not practical running-time estimates.
 
 **How sharp is the unrestricted exponent?** Let $T_n$ be the worst mean on connected graphs from singletons. For $\lambda$ bounded away from zero,
 
@@ -89,6 +95,7 @@ Lean and Mathlib are pinned to v4.26.0. The Python checks use the standard libra
 lake exe cache get
 lake build
 lake env lean Audit.lean
+python3 checks/cubic.py
 python3 checks/escape.py
 python3 checks/degrees.py
 python3 checks/modularity.py
@@ -98,8 +105,9 @@ python3 checks/labelled.py
 latexmk -pdf leiden_escape.tex
 ~~~
 
-[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 37 modules and 163 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
+[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 49 modules and 221 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
 
+- [cubic.py](checks/cubic.py) builds a 3,072-vertex cubic test graph, executes 120 local queues with exact integer comparisons and requeuing, and checks the construction's parameter inequalities. The small graph tests the entry mechanism conditional on successful contractions.
 - [escape.py](checks/escape.py) enumerates 23,680 tied or unique best transitions in small cells and tests the two-core constants, cubic spacing and leading-constant construction in exact arithmetic.
 - [degrees.py](checks/degrees.py) checks the limiting volume, rounding and degree inequalities, 18 single-edge tuning examples in exact arithmetic, and 2,666,600 residue thresholds. It avoids materializing the very large graphs.
 - [modularity.py](checks/modularity.py) enumerates 544,365 combinations of move counts and destinations over 11 three-hub and dense examples.
@@ -108,10 +116,16 @@ latexmk -pdf leiden_escape.tex
 
 ## Formal scope
 
-Start with [bounded_convergence](Leiden/Certificate.lean). Its finite model takes the volume conditions, an entry probability lower bound, conditional visit trees, and move data for escapes. It proves a positive missed gain and the exponential mean bound. The escape rate is derived inside Lean.
+Start with [CubicLaw.finite_cubic](Leiden/CubicLaw.lean). Its inputs are a certificate of side and port geometry, a projected queue and order record, and the left-to-right pairing inside mixed units. It proves a missed split, original singleton stability, and a lower bound on the truncated survival sum for all finite mixtures of adaptive continuations. Neither an entry probability nor a per-attempt hazard is assumed. Section 20.4 details the correspondence with full algorithm runs.
+
+For the earlier degree-cap construction see [bounded_convergence](Leiden/Certificate.lean). Its finite model takes the volume conditions, an entry probability lower bound, conditional visit trees, and move data for escapes. It proves a positive missed gain and the exponential mean bound. The escape rate is derived inside Lean.
 
 | Modules in Leiden/ | Verified ingredients |
 | --- | --- |
+| [CubicCuts](Leiden/CubicCuts.lean), [PortGeometry](Leiden/PortGeometry.lean) | Finite-set modularity identity, chunk expansion and marking charges, necessary shape of a profitable set |
+| [Layout](Leiden/Layout.lean), [Dyadic](Leiden/Dyadic.lean), [HeapGrowth](Leiden/HeapGrowth.lean) | Binary label comparison, projected local queues, contraction probabilities and priority costs |
+| [RefineTrace](Leiden/RefineTrace.lean), [BallTrace](Leiden/BallTrace.lean), [Mask](Leiden/Mask.lean), [Tickets](Leiden/Tickets.lean) | One ordered refinement scan, pair formation and persistence, exact counting of independent rank and quarter samples |
+| [CubicProcess](Leiden/CubicProcess.lean), [Singleton](Leiden/Singleton.lean), [CubicLaw](Leiden/CubicLaw.lean) | Original and higher-level move exclusion, adaptive survival, uniform finite horizon and mixtures |
 | [CoreEnergy](Leiden/CoreEnergy.lean), [Landscape](Leiden/Landscape.lean), [CellEntry](Leiden/CellEntry.lean) | Two-core cut identity on finite vertex sets, imbalance gap, projected queue and score comparisons |
 | [Coarsening](Leiden/Coarsening.lean), [Typical](Leiden/Typical.lean), [Outer](Leiden/Outer.lean) | Singleton attachments, later unions, finite conditional visit trees, quality gap, time and restart bounds |
 | [Branching](Leiden/Branching.lean), [Cubic](Leiden/Cubic.lean) | Degree excess, protected neighborhoods, shrinkage, expansion, matching charges and rounding restrictions |
@@ -127,4 +141,4 @@ Start with [bounded_convergence](Leiden/Certificate.lean). Its finite model take
 | Hierarchy, Labels, Robust, Time, Scale, Mean | Nested packing, label symmetry, large gains, survival and expectation estimates |
 | Switch | Anchor inequalities, Gram identity, discrepancy and rounding bounds |
 
-The paper supplies the graph existence and padding constructions, the entry events, the translation from full Leiden runs to the finite histories, the assembly of asymptotic bounds and the full complexity reduction. Those steps remain written proofs. There is no end-to-end Lean verification of a Leiden implementation.
+The certificate fields in [Ports](Leiden/PortGeometry.lean), [Order](Leiden/Layout.lean) and [Units](Leiden/CubicProcess.lean) are explicit hypotheses. Lean does not yet construct the infinite family or translate an unrestricted Algorithm A.2 execution into these projected records. The paper supplies those proofs. For the earlier results, the padding and entry constructions, parts of the sampling reductions, the asymptotic assembly and the complexity reduction remain written proofs.

@@ -1,43 +1,55 @@
 Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)
-✔ [2061/2099] Built Leiden.General (5.2s)
-✔ [2062/2099] Built Leiden.Graph (5.4s)
-✔ [2063/2099] Built Leiden.Split (6.1s)
-✔ [2064/2099] Built Leiden.Hierarchy (2.9s)
-✔ [2065/2099] Built Leiden.SparseOrder (3.1s)
-✔ [2066/2099] Built Leiden.Modularity (3.4s)
-✔ [2067/2099] Built Leiden.Switch (3.6s)
-✔ [2068/2099] Built Leiden.Barrier (3.8s)
-✔ [2069/2099] Built Leiden.Seven (5.1s)
-✔ [2070/2099] Built Leiden.PathBound (3.9s)
-✔ [2071/2099] Built Leiden.Robust (4.2s)
-✔ [2072/2099] Built Leiden.CellEntry (4.1s)
-✔ [2073/2099] Built Leiden.Ballot (7.5s)
-✔ [2074/2099] Built Leiden.Branching (4.9s)
-✔ [2075/2099] Built Leiden.Bounded (5.2s)
-✔ [2076/2099] Built Leiden.Landscape (6.1s)
-✔ [2077/2099] Built Leiden.Dense (4.8s)
-✔ [2078/2099] Built Leiden.Exposure (4.0s)
-✔ [2079/2099] Built Leiden.Waiting (3.4s)
-✔ [2080/2099] Built Leiden.CoreEnergy (3.0s)
-✔ [2081/2099] Built Leiden.Entry (7.1s)
-✔ [2082/2099] Built Leiden.Budget (4.8s)
-✔ [2083/2099] Built Leiden.Delay (3.5s)
-✔ [2084/2099] Built Leiden.Cubic (3.6s)
-✔ [2085/2099] Built Leiden.Hubs (3.7s)
-✔ [2086/2099] Built Leiden.Typical (3.9s)
-✔ [2087/2099] Built Leiden.LocalMarks (3.3s)
-✔ [2088/2099] Built Leiden.Queue (4.5s)
-✔ [2089/2099] Built Leiden.Time (4.7s)
-✔ [2090/2099] Built Leiden.Coarsening (3.2s)
-✔ [2091/2099] Built Leiden.Certificate (4.0s)
-✔ [2092/2099] Built Leiden.Outer (3.9s)
-✔ [2093/2099] Built Leiden.Constant (4.7s)
-✔ [2094/2099] Built Leiden.Scale (2.2s)
-✔ [2095/2099] Built Leiden.Parameters (2.3s)
-✔ [2096/2099] Built Leiden.Labels (2.6s)
-✔ [2097/2099] Built Leiden.Mean (2.6s)
-✔ [2098/2099] Built Leiden (2.5s)
-Build completed successfully (2099 jobs).
+✔ [2061/2111] Built Leiden.Graph (4.1s)
+✔ [2062/2111] Built Leiden.General (4.0s)
+✔ [2063/2111] Built Leiden.Split (4.0s)
+✔ [2064/2111] Built Leiden.Hierarchy (2.8s)
+✔ [2065/2111] Built Leiden.Modularity (3.1s)
+✔ [2066/2111] Built Leiden.SparseOrder (3.3s)
+✔ [2067/2111] Built Leiden.Switch (3.8s)
+✔ [2068/2111] Built Leiden.Barrier (4.4s)
+✔ [2069/2111] Built Leiden.Seven (5.2s)
+✔ [2070/2111] Built Leiden.CellEntry (3.7s)
+✔ [2071/2111] Built Leiden.Robust (4.3s)
+✔ [2072/2111] Built Leiden.Branching (4.5s)
+✔ [2073/2111] Built Leiden.Dense (4.5s)
+✔ [2074/2111] Built Leiden.Ballot (8.1s)
+✔ [2075/2111] Built Leiden.PathBound (3.7s)
+✔ [2076/2111] Built Leiden.Bounded (5.5s)
+✔ [2077/2111] Built Leiden.Landscape (6.5s)
+✔ [2078/2111] Built Leiden.Exposure (4.6s)
+✔ [2079/2111] Built Leiden.CoreEnergy (2.7s)
+✔ [2080/2111] Built Leiden.Waiting (3.2s)
+✔ [2081/2111] Built Leiden.Entry (6.5s)
+✔ [2082/2111] Built Leiden.Budget (4.6s)
+✔ [2083/2111] Built Leiden.Delay (2.9s)
+✔ [2084/2111] Built Leiden.Cubic (3.3s)
+✔ [2085/2111] Built Leiden.Typical (3.5s)
+✔ [2086/2111] Built Leiden.Hubs (3.6s)
+✔ [2087/2111] Built Leiden.LocalMarks (3.5s)
+✔ [2088/2111] Built Leiden.Queue (4.8s)
+✔ [2089/2111] Built Leiden.Coarsening (3.5s)
+✔ [2090/2111] Built Leiden.Time (5.1s)
+✔ [2091/2111] Built Leiden.Outer (3.9s)
+✔ [2092/2111] Built Leiden.CubicCuts (4.5s)
+✔ [2093/2111] Built Leiden.Certificate (5.1s)
+✔ [2094/2111] Built Leiden.Constant (6.6s)
+✔ [2095/2111] Built Leiden.Scale (3.0s)
+✔ [2096/2111] Built Leiden.Mask (3.6s)
+✔ [2097/2111] Built Leiden.Parameters (3.6s)
+✔ [2098/2111] Built Leiden.Dyadic (4.0s)
+✔ [2099/2111] Built Leiden.Labels (3.7s)
+✔ [2100/2111] Built Leiden.RefineTrace (4.1s)
+✔ [2101/2111] Built Leiden.HeapGrowth (4.1s)
+✔ [2102/2111] Built Leiden.Mean (3.1s)
+✔ [2103/2111] Built Leiden.CubicProcess (2.7s)
+✔ [2104/2111] Built Leiden.Tickets (2.6s)
+✔ [2105/2111] Built Leiden.BallTrace (2.5s)
+✔ [2106/2111] Built Leiden.Singleton (2.5s)
+✔ [2107/2111] Built Leiden.Layout (2.4s)
+✔ [2108/2111] Built Leiden.PortGeometry (4.3s)
+✔ [2109/2111] Built Leiden.CubicLaw (2.6s)
+✔ [2110/2111] Built Leiden (2.8s)
+Build completed successfully (2111 jobs).
 'Leiden.theoremE' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.quadratic_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.queue_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -201,3 +213,61 @@ Build completed successfully (2099 jobs).
 'Leiden.Outer.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.Outer.finite_horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leiden.Outer.restarts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicCuts.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicCuts.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicCuts.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicCuts.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicCuts.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.markov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Mask.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.persists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.untouched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.closed_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.RefineTrace.through_levels' does not depend on any axioms
+'Leiden.RefineTrace.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Dyadic.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Dyadic.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Dyadic.two_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Dyadic.layer_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Dyadic.path_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.HeapGrowth.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.HeapGrowth.priority' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.HeapGrowth.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicProcess.no_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicProcess.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicProcess.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Tickets.contained' depends on axioms: [propext, Quot.sound]
+'Leiden.Tickets.selected' depends on axioms: [propext, Quot.sound]
+'Leiden.Tickets.fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Tickets.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Tickets.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.BallTrace.actions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.BallTrace.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.BallTrace.at_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Singleton.repeated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Singleton.cubic_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.low_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.length_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.pair_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.sibling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.competitor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.contraction_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.heap_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.heap_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.Layout.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.core_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.parabola' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.smallCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.PortGeometry.geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leiden.CubicLaw.finite_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]

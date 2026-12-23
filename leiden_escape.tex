@@ -38,9 +38,12 @@ modularity at fixed positive temperature. On graphs of bounded
 degree, fixed-resolution CPM takes polynomially many iterations
 in expectation, yet modularity can take exponentially many with
 probability tending exponentially to one. This holds from singletons
-at a large absolute degree cap. For supplied partitions the threshold
-is three. Paths and cycles take polynomial expected time, whereas
-cubic graphs can exhibit exponential delay.
+at a large absolute degree cap. We also determine the smallest
+maximum degree allowing exponential expected waiting at some
+fixed positive temperature. Paths and cycles take polynomial
+expected time. Connected cubic graphs suffice from singletons
+with a fixed label rule and sufficiently low temperature in
+$mQ$ units, where $m$ is the number of edges.
 For modularity we determine the worst-case exponent up to constant
 factors as the maximum or average degree budget varies. On a planar
 bipartite family with just three hubs, even exponentially many
@@ -124,6 +127,14 @@ Theorem~\ref{thm:branch} rules out exponential delay at fixed
 temperature when the maximum degree is bounded and only $o(n)$
 vertices branch. For an input partition supplied to the algorithm,
 Theorem~\ref{thm:cubic} shows that degree three suffices.
+More surprisingly, Theorem~\ref{thm:singleton} reaches the degree
+threshold from singletons. Its tie rule reads only the binary
+vertex labels. Successively pairing adjacent groups of equal
+size produces units that straddle a profitable cut. Once the
+units grow into entire communities, finding the cut requires
+breaking many of the original pairings in the same refinement.
+The proof compares the probability of building the slow state
+with the much smaller probability of leaving it.
 
 Section~\ref{sec:seven} gives a small exact example. Section~\ref{sec:sharp}
 proves the lower bound mechanism. Sections~\ref{sec:cliques}--\ref{sec:rates}
@@ -1215,7 +1226,8 @@ responsible for the lower bound admit a single move with a constant
 positive gain in $Q$.
 \end{theorem}
 
-The optimal degree cap from singletons is unknown. This proof pays
+The smallest cap uniform in temperature and tie rule remains unknown.
+This proof pays
 for a rare initial order. We give two high-probability results, first
 with three hubs, then under a fixed cap in Section~\ref{sec:typical}.
 
@@ -2637,6 +2649,301 @@ claim. The matching upper rate at fixed temperature follows from
 on connected graphs.
 \end{proof}
 
+\section{Cubic graphs from singletons}\label{sec:singleton}
+A tie rule can steer the first iteration into a partition from
+which escape takes exponentially many attempts in expectation. Number the vertices starting at zero in
+binary. In a tie between best improving destinations prefer the
+one whose least label has smallest bitwise exclusive-or with the
+least label of the visiting node. Put a fresh destination last
+in a tie. This is one fixed deterministic rule. It gives priority
+to a sibling in a partition into aligned dyadic intervals.
+
+\begin{theorem}[Degree three from singleton vertices]\label{thm:singleton}
+There is a sequence of connected simple cubic graphs, with this
+label rule, such that from singletons
+\[
+ \log \E\tau\ \ge\ 10^{-24}n
+ \qquad(\lambda\ge64)
+\]
+for all sufficiently large members of the sequence.
+Consequently three is the smallest maximum degree allowing
+exponential worst-case expected waiting for a fixed positive
+temperature in $H=mQ$ units, when deterministic tie rules are
+allowed. For each fixed $\lambda\ge64$ the order is
+$\exp(\Theta(n))$ along the sequence.
+\end{theorem}
+
+For example, $\theta_H=0.01$ suffices. The lower bound pays
+for an unlikely first iteration. It does not
+imply a typical delay on cubic graphs. The temperature restriction
+matters. A fixed positive temperature in $Q$ units
+eventually has $\lambda<64$.
+
+\subsection{A binary hierarchy with transverse edges}
+Use the constants
+\[
+ D=2^{110},\quad k=D/64,\quad K=2^{32},\quad
+ \eta=2^{-44},\quad q=(1-\eta)\frac{3D}{2K}.
+\]
+Here $D$ is the number of vertices per path and $q$ is an even
+integer. Use $K$ cores on a ring. Each has a left and right side,
+each of size $N=Dkg$ with $g$ tending to infinity. Thus $n=2KN$.
+Each side contains $kg$ paths of $D$ vertices each, indexed by
+the same set on the two sides. A pair of paths with the same
+index is called a unit. Label the units consecutively, each as
+a left path followed by a right path in path order. Keep each core contiguous in this ordering. Within a core
+make $g$ cells of $k$ consecutive units, indexed by a binary heap.
+
+We require the following edges. The detailed existence argument
+is given below.
+\begin{enumerate}
+\item Each side has a Hamiltonian cycle concatenating its paths.
+In addition every vertex has exactly one port for an extra edge.
+Each unit has one edge joining its own two paths. No two distinct
+units have more than one edge between them, counting both sides
+and all types of edge together. There are no other edges within
+a unit beyond its paths and this one joining edge.
+\item Units of each cell form a clique after contracting units.
+Every parent-child pair of cells is joined completely.
+\item Each path has $q$ marked vertices with cyclic separation
+at least $2L+3$ on the Hamiltonian cycle, $L=240000$.
+Their ports form a matching across the sides, except for one
+left and one right port per core used to link the ring. Thus
+$b=qkg-1$ edges join the sides within one core.
+\item The internal graph of each side has edge expansion at least
+$\alpha=1/30000$ against the smaller shore.
+\end{enumerate}
+
+\smallskip\noindent\textbf{Constructing the ports.}
+Reserve the within-unit edge at one mark of each path and
+implement the heap and clique links using left ports. These
+consume fewer than $4k$ ports per left path. Choose two disjoint
+Hamiltonian cycles of unit indices avoiding these links, one per
+side, and connect path ends accordingly. A simple graph on
+$kg$ indices of bounded forbidden degree leaves such a cycle
+for large $g$. Indeed a longest path in the allowed graph has
+both endpoints' neighbors on it. Since each has at least half
+the graph order in neighbors, some two consecutive positions
+allow closing the path into a cycle by reversing a segment.
+Connectivity then implies the path spans.
+
+Space the $q$ marks evenly, using the first vertex in selected
+consecutive chunks of length 128. For instance select chunk
+numbers $\lfloor j D/(128q)\rfloor$ for $0\le j<q$ starting at
+zero. This also leaves the required spacing across path ends.
+For the other $q-1$ transverse links per path use oriented
+permutations of the indices, taking one directed Hamiltonian
+cycle at a time, avoiding all earlier unordered links.
+An arc $i\to j$ joins the left path of $i$ to the right path of
+$j$. Remove one such link in each core and reconnect its two
+ports around the ring, right to next left. The within-unit
+matching remains intact.
+
+\smallskip\noindent\textbf{Expansion with simple unit adjacencies.}
+Reserve 32 further ports per chunk. On each side separately
+take 16 independent uniform permutations of its $s=N/128$
+chunks. Use a distinct outgoing and incoming port per permutation
+at each chunk. With probability tending to one every set of
+$u\le s/2$ chunks has more than $2u$ outgoing arcs, hence more
+than $4u$ crossing occurrences. Indeed the probability of a
+failure for a given size is at most
+\[
+ \binom su\binom{16u}{2u}(u/s)^{14u}
+ \le [64e^3(u/s)^{11}]^u .
+\]
+The sum tends to zero by geometric domination, since
+$64e^3/2^{11}<1$.
+
+Discard occurrences within a unit, hitting an already reserved
+link or repeating a unit pair, retaining the first usable occurrence.
+With probability tending to one each unit loses at most two
+incident ports in this step. To see this, fix a unit and reveal
+all incident permutation entries, on both sides, revealing each
+entry only once. There are a bounded number depending on $D$.
+At each fresh query the still unexposed image or preimage is
+uniform among at least $s-O_D(1)$ chunks. The chance of hitting
+the same unit, a forbidden neighbor or a previously exposed
+neighbor is $O_D(1/g)$. Two such hits have probability
+$O_D(1/g^2)$ by conditioning and summing over query pairs.
+One hit costs at most two ports, even for an internal arc.
+A union bound proves the assertion. This argument counts
+collisions independently of which occurrence is retained.
+Thus at least $2u$ crossing edges survive, since at most $u$
+units meet the smaller set of chunks.
+
+To assign positions, place the marks first, reserve 32 unmarked
+positions per chunk and then assign the heap and clique links
+any remaining positions of their paths. There is room since
+$32D/128+4k+q<D$. Each discarded occurrence frees its ports.
+On each side the remaining number of ports is even since $D,q$
+are even and internal links consume two ports. Complete them by
+a maximal greedy pairing avoiding the same unit and existing
+neighbors. Only $O_D(1)$ ports are then left, since the partners
+forbidden to one port lie in boundedly many units. For each
+remaining pair $x,y$, take two unused greedy edges with all four
+units distinct, away from the units of $x,y$ and their neighbors,
+and avoiding adjacencies between the two edges. Replace $ab,cd$
+by $xa,yc,bd$. This works also when $x,y$ are in the same unit.
+There are linearly many greedy edges and only boundedly many
+exclusions per choice.
+
+For any cut of a side of size $C$ in edges round the chunks to
+their majorities. The total number $e$ of exceptions is at most
+$128C$ by their paths. If $u$ is the smaller rounded count,
+$2u\le C+e$ since each exception has only one port.
+The smaller shore therefore has at most $128u+e\le30000C$
+vertices, proving all requirements.
+
+\subsection{The first iteration}
+At scales $a=1,2,4,\ldots,D$ running through powers of two, use
+the aligned intervals of length $a$ inside each unit. Each
+sibling pair is adjacent by exactly one edge. A current node
+has at most one edge to any other sibling pair. For $a=D$ this is
+simplicity between units. For smaller scales, within one
+path this follows from its linear order. Between paths it follows
+from the single joining edge and simplicity between units.
+
+Suppose these nodes start a local phase in separate communities.
+In any queue order the only groups formed are the sibling pairs.
+An unpaired visitor sees its free sibling with positive score
+$1-3a^2/n$, at least as good as every free target and strictly
+better than any formed pair. The tie rule selects its sibling.
+A paired visitor has no strictly better offer. The initial queue
+covers all nodes. Thus even appended visits preserve the conclusion.
+Within each such parent the two visits fail to contract it only
+if both stay. For sufficiently large $g$ the score is at least
+$1/2$ at every one of these scales, so the failure probability
+is at most $(1+e^{\lambda/2})^{-2}\le e^{-\lambda}$.
+On full success the inherited partition again consists of
+singleton current nodes. There are fewer than $n$ required
+pair contractions in all. Their joint probability is at least
+$\exp(-2ne^{-64})$ by conditional multiplication.
+
+The resulting nodes are the mixed units. In each core require
+its root cell first in arbitrary order, and the other cells by
+nondecreasing depth, with no constraints inside a depth.
+The first root visitor selects its dyadic sibling in the same
+cell, since the cell is aligned and $k$ is a power of two.
+This holds for interleaved cores by induction. The passive
+sibling has no reason to leave. Each other root visitor has at least two
+edges to the growing group, beating any singleton for large $g$.
+At every subsequent depth it has at least $k$ edges to the
+group through the preceding depth and loses at most $6D/K$
+to the null penalty. An outside singleton or a group in another
+core offers at most one edge. After the initial queue the entire
+cores are formed. No single unit then has a profitable move,
+as also follows from the cut calculation below.
+
+The order costs at most $\exp(4kg)$ per core for large $g$.
+For example use independent priorities, assigning intervals of
+length $2^{-j-1}$ to the depth $j$ above the last depth, placing
+the intervals in increasing depth order. The log
+cost per unit is at most
+$\log 2\sum_{j\ge0}(j+1)2^{-j}=4\log 2<4$,
+since the fraction at depth $j$ is at most $2^{-j}$.
+The total probability of the prescribed entry is at least
+\begin{equation}\label{eq:cubicentry}
+ \exp[-n(2e^{-64}+2/D)]\ge\exp(-10^{-26}n).
+\end{equation}
+
+\subsection{No loss of the exponential mean}
+The side cut has gain $h-b=\eta h+1$ in $H$, where
+$h=3N/(2K)$. The argument of Theorem~\ref{thm:cubic} applies
+verbatim to these side graphs, since it uses only the cycles,
+spacing, expansion and number of links. An improving move
+must disagree with the side split at fewer than $b/10000$
+vertices, since $3(h-b+1)/\alpha<b/10000$ for large $g$.
+Every union of mixed units disagrees at exactly $N$ vertices.
+No later level of the first iteration can make a strict change,
+so the prescribed entry really is an output.
+
+From that output each fresh iteration changes it with probability
+at most $K e^{-b/10000}$. Here
+$b/n\to 3(1-\eta)/(4K^2)>4\cdot 10^{-20}$.
+For large $g$ this gives conditional change probability at most
+$e^{-3\cdot10^{-24}n}$. Geometric domination after
+\eqref{eq:cubicentry} proves Theorem~\ref{thm:singleton}.
+In particular a tiny probability of entry suffices. There is no restriction on the first queue of original vertices.
+
+\subsection{Coupling the cubic example to the finite experiment}
+Here we describe the bridge between the unbounded hierarchy and
+the finite theorem \texttt{CubicLaw.finite\_cubic}. It is useful
+to specify precisely which randomness can be discarded.
+
+\smallskip\noindent\textbf{Entry.}
+At a successful matching level keep only the current pair index,
+whether the pair has already formed, and the best competing
+edge count and target size. If no competitor exists use a dummy
+offer with zero edges and unit size, together with the empty
+destination. Dividing the node volumes by the common unit
+volume, the offer has the form $e-sp$ with $p=3a^2/n$,
+$e\le1$ and $s\ge1$. A word containing every pair index is
+enough, with repetitions allowed. Each formed pair has just
+two singleton opportunities to contract, the second needed
+only when the first stays. Fresh choices give the product of
+the factors $1-(1+e^{\lambda(1-p)})^{-2}$. Their product is
+independent of the order word. This observation allows one
+representative word per scale.
+
+At the heap level expose just the event that the independent
+priorities lie in their designated intervals. Within the event
+the order may be arbitrary subject to the depth constraints.
+Record the two initial units of each core, then the additional
+arrivals with the margins above. Passive visits that make no
+change can be deleted. All such records give the same entry
+weight. Any change after completion would move the fiber of a
+map constant on each mixed unit. Pairing the left and right
+vertices of each unit in path order rules this out. Failed entry
+branches receive zero credit, even if they take a long time.
+
+\smallskip\noindent\textbf{Fresh attempts.}
+Work separately within each core. Use disjoint closed radius-two
+balls in its induced graph about the retained centers, padded
+to ten with private dummy positions. Generate a uniform permutation
+by uniform interleaving of the balls and residual vertices, with
+independent uniform permutations inside the balls. Every ordering
+of the padded set has one such decomposition with the same
+probability. Delete the dummies. In each ball expose the rank
+of its center and the quarter of $[0,1)$ containing the independent
+uniform variable for its choice. These are independent uniform
+pairs in $\{0,\ldots,9\}\times\{0,\ldots,3\}$. A zero pair
+forces a merger. Indeed an earlier visitor outside the ball
+cannot absorb the center or any neighbor. With weight
+$w=e^{\lambda(1-3/n)}\ge1$ the marked partner's initial interval
+has length $w/(1+3w)\ge1/4$. This argument uses sampling without
+conditioning the rank on any later decisions.
+
+Record a joining vertex by pointing it to the current label of
+one of its neighbors in the chosen block. Such a neighbor exists
+because nonadjacent positive-volume sets have negative interaction.
+The source is a singleton, so old equalities of labels persist.
+All higher nodes before the first change are fibers of compositions
+of maps from earlier nodes to later nodes. A first change must
+therefore supply the moving fiber, its destination and the recorded
+visits at each marked center in the source core. The record \texttt{BallTrace.First} uses a common ordered scan
+in the source core. Projecting it at each exposed center gives
+the fields of \texttt{RefineTrace.Change}. The finite experiment grants
+immediate success at this first change. This can only shorten
+the waiting time.
+
+\smallskip\noindent\textbf{Residual randomness and the tail sum.}
+At any finite horizon, preassign fresh rank and quarter vectors
+at every attempt. All remaining randomness can be sampled from
+an independent seed, including the conditional order within the
+unexposed ranks and the uniform position inside each quarter.
+Fixing the seed gives a deterministic response to every finite
+vector history, with a possibly different continuation for each.
+Almost sure termination suffices since there are only finitely
+many such histories. Equivalently group seeds by their Boolean
+stop decisions on that finite tree, retaining one witnessing
+trace per decision. There are finitely many decision tables.
+The theorem bounds the truncated sum of survival probabilities
+uniformly over their mixtures, using a horizon chosen before the
+tables. Multiplying by entry mass and summing gives a lower
+bound on $\sum_{t\ge0}\Prb(\tau>t)$. The indexing is conservative:
+after successful entry and $t$ unchanged attempts even output
+$t+1$ still misses the split.
+
 \section{The leading constant in the modularity exponent}\label{sec:constant}
 Let $T_n(\lambda)$ denote the supremum of the expected wait on
 connected simple graphs from singletons with sampling weight
@@ -2892,7 +3199,35 @@ last exponential comparison. \texttt{Constant} checks single-edge
 tuning, the rounding inequalities, an exponential tangent giving the
 total attraction, and the product bound for all stays.
 
-The identification of these finite experiments with Algorithm A.2
+\subsection*{The cubic certificate}
+The checker \texttt{cubic.py} constructs a separate 3,072-vertex
+simple cubic graph. It tests the actual queue with all tie decisions,
+including requeued visits, over 24 orders at each of four scales
+and 24 interleavings of the mixed units. This finite test checks
+entry conditional on contraction. The asymptotic construction
+uses different parameters.
+
+In Lean, \texttt{CubicCuts} works with actual finite vertex sets and
+modularity pair sums. \texttt{PortGeometry} derives its cut
+inequalities from chunk counts, marked paths and ring parameters.
+\texttt{Layout}, \texttt{Dyadic} and \texttt{HeapGrowth} check the
+binary comparison, the projected queues, two visits per pair,
+and the order and contraction costs.
+\texttt{BallTrace} extracts the before and after sequences from one
+ordered scan. \texttt{RefineTrace} checks the earlier visits, the sampling interval
+and the moving fiber at arbitrary depth. \texttt{Tickets} counts the
+fibers of the sample space, and \texttt{Mask} sums over all sets of
+successful centers. \texttt{CubicProcess}, \texttt{Singleton} and
+\texttt{CubicLaw} prove the finite lower bound, including a common
+finite horizon over all adaptive continuations. No entry probability,
+escape rate or finiteness of the mean is assumed in this theorem.
+
+The finite theorem takes the geometric counts, a projected order
+record and the mixed-unit pairing as inputs. Construction of the
+graph family and the translation in Section~\ref{sec:singleton}
+from the full queue and refinement process to those records are
+written proofs. For the earlier constructions, the identification
+of the finite experiments with Algorithm A.2
 remains a written proof. In particular, graph existence and padding,
 the initial queue events, the construction of the history covers,
 and the derivation of the conditional laws from actual refinements
@@ -2900,10 +3235,12 @@ are outside the Lean statements. So are the asymptotic assembly,
 the attachment argument and the full complexity reduction.
 The Lean project does not certify an implementation.
 
-For singleton initialization at fixed temperature the minimum
-sufficient degree cap lies between three and $450\,000$. In
-particular, the probability of reaching a slow state on cubic graphs
-remains unresolved. For fixed $0<\lambda<\infty$ the lower and
+\subsection*{Remaining questions}
+For cubic graphs from singletons, typical delay, arbitrary local
+tie rules and fixed positive temperature in normalized $Q$ units
+remain unresolved. The minimum degree cap giving an exponential
+mean uniformly over both scales and tie rules lies between three
+and $450\,000$. For fixed $0<\lambda<\infty$ the lower and
 upper leading coefficients of $n\log n$ in our unrestricted bounds
 are one and two. Closing this gap requires going beyond the
 small-witness conclusion of Theorem~\ref{thm:constant}.
