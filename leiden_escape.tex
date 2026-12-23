@@ -36,7 +36,11 @@ From singleton initialization, the largest expected wait for subset
 optimality on $n$ vertices is $n^{\Theta(n)}$ for both CPM and
 modularity at fixed positive temperature. On graphs of bounded
 degree, fixed-resolution CPM takes polynomially many iterations
-in expectation, yet modularity can take exponentially many.
+in expectation, yet modularity can take exponentially many with
+probability tending exponentially to one. This holds from singletons
+at a large absolute degree cap. For supplied partitions the threshold
+is three. Paths and cycles take polynomial expected time, whereas
+cubic graphs can exhibit exponential delay.
 For modularity we determine the worst-case exponent up to constant
 factors as the maximum or average degree budget varies. On a planar
 bipartite family with just three hubs, even exponentially many
@@ -112,16 +116,24 @@ graphs from singletons, with fixed CPM resolution in $(0,1)$.
 \]
 In particular, the large degrees in a star-shaped example can be
 removed while retaining an exponential lower bound on the expectation.
-The fixed cap proved here is deliberately large. Finding a small cap,
-or proving a faster rate for low maximum degree, remains open.
+There are two distinct probability guarantees. The explicit cap
+$450\,000$ suffices for the expectation. Under a larger constant
+cap, Theorem~\ref{thm:typical} shows that the delay occurs with
+exponentially high probability, starting from singletons.
+Theorem~\ref{thm:branch} rules out exponential delay at fixed
+temperature when the maximum degree is bounded and only $o(n)$
+vertices branch. For an input partition supplied to the algorithm,
+Theorem~\ref{thm:cubic} shows that degree three suffices.
 
 Section~\ref{sec:seven} gives a small exact example. Section~\ref{sec:sharp}
 proves the lower bound mechanism. Sections~\ref{sec:cliques}--\ref{sec:rates}
 give a different obstruction based on symmetry. Sections~\ref{sec:upper}
 and~\ref{sec:extensions} prove the general upper bound and finish
 Theorem~\ref{thm:worst}. Section~\ref{sec:hard} concerns CPM recognition.
-Sections~\ref{sec:mod}--\ref{sec:moddense} develop the modularity
-bounds. The number of iterations is a property of the sampling
+Sections~\ref{sec:mod}--\ref{sec:constant} develop the modularity
+bounds. In particular, Theorem~\ref{thm:constant} gives the exact
+leading constant in the low-temperature limit. The number of
+iterations is a property of the sampling
 law specified below. It is distinct from elapsed time in software.
 
 \section{Model and elementary facts}\label{sec:model}
@@ -1203,9 +1215,9 @@ responsible for the lower bound admit a single move with a constant
 positive gain in $Q$.
 \end{theorem}
 
-The degree in Theorem~\ref{thm:finite} is sufficient. Its optimal value is unknown. The proof pays for a rare initial order. It does not
-assert a typical exponential delay under a degree cap. The next result
-on three hubs gives a different probability guarantee.
+The optimal degree cap from singletons is unknown. This proof pays
+for a rare initial order. We give two high-probability results, first
+with three hubs, then under a fixed cap in Section~\ref{sec:typical}.
 
 \begin{theorem}[Three hubs and restarts]\label{thm:hubs}
 On connected bipartite planar graphs with minimum vertex cover three
@@ -2120,6 +2132,651 @@ integer calculation enumerated all move counts and destinations for
 $k=1,2,5,10,20,40$ in the three-hub family and $k=2,5,10,20,40$
 in the dense family. The move identities agreed in every case.
 
+\section{A typical exponential delay at fixed maximum degree}\label{sec:typical}
+The exponential price of entering the example in Section~\ref{sec:fixed}
+raises a different question. Can a fixed degree cap give an exponential
+wait on almost every run? We answer this by forcing the first local
+phase and studying a gap in the set of possible modularity scores.
+
+\begin{theorem}[Singleton start with high probability]\label{thm:typical}
+There is a sequence of connected simple graphs of maximum degree at
+most $3\cdot10^{30}$ and a constant $c>0$ such that
+\[
+ \Prb(\tau>\lfloor e^{cn}\rfloor)\ge 1-e^{-cn}.
+\]
+On this event every one of those outputs is below a fixed explicit
+benchmark partition by at least $1/(40\cdot10^9)$ in $Q$.
+The estimate holds for every local tie rule, for either modularity
+scale and uniformly over all positive temperatures including infinity.
+Even $\lfloor e^{c'n}\rfloor$ restarts can all fail with exponentially
+high probability for a smaller $c'>0$.
+\end{theorem}
+
+\subsection{Two colors inside each clique}
+Fix the constants
+\[
+ \ell=10^{30},\qquad \epsilon=10^{-9},\qquad
+ R=(1+\epsilon)\ell,\qquad \nu=10^{-6}.
+\]
+A core consists of an even number $g$ of cells. A cell is a clique
+on $\ell+2$ vertices. Of the $\ell$ ordinary vertices half are red and
+half blue. The two remaining vertices are called anchors. Write $N=g\ell$. On each color separately add
+an $R$-regular graph joining different cells. Require at most one
+external edge between each pair of cells, counting both colors.
+For each fixed radius the graph on cells is a tree locally except
+at $o(g)$ cells. We only need one sufficiently large fixed radius.
+In either color class of size $m_0=N/2$ require for every set of $u$
+vertices at least
+\begin{equation}\label{eq:colorcut}
+ (R-\epsilon\ell/10)u(1-u/m_0)
+\end{equation}
+edges to its complement in that class. Take two such cores and join
+them by a single edge between anchors in distinct cores. In particular
+the cores are connected. Set $d=R+\ell+1$, the ordinary degree, and
+$D=d+2(\ell+1)/\ell+1/N$. Each core has volume $DN$ and $M=2DN$.
+
+\smallskip\noindent\textbf{Existence of the layers.}
+Split the cells into two equal sides. In each color take $R$ independent
+uniform perfect matchings between the sides. For a fixed set of
+$u\le m_0/2$ vertices let $X$ count its internal edges with
+multiplicity. If its two side counts are $a,b$, then
+$\mu=\E X=2Rab/m_0\le Ru^2/(2m_0)$. For any $t\ge0$,
+$\E e^{tX}\le\exp(\mu(e^t-1))$. Indeed for a single matching the
+success indicators of prescribed distinct left vertices have joint
+success probability at most $(2b/m_0)^j$ for $j$ indicators. Expand
+the product of $1+(e^t-1)$ times the indicator, then multiply over
+matchings. Write $\xi=\epsilon/100$.
+The probability of $X>\mu+\xi Ru$ is at most
+$\exp(-\xi^2 Ru/2)$ by taking $t=\xi$, using $e^t-1\le t+t^2$
+and $\mu\le Ru/4$. For $u\ge\xi^2m_0$ sum this against
+$(em_0/u)^u$. For $u<\xi^2m_0$ use the same moment bound with
+$t=\log(\xi Ru/\mu)$ for $\mu>0$, giving
+$(eu/(2\xi m_0))^{\xi Ru}$ for $X\ge\xi Ru$.
+After multiplication by $(em_0/u)^u$ these terms sum to $o(1)$
+by geometric domination. Thus $Ru-2X$ satisfies~\eqref{eq:colorcut}
+with slack at least $u$ for all such sets, and by symmetry with
+slack at least $\min(u,m_0-u)$ for all sets.
+
+For clarity, repeated edges between cells can be removed without
+changing degrees. For any fixed pattern with $v$ cells and $e$ distinct
+edge occurrences, the expected number of embeddings is $O(g^{v-e})$.
+There are $O(g^v)$ choices of cells, a bounded number of endpoint
+and matching choices, and probability $O(g^{-e})$ for consistent
+prescriptions. Thus short cycles and parallel pairs have bounded
+expected counts, and with high probability there is neither a triple
+edge nor a cell incident to two parallel pairs. Require at most
+$\sqrt g$ parallel pairs and short cycles up to twice the required
+radius plus two. In each parallel pair switch one occurrence with a
+fresh edge of its color, interchanging right endpoints. Choose the
+fresh cells disjoint from all affected cells and earlier fresh cells,
+and avoid already adjacent cross pairs. This is possible since only
+$o(g)$ cells are excluded and cell degrees are bounded independently
+of $g$. Each vertex loses at most one old edge, so the slack suffices.
+Only $o(g)$ fixed-radius neighborhoods are affected. This proves
+existence.
+
+\subsection{An interval that a run cannot occupy}
+The first local phase produces exactly the cells. A first visitor
+prefers a local anchor because its degree is smaller than any outside
+ordinary degree. The bridge anchor prefers its own other anchor.
+After a pair forms, a fresh visitor sees at least two local edges
+and at most one to any other block. Penalties for these bounded blocks
+vanish as $g$ increases. A passive anchor can switch from a single
+ordinary partner to the other anchor. The displaced partner is
+requeued and returns. A passive bridge anchor paired with its own
+anchor cannot prefer the other core. Induction proves the claim for
+every order. Let $H_0$ be this initial score and $H_*$ the score of
+the two entire cores. Then
+\[
+ H_*-H_0=RN-DN/2+O(1)\le\epsilon\ell N
+\]
+for large $g$. The bounded term is the sum of cell penalties.
+
+For a community's intersection $U$ with a core put
+$z=|U_{\rm ordinary}|/N$ and
+$y=|\#\mathrm{red}(U)-\#\mathrm{blue}(U)|/N$.
+Write $W(U)=w(U,\mathrm{core}\setminus U)$, $P$ for the ordinary
+clique edges cut, $C$ for the ordinary-to-anchor edges cut, and
+$i$ for the indicator that the bridge endpoint belongs to $U$.
+The layer expansion and degree formula imply
+\begin{equation}\label{eq:landscape}
+ W(U)\ \ge\
+ P+.49 C + .3\epsilon\ell N z(1-z)-RN y^2-(i+z)/2,\qquad
+ P\ge\ell Ny/2 .
+\end{equation}
+Indeed the two external layer cuts total at least
+$(R-\epsilon\ell/10)N[z(1-z)-y^2]$. If a cell contributes $u$
+ordinary vertices and $s$ anchors, its anchor cut is at least
+$\ell|s-2u/\ell|$. Thus $|\vol(U)-DNz|\le
+(1+1/\ell)C+i+z$. The null penalty $x(DN-x)/M$ has derivative
+bounded by $1/2$ in magnitude. Finally the ordinary cut in this cell
+is $u(\ell-u)\ge(\ell/2)\min(u,\ell-u)$ and the color difference
+is at most that minimum. These give~\eqref{eq:landscape}.
+
+For any partition $\Pp$, let $U_A,V_A$ be the two restrictions of
+a community $A$. The exact accounting identity is
+\[
+ H_*-H(\Pp)=\tfrac12\sum_A[W(U_A)+W(V_A)]
+       +\sum_A\vol(U_A)\vol(V_A)/M-I ,
+\]
+where $I$ indicates an internal bridge. The error terms $(i+z)/2$
+sum to at most two. Call a state high if some $y>1/2-\nu$ and low
+if all $y<\nu$. If no restriction is high, every ordinary cut
+contribution $P-RNy^2$ is nonnegative. For
+$\nu\le y\le1/2-\nu$ it is at least $\ell N\nu/3$ by concavity
+and the endpoints. This exceeds twice the available score loss
+including errors. Hence every state of score at least $H_0$ is low
+or high. Single-vertex moves cannot pass directly from low to high.
+
+In a low state, $P-RNy^2\ge .99P$. Consequently
+\begin{equation}\label{eq:deficit}
+ \sum P\le 3\epsilon\ell N,\qquad
+ \sum_A\vol(U_A)\vol(V_A)/M\le2\epsilon\ell N .
+\end{equation}
+In each core at most $3\epsilon N$ ordinary vertices are outside
+their cell's largest community, since the sum of the ordinary cuts
+in a cell is at least $\ell$ times this exception count.
+
+\smallskip\noindent\textbf{A low state cannot be subset optimal.}
+A subset-optimal community is connected, since a disconnected
+component could leave. There is therefore at most one mixed community.
+Its two volumes have product at most $M$, since otherwise splitting
+them beats the single bridge. Choose the core with the larger share of the mixed community,
+choosing either core if there is none. The share in the opposite
+core has volume $O(\sqrt M)$. For a pure community $U$ in the
+chosen core, subset optimality precludes a
+profitable whole merge with any other community. Summing gives
+$W(U)\le\vol(U)O(1/\sqrt M)$, since only the mixed community charges
+an extra null penalty.
+
+If $z\le1/2$ this is impossible. Indeed~\eqref{eq:landscape} in
+the low case bounds $W(U)$ below by a fixed positive multiple of
+$\vol(U)$ for large $g$. To see this, put $u=Nz$.
+The lower bound includes $.49C+.15\epsilon\ell u-1$ and
+$\vol(U)\le Du+(1+1/\ell)C+2$. When $u=0$, nonempty $U$ has
+$C\ge\ell$. Hence at most one pure community occurs in the chosen core. If it
+occurs, its complement within the core has $z<1/2$ and the same cut
+interaction. The preceding lower bound applies to this complement
+too, since the full core is balanced. Its volume is $O(\sqrt M)$.
+Thus one community, possibly the mixed one, differs from the core
+by $o(N)$ vertices. It admits a profitable red-blue split. For the full core put both anchors on the red side
+in every cell. The edge cut is $\ell N/4+N$ while the null term is
+$DN/8-O(N/\ell)$, strictly larger by $\Omega(\epsilon\ell N)$.
+Adding or removing $o(N)$ vertices changes the comparison by $o(N)$ for fixed
+$\ell$. This proves the claim.
+
+\smallskip\noindent\textbf{A constant deficit in normalized modularity.}
+Use the four blocks obtained by splitting each full core by color as
+above. The total improvement over $H_*$ is at least
+$\epsilon\ell N/5$ for large $g$ by the same comparison.
+For every low state of score at least $H_0$, the accounting
+identity and~\eqref{eq:landscape} give $H\le H_*+2$.
+Since $m=DN\le3\ell N$, division by $m$ gives the stated gap.
+This comparison concerns the score of a fixed partition. The argument
+that there is an improving subset move was separate.
+
+\subsection{A refinement that prevents a change of regime}
+At the start of an iteration in a low state, the original-vertex
+queue stays low. The same holds for the first queue from singletons
+once it has finished, by the cell argument. We show that the first
+refinement then prevents every later level from reaching a high
+state, except with probability exponentially small in $n$.
+
+For the following count only, give each anchor the color red.
+In each core separately sum over the current refined blocks the
+quantity
+\[
+ f(a,b)=\min(a,b)+\tfrac12\one_{\{ab>0,\ a\ne b\}},
+\]
+using their red and blue counts within that core. This sum starts
+at zero. Adding a vertex never decreases it. For any nonempty
+colored target there is a color of visitor increasing it by at
+least $1/2$. Use the less numerous color, or either in a tie.
+If a later community witnesses a high state in this core, put
+its more numerous ordinary color on the inside and the other
+color on the outside. At most $\nu N+2g$ vertices disagree with
+this assignment. Every later community is a union of entire
+first-refinement blocks. Thus their total minority count is at
+most $\nu N+2g$ and the final sum of $f$ is at most
+$3(\nu N+2g)/2$. This implication allows arbitrary later splits
+of parents along block boundaries.
+
+\smallskip\noindent\textbf{Supply of visitors.}
+In each core at least $.85N$ ordinary vertices are eligible and
+belong to their cell's largest community. Discard the exceptions
+in~\eqref{eq:deficit} and cells with largest count below $.98\ell$,
+losing at most $(3\epsilon+3\epsilon/.02)N$. Discard parents with
+opposite-core volume above $.01M$, losing at most
+$2\epsilon\ell N/(.01d)$. For remaining parents with same-core
+volume at most $.46M$, the internal degree is at least
+$.98\ell-1>.47d$. At most one parent has larger same-core volume.
+It misses fewer than $.09N$ ordinary vertices in this core because
+$D/d<1.001$. Fewer than $.1N$ of its members here can have fewer
+than $.05\ell$ external layer neighbors inside, by counting edges
+to the missing vertices. The others have at least
+$1.03\ell-1>.51d$ internal neighbors. This proves the assertion.
+
+Interleave all eligible orders uniformly, which preserves the law
+of each parent's independent refinement. During the first
+$J=\lfloor N/100\rfloor$ visits including skips, at least $.83N$
+of these vertices per core remain unvisited singletons. A visit
+can remove at most two. Hence at least $(1-.17/.35)g$ cells have
+at least $.15\ell$ such available vertices of each color.
+
+\smallskip\noindent\textbf{Locality.}
+Give all vertices independent continuous uniform priorities, ignoring
+ineligible vertices. Each refined block has a tree rooted at its
+initial target. Attach each joining singleton by one actual edge,
+which exists since degrees are positive. Priorities along any
+downward path increase strictly after omitting its first vertex.
+At each step discard cells where some current block meeting the
+cell or a neighbor of it has tree depth at least $L$, a sufficiently
+large fixed integer. Here a neighbor means an adjacent vertex.
+Such a block forces a simple path of length $L$ with the last $L$
+priorities increasing within distance $3L+3$ of the cell. Indeed,
+take $L$ ancestors of a contact vertex if possible. Otherwise its
+root is near the cell and one can start there.
+
+The probability of such a path for a given cell is at most
+$(\ell+2)(3\ell)^{5L+8}/L!<.001$ for sufficiently large $L$, by
+counting walks. With probability $1-\exp(-\Omega(g))$ at most
+$.01g$ cells per core have this path property. To see this, color
+the cells with a bounded number of colors so that the indicated
+neighborhoods within each class are disjoint. The indicators in
+each class are independent. An excess of $.009g$ forces a class
+with a linear excess. The exponential Markov bound for independent
+indicators gives the assertion (with constants depending on $L,\ell$).
+Also discard the $o(g)$ cells whose radius $5L+10$ in the graph
+on cells meets the bridge or fails to be a tree.
+Thus at least $.4g$ cells per core pass all current tests, except
+on an event of probability $\exp(-\Omega(n))$.
+
+\smallskip\noindent\textbf{Common weights.}
+In a passing cell, fix the majority parent. A target in it meeting
+the cell offers any available visitor there, apart from its own
+singleton, the common score
+\[
+ \#\{\text{target vertices in the cell}\}-d\vol(\text{target})/M .
+\]
+Indeed the target is connected with diameter at most $2L$. An extra
+edge from the visitor to it outside the cell would close a cycle
+in the local tree, or repeat an edge between cells. For the same
+reason a target outside the cell receives at most one edge from
+the visitor. If it receives one it contains an ordinary vertex.
+Thus its weight is at most $w_0=\exp(\lambda(1-d^2/M))$, also
+an upper bound for staying.
+
+Let $W$ sum the weights of all eligible targets meeting this cell
+in the parent with nonnegative common score, using the displayed
+formula even for a visitor's own singleton. Then
+$W\ge .3\ell w_0$ by availability, and each denominator is at most
+$W+R w_0$. For every target in this sum at least $.15\ell$ available
+visitors increase $f$ by at least $1/2$. The own singleton is never
+needed for this count, since for a singleton we use the opposite
+color. Summing over cells and using uniformity of the next visitor,
+the conditional probability of this increase in the specified core
+is at least
+\[
+ \frac{.4g\cdot.15\ell}{2(N+2g)}
+ \frac{.3\ell}{.3\ell+R}>.005 .
+\]
+Only tests on the current history enter this conditional bound.
+If too few cells pass, count an artificial success. For the
+resulting number $Z$ of successes in $J$ visits, successive
+conditioning gives $\E 2^{-Z}\le(1-.005/2)^J$. Therefore
+\[
+ \Prb\{Z\le3(\nu N+2g)\}
+ \le 2^{3(\nu N+2g)}(1-.005/2)^J\le e^{-10^{-5}N}
+\]
+for large $N$. Adding the exceptional probability for the path
+test and summing over both cores proves the required one-iteration
+bound. The concentration in~\eqref{eq:deficit} precludes return
+with all singleton parents at the first level. Low outputs always
+fail subset optimality. A union bound over iterations and restarts
+finishes Theorem~\ref{thm:typical}.
+
+\section{The degree threshold for a supplied partition}\label{sec:cubic}
+When a partition is supplied, the degree threshold is exact.
+This change of initialization matters. A slow state need not be
+reached from singletons with sufficient probability.
+
+\begin{theorem}[Few branching vertices]\label{thm:branch}
+On a connected graph put $B=1+\sum_i(d_i-2)_+$.
+From any starting partition,
+\[
+ \log(1+\E\tau)=O\left(B(1+\lambda)\log(2+n/B)\right).
+\]
+In particular paths and cycles take polynomial expected time at
+fixed temperature. At bounded degree, exponential waiting requires
+linearly many vertices of degree at least three along the hard
+sequence.
+\end{theorem}
+\begin{proof}
+We may assume $2\le n$ and $B\le n$, by~\eqref{eq:sparseupper}
+when $B>n$, since $M\le 2n+B$. Fix a minimal improving set $X$
+after a first phase without a move. Recall that all its internal
+cuts have positive interaction and all proper prefixes are eligible.
+The set is connected. Until a strict move occurs or $X$ becomes
+one node, we maintain that $X$ is a union of current nodes.
+Since all mergers follow edges, each current node is connected.
+Contracting connected sets leaves a loopless multigraph of external
+edges with
+\[
+ \sum_U (\deg_{\rm ext}(U)-2)_+\le B-1.
+\]
+Indeed at least $|U|-1$ original edges are internal. The interaction
+still uses original volumes, including the internal edges.
+Likewise $X$ has at most $B+1$ edges to the outside.
+
+\smallskip\noindent\textbf{Many nodes.}
+Write $r$ for the current number of nodes in $X$. When $r>200B$,
+protect both endpoints of each boundary edge by requiring them
+to stay whenever they have a choice. An endpoint already absorbed
+on its own side cannot initiate a merger. Thus no boundary edge
+can be used. There are at most $2(B+1)$ protected nodes, with sum
+of external degrees at most $9B$. Compare with an auxiliary law
+forcing these stays and otherwise sampling as usual. For every
+path the original probability is at least the auxiliary one times
+$\exp(-9B(1+\lambda))$, since a stay at external degree $d$ costs
+at most $(1+d)e^{\lambda d}$.
+
+Discard from consideration the protected nodes and those of external
+degree greater than two, together with their immediate neighbors.
+At most $17B$ nodes are discarded, by the same degree sum bound
+and $\sum_{\deg_{\rm ext}>2}\deg_{\rm ext}\le 3(B-1)$.
+For each surviving node of $X$, its radius-two ball has at most
+five nodes. With probability at least $1/5$ it is earliest there
+in the interleaved order. Its neighbors are then still singleton
+current nodes. All are in $X$ and all are eligible because the
+local phase made no move. Positive interaction of its cut inside
+$X$ ensures a positive choice. It therefore initiates a merger
+with conditional probability at least $1/2$. Each such initiation
+reduces the count by one. Thus the expected reduction under the
+auxiliary law is at least $(r-17B)/10\ge r/12$.
+As the reduction is at most $r$, it is at least $r/24$ with
+probability at least $1/24$. This requires no independence.
+After $O(\log(2+n/B))$ such levels either there has been progress
+or $r\le200B$.
+
+\smallskip\noindent\textbf{Finishing without a factorial.}
+At the next level with no move, order just the at most $B+1$
+exterior nodes adjacent to $X$ in its parent before the $r$ nodes,
+at cost at most $2^{r+B+1}$. Require those exterior nodes to stay
+if still singleton. They may already have been absorbed, or may
+subsequently be joined by other exterior nodes. Neither case lets
+them initiate a merger across the boundary. Every target touching
+$X$ from the outside contains one of these nodes. Other visits
+may be interleaved freely. Grow $X$ by the order rule of
+Section~\ref{sec:mod}, using as degree the original volume of
+each current node. These volumes are positive integers of sum
+at most $M$. Prefix volumes are strictly increasing and all edge
+multiplicities integral. Thus the same deficit count, applied
+to $r-1$ steps, costs $O(r\log(1+M/r))$ on the logarithmic scale.
+In detail the factors are at most
+$4^{r-1}((4M)^{r-1}/(r-1)!)^2$ times the product of the chosen
+volumes, bounded by $(1+M/r)^r$ for the product alone.
+The action costs of all prescribed visits are at most
+$\exp(O(B(1+\lambda)))$ since their total external degree is $O(B)$.
+This last estimate also covers competition from nonsingleton
+targets. The completed node forces progress at the next level.
+
+The conditional probability of this entire route, allowing earlier
+progress, is at least $\exp(-O(B(1+\lambda)\log(2+n/B)))$.
+Use $M\le3n$, monotonicity of $r\log(1+M/r)$ and the polynomial
+move budget. This proves the bound. For paths and cycles $B=1$.
+If the maximum degree is bounded and only $o(n)$ vertices branch,
+then $B\log(2+n/B)=o(n)$.
+\end{proof}
+
+\begin{theorem}\label{thm:cubic}
+There are connected simple cubic graphs with specified initial
+partitions on which, uniformly for $\lambda\ge0$, all outputs through
+$\lfloor e^{cn}\rfloor$ iterations equal the initial partition with
+probability at least $1-e^{-cn}$. That partition misses a fixed positive
+gain in $Q$. Thus at fixed temperature degree three is necessary and
+sufficient for exponential worst-case waiting from supplied partitions.
+\end{theorem}
+\begin{proof}
+The upper bound in degree two follows from Theorem~\ref{thm:branch}.
+For the lower bound we construct a core admitting a profitable cut.
+Every profitable move must agree with this cut on nearly all vertices.
+Random refinement joins many disjoint pairs across the cut.
+
+\smallskip\noindent\textbf{Building cubic sides.}
+Use $F$ of Section~\ref{sec:cell} on $g$ vertices. Replace each
+vertex by a cycle on 100 ports. Join the last port of each cycle
+to the first port of the next in cyclic order. The paths through
+the cycles give a Hamiltonian cycle. For each edge of $F$ use
+two links on distinct unused ports at each end. Pair the remaining
+ports within each cell by matching the first half in cyclic order
+to the second half in order. There are at least 56 remaining ports,
+an even number, and no paired ports are consecutive. This gives a
+simple cubic graph on $B=100g$ vertices.
+
+For any cut, round the cells to majority sides. If $u$ is the
+smaller rounded count and $e$ the number of exceptions, the
+smaller original shore has size at most $100u+e$. The cut has
+size $C\ge 2e/100$ from the cycles and $C\ge u-e$ from the links.
+In particular the smaller shore has size at most $10000C$.
+Subdivide any selection of Hamiltonian edges once. The smaller
+shore in the new graph has size at most $20001C'$ for a cut of
+size $C'$. Indeed the induced old cut costs at most $C'$, and on
+its smaller side charge new vertices to their distinct predecessors
+on the old cycle or to crossing edges. Hence the expansion is at
+least $\alpha=1/30000$ after subdivision.
+
+Fix $L=\lceil 8/\alpha\rceil$, $\eta=\alpha/10^7$ and a sufficiently
+large fixed integer $K$, say $10^4 L$. On each side subdivide
+$b+1$ evenly spaced Hamiltonian edges so that the marked new vertices
+have cyclic distances at least $2L+3$. Choose $b$ by rounding down
+the solution of
+\[
+ b=(1-\eta)\frac{3(B+b+1)}{2K}.
+\]
+The spacing is possible for all large $g$. Write $N=B+b+1$,
+$h=3N/(2K)$, so $0<h-b=\eta h+O(1)$.
+Use $K$ cores on a ring. Each consists of two sides, joined by
+a matching between $b$ of the marks on each side. Join the remaining
+right mark to the remaining left mark of the next core. All degrees
+are three and $M=6KN$. Supply one community per core. A split into
+the two sides gains $h-b$ in $H$, a gain bounded away from zero in
+$Q$ as $g$ increases with $K$ fixed.
+
+\smallskip\noindent\textbf{Precision required for a change.}
+For a minority set of $y$ vertices of one side with $t$ marks,
+its internal boundary $C$ satisfies
+\[
+ C\ge \alpha y,\qquad C\ge2t-y/L,\qquad C-t\ge\alpha y/3.
+\]
+Indeed follow the two length-$L$ paths from each of the $t$ marks.
+The paths are disjoint except at their own origins. Each incurs a
+cut edge or consumes $L$ distinct minority vertices other than the
+origin. The last bound follows by averaging.
+
+Consider a first improving move from a core, rounding each side
+to its majority, breaking ties arbitrarily. A whole merge loses,
+since there is at most one edge to any other core and the null
+penalty grows linearly. For a proper split, let $z$ be the smaller
+shore size and $C_*$ the cut within the core. Its gain, even with
+an existing destination, is at most
+\[
+ 1-C_*+\frac{3z(2N-z)}{2KN}\le 1-C_*+\min(3z/K,h).
+\]
+If the two rounded decisions agree then $C_*\ge\alpha z$ and
+$C_*\ge2$ by the Hamiltonian cycles. This excludes improvement.
+If they disagree and $y$ vertices in total deviate, then
+$C_*\ge b+\alpha y/3$ since only edges incident to exceptional
+marks can disappear. Thus
+\[
+ y<3(h-b+1)/\alpha<b/10000
+\]
+for all large $g$. In particular no individual vertex moves.
+
+\smallskip\noindent\textbf{Irreversible pairs.}
+Every vertex is eligible. In each core designate the left endpoints
+of the $b$ matching edges. Greedily keep at least $b/50$ centers
+with disjoint radius-two balls, since a cubic radius-four ball
+contains at most 46 vertices. Use independent priorities for the
+first refinement, and independent uniform numbers for the choices.
+When the center is earliest in its ball, all its neighbors are still
+singletons. All three are in its core and give equal positive gain.
+Order the sampling intervals with its partner first. A uniform
+number below $1/4$ then guarantees a pair across the matching.
+These sufficient events are independent for the retained centers
+and have probability at least $1/40$ each. If $Z$ is their count,
+\[
+ \Prb(Z\le b/5000)\le 2^{b/5000}(1-1/80)^{b/50}
+                \le \exp(-b/10000).
+\]
+A first improving move at any level must respect all these disjoint
+pairs. Each requires a distinct exception to opposite rounding, so
+the move is impossible on the complementary event. Union bounds
+over $K$ cores and exponentially many fresh attempts prove the
+claim. The matching upper rate at fixed temperature follows from
+\eqref{eq:sparseupper}, whose proof applies to arbitrary partitions
+on connected graphs.
+\end{proof}
+
+\section{The leading constant in the modularity exponent}\label{sec:constant}
+Let $T_n(\lambda)$ denote the supremum of the expected wait on
+connected simple graphs from singletons with sampling weight
+$\exp(\lambda\Delta H)$. We let the degree grow here and measure
+temperature in $H$ units. Put $L=\lfloor\log n\rfloor$.
+
+\begin{theorem}\label{thm:constant}
+For each $\lambda_0>0$, uniformly for $\lambda\ge\lambda_0$,
+\begin{align*}
+ (1-o(1))n(\log n+\lambda)&\le\log T_n(\lambda)\\
+ &\le n\lambda+2n\log n+O(\log n).
+\end{align*}
+In particular if $\lambda/\log n\to\infty$ then
+$\log T_n(\lambda)\sim n\lambda$. There is also a sharp fixed-temperature
+statement for a single iteration. Over nonoptimal input partitions
+admitting an improving set of size at most $n/L$, let $p_n$ be the
+infimum probability of a strict improvement during one iteration.
+Then $-\log p_n\sim n(\log n+\lambda)$ uniformly for $\lambda\ge\lambda_0$.
+\end{theorem}
+
+\begin{proof}
+For a minimal witness of size $r$, order the outsiders in its
+parent first in arbitrary order, then the witness in the prescribed
+order. Specifying just the final $r$ positions costs at most $n^r$.
+Have the outsiders stay before the witness grows. As in Section~\ref{sec:mod} the
+action cost is at most $n^n e^{n\lambda}$. If there is an initial
+local move, no prescription is needed. The move budget proves the
+upper bounds with $r\le n$ or $r\le n/L$, respectively.
+
+\smallskip\noindent\textbf{An independent set occupying almost all vertices.}
+Use one clique of size $k=\lfloor n/L^2\rfloor$, eleven of size
+$b=\lfloor n/L\rfloor$, and two seeds for each clique. Connect
+each pair of seeds to each other and to the same two designated
+ordinary vertices of their own clique. Call these augmented cliques
+$S,B,E_1,\ldots,E_{10}$ with $S$ the small one. Put all
+$t=n-k-11b-24$ remaining vertices in an independent set $T$.
+Set $q=10\lfloor n/(10 L^6)\rfloor$. Each tip in $T$ has $q$
+neighbors in the ordinary part of $S$, and $19q/10$ in each
+ordinary part of $E_j$. Use consecutive cyclic positions,
+continuing from one tip to the next, so all loads differ by at
+most one in each clique. Write $d=20q$ and $v=dt$.
+
+Add $J$ edges between ordinary vertices of $S$ and $B$, avoiding
+an initial band of $\lceil b/4\rceil$ vertices in $B$ containing
+the two designated vertices. Take the edges round by round, each
+round matching all of $S$'s ordinary vertices into the available
+band complement by a different cyclic shift. This works until
+$J=\lfloor k^2/5\rfloor$, with maximum load at most $k/5+1$ on
+each side. Denote the volumes of $S,B,E_j$ by $s,u,e_j$.
+Uniformly along the list,
+\[
+ s=k^2+J+o(k^2),\quad u,e_j\sim b^2,\quad M\sim11b^2,\quad
+ v=o(k^2).
+\]
+Consider the partition with $A=S\cup T$ and each other augmented
+clique separate. The move $S\to B$ has gain
+\[
+ \Phi=J-qt+s(v-u)/M .
+\]
+It starts negative and ends positive since $1/5-(1+1/5)/11>0$.
+At each edge $s,u$ grow by one and $M$ by two. The subtracted
+quantity $s(u-v)/M$ increases, since $M>2s$ and $u>v$.
+Stop at the first positive value. Then $0<\Phi\le1$.
+
+\smallskip\noindent\textbf{Every tip must stay.}
+First consider moves taking an augmented clique intact or leaving
+it intact. Between $B$ and the $E_j$ there are no edges, nor
+between distinct $E_j$. A whole move between $A$ and $E_j$ loses
+since $19qt/10=o(s)$ and $e_j/M\to1/11$. A whole move between
+$A$ and $B$ has gain
+$\Phi+qt-v(s+u)/M<0$. Pure tip moves have negative gain because
+the current attachment per tip is at least $q-d(s+v)/M\sim q$,
+whereas $19q/10-de_j/M<q/5$ for large $n$. Moving $S$ with $x$
+tips to $E_j$ also loses, since the destination interaction is at
+most $19qt/10-se_j/M<0$ and the attachment to the remaining tips
+is nonnegative. A fresh split cannot help. The remaining comparison
+is
+\[
+ \Delta(S\cup X\to B)
+ =\Phi+x(q-d(s+u-v)/M)-d^2x^2/M
+ \le\Phi-qx/2,\qquad X\subseteq T,\quad |X|=x .
+\]
+
+To justify this reduction, round the ordinary moving vertices of
+the source clique of size $a\in\{k,b\}$ to all or none by majority.
+Round both seeds the same way, keeping the tip decision fixed.
+For $h$ ordinary exceptions and $j$ seed exceptions the unrounded
+gain loses at least $ah/2$ on clique edges and $2j-2h$ on seed
+attachments. Other incident edges can help by at most $.21ah$,
+by the load bounds and $tq/k=o(k)$. Each ordinary degree is at most
+$1.22a$, and the sum of source and destination volumes is at most
+$.19M$ for large $n$. The null term can therefore help by at most
+$.19(1.22ah+3j)$ by the volume perturbation bound. The total loss
+is at least $.04ah+1.4j$ for large $n$. Consequently the only strict
+improvement is $S\to B$. This also proves eligibility of every
+refined block within $A$, by the absence of profitable splits.
+
+\smallskip\noindent\textbf{Entry and exposure.}
+Prescribe first the visits of the seed pairs, then those of the
+ordinary cliques in order $S,B,E_1,\ldots,E_{10}$, with designated
+vertices first in each and the initial band first in $B$. Each seed
+prefers its partner to ordinary vertices of larger degree. The two
+designated vertices see both seeds. Each subsequent ordinary visitor
+has at least two edges into the growing clique and at most one
+into any singleton. More explicitly, after $i\ge2$ ordinary entries
+the penalty is at most $1.22a(1.22ai+6)/M<i/4$.
+The band in $B$ reaches size at least $b/4$ before any visitor
+has a competing offer from $S$, which is at most $k/5+1=o(b)$.
+Finally all tips join $A$ by the strict margins above, in any order.
+Unvisited nodes are already queued and previously visited neighbors
+outside the new community are appended behind the original queue.
+At the completed partition no individual can improve. The prescription
+costs at most $n^{n-t}=\exp(O(n))$.
+
+A first strict change at any level requires all tips to be singleton
+blocks of the first refinement. Indeed none may be tied to $S$ and
+tips cannot join one another. At a tip visit on a viable history,
+sum its scores over the other blocks. The sum is at least
+$aq$ with $a=1-d(s+v)/(qM)=1-o(1)$. There are at most $q$ positive
+targets because each uses an edge. If their number is $j$, convexity
+bounds their total weight below by
+\[
+ j\exp(\lambda aq/j)\ \ge\ c_{\lambda_0}q\exp(\lambda a).
+\]
+For example put $z=q/j\ge1$ and use
+$e^{\lambda a(z-1)}\ge 1+(\lambda_0/2)(z-1)$.
+A skipped tip already prevents success. Multiplying the conditional
+bounds gives probability at most
+$(c_{\lambda_0}q\exp(\lambda a))^{-t}$ per attempt.
+The gain is positive, $|S|=k+2\le n/L$, and on failure the same
+partition returns. Geometric domination including the first
+refinement and the entry probability gives
+\[
+ \log T_n(\lambda)\ge
+ t(\log q+\lambda a+\log c_{\lambda_0})-O(n).
+\]
+Since $t\sim n$ and $\log q=\log n-O(\log\log n)$ this proves both
+claims.
+\end{proof}
+
 \section{Checks and formal scope}
 \subsection*{Exact finite calculations}
 The companion program computes~\eqref{eq:exact} by rational arithmetic
@@ -2214,20 +2871,42 @@ one-edge adjustment, move restrictions, useful mass and score
 comparison for growing degrees, including the weight bound under an
 injective assignment of earlier targets to later useful blocks.
 
+\subsection*{Additional formal coverage and open questions}
+\texttt{CoreEnergy} derives the two-core accounting identity for
+arbitrary finite vertex sets and partition labels.
+\texttt{CellEntry} verifies the queue coverage invariant for the
+projected cell transitions and the singleton comparison inequalities.
+\texttt{Landscape} checks the imbalance dichotomy from the normalized
+loss budget, the potential increments and the union obstruction.
+\texttt{Coarsening} checks the potential along singleton attachments
+and arbitrary later relabellings. \texttt{Typical} proves the finite
+exponential estimate on adaptive trees with a conditional mass bound.
+\texttt{Outer} proves persistence of low imbalance during small
+steps, the quality comparison, and finite time and restart bounds
+given a covering inequality for the two cores.
+\texttt{Branching} checks contraction of degree excess, the neighborhood
+count, shrinkage from the mean and the stay cost.
+\texttt{Cubic} verifies the port and subdivision estimates, charges
+for the marked vertices, restrictions on improving moves and the
+last exponential comparison. \texttt{Constant} checks single-edge
+tuning, the rounding inequalities, an exponential tangent giving the
+total attraction, and the product bound for all stays.
+
 The identification of these finite experiments with Algorithm A.2
-is a written proof. This includes the construction of the history
-cover from actual refinement runs, the queue coupling, and the
-probability of entry in the independent-set construction. Assembly
-of the asymptotic bounds, attachment to general graphs and the full
-complexity reduction are also written proofs. The project does not
-certify a software implementation. For modularity the graph existence
-and padding arguments, the entry probabilities, the interpretation of
-the trial and move data, the full order comparison and the growing
-degree history cover are written proofs. The results are not
-end-to-end machine-checked theorems about the algorithm. Two open problems are the smallest fixed maximum degree that
-admits an exponential mean and whether the delay can be made typical
-under a fixed degree cap. The leading constant in the unrestricted
-exponent also remains open.
+remains a written proof. In particular, graph existence and padding,
+the initial queue events, the construction of the history covers,
+and the derivation of the conditional laws from actual refinements
+are outside the Lean statements. So are the asymptotic assembly,
+the attachment argument and the full complexity reduction.
+The Lean project does not certify an implementation.
+
+For singleton initialization at fixed temperature the minimum
+sufficient degree cap lies between three and $450\,000$. In
+particular, the probability of reaching a slow state on cubic graphs
+remains unresolved. For fixed $0<\lambda<\infty$ the lower and
+upper leading coefficients of $n\log n$ in our unrestricted bounds
+are one and two. Closing this gap requires going beyond the
+small-witness conclusion of Theorem~\ref{thm:constant}.
 
 \begin{thebibliography}{9}
 \bibitem{newman} M. E. J. Newman, \emph{Modularity and community

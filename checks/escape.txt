@@ -1,0 +1,6 @@
+cell entry, strictly improving tied transitions: 23680
+two-core expansion, gap, eligibility and visit margins: OK
+cubic spacing, error budget and normalized gain: OK
+L=100, n has 44 digits, first positive gain and move margins: OK
+L=200, n has 87 digits, first positive gain and move margins: OK
+L=500, n has 218 digits, first positive gain and move margins: OK

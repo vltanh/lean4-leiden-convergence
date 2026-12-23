@@ -2,9 +2,14 @@
 
 [Paper (PDF)](leiden_escape.pdf) · [LaTeX source](leiden_escape.tex) · [Lean root](Leiden.lean) · [Proof audit](checks/axioms.txt)
 
-**Can exponentially slow convergence survive a fixed maximum degree?** Yes, for standard modularity. At fixed positive temperature, the worst expected number of outer iterations to subset optimality is exponential on connected graphs of maximum degree at most 450,000. For fixed-resolution CPM, bounded degree gives a polynomial upper bound.
+**Exponential waiting can be typical even at fixed maximum degree.** For standard modularity from singletons, a family of connected simple graphs has $\Pr(\tau > e^{cn}) \ge 1-e^{-cn}$ for some $c>0$. Every delayed output is at least $1/(40\cdot 10^9)$ below an explicit partition in normalized modularity. The construction works for every positive temperature, uniform refinement and every local tie rule. Its degree cap is very large, $3\cdot 10^{30}$.
 
-The maximum degree here is an explicit sufficient bound. The smallest possible cap remains open. The bounded-degree argument pays for a rare initial order. It proves an expectation lower bound, leaving typical behavior under a degree cap open.
+| Question | Result | Paper |
+| --- | --- | --- |
+| How small can the degree be? | Paths and cycles take polynomial expected time at fixed temperature. Cubic graphs give exponential delay from a supplied partition. The cubic singleton case remains open. | Theorems 24–25 |
+| Can the delay occur on almost every run? | Yes, even with exponentially many restarts at a fixed degree cap. The smaller cap 450,000 suffices for an exponential mean from singletons. | Theorems 20, 23 |
+| How much is machine checked? | 37 Lean modules and 163 audited results. The construction and parts of the correspondence to full runs remain written proofs. | Section 21 |
+| What is the leading constant? | One in the cold regime in $H=mQ$ units, and for the one-step small-witness result below. At fixed positive inverse temperature the general coefficient lies between one and two. | Theorem 26 |
 
 ## Results from singleton initialization
 
@@ -35,6 +40,26 @@ The two laws agree when $\theta_H=m\theta_Q$. Uniform refinement is the infinite
 - **Section 16** varies the maximum degree. Tuning a single edge at a time limits how many hubs an improving move can omit. Marking local representatives controls the probability across many cells.
 - **Section 17** gives a separate dense example with constant probability of entering a partition that misses a constant modularity gain.
 
+### Stronger modularity bounds
+
+**How much branching is necessary?** On a connected graph put $B=1+\sum_v(\deg(v)-2)_+$ and $\lambda=1/\theta_H$. From any starting partition,
+
+$$
+\log(1+\mathbb E\tau)=O\big(B(1+\lambda)\log(2+n/B)\big).
+$$
+
+At bounded degree and fixed temperature, an exponential lower bound requires a linear number of vertices of degree at least three. The proof protects the boundary of an improving set over several contraction levels.
+
+**What happens in degree three?** The ring of cubic cores in Section 19 starts with one community per core. A profitable split must put almost every vertex on the correct side of a cut. With exponentially high probability, refinement joins too many disjoint pairs across that cut for any later level to expose the split. The probability of reaching such a partition from singletons is unknown.
+
+**How sharp is the unrestricted exponent?** Let $T_n$ be the worst mean on connected graphs from singletons. For $\lambda$ bounded away from zero,
+
+$$
+(1-o(1))n(\log n+\lambda)\le\log T_n\le n\lambda+2n\log n+O(\log n).
+$$
+
+Hence $\log T_n\sim n\lambda$ when $\lambda/\log n\to\infty$. For input partitions with an improving set of size at most $n/\lfloor\log n\rfloor$, the worst negative log probability of progress in one iteration is asymptotic to $n(\log n+\lambda)$. These refinements use the $H$ scale. They do not settle a leading constant for fixed normalized $Q$ temperature or uniform refinement.
+
 ### CPM
 
 For fixed resolution $0<\gamma<1$ and $\beta=(1-\gamma)/\theta$, Theorem 1 proves
@@ -64,6 +89,7 @@ Lean and Mathlib are pinned to v4.26.0. The Python checks use the standard libra
 lake exe cache get
 lake build
 lake env lean Audit.lean
+python3 checks/escape.py
 python3 checks/degrees.py
 python3 checks/modularity.py
 python3 checks/general.py
@@ -72,8 +98,9 @@ python3 checks/labelled.py
 latexmk -pdf leiden_escape.tex
 ~~~
 
-[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 28 modules and 119 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
+[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 37 modules and 163 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
 
+- [escape.py](checks/escape.py) enumerates 23,680 tied or unique best transitions in small cells and tests the two-core constants, cubic spacing and leading-constant construction in exact arithmetic.
 - [degrees.py](checks/degrees.py) checks the limiting volume, rounding and degree inequalities, 18 single-edge tuning examples in exact arithmetic, and 2,666,600 residue thresholds. It avoids materializing the very large graphs.
 - [modularity.py](checks/modularity.py) enumerates 544,365 combinations of move counts and destinations over 11 three-hub and dense examples.
 - [general.py](checks/general.py) checks 5,040 starting orders for the seven-vertex example, sums labelled refinement probabilities, and tests 476,952 count pairs.
@@ -85,6 +112,10 @@ Start with [bounded_convergence](Leiden/Certificate.lean). Its finite model take
 
 | Modules in Leiden/ | Verified ingredients |
 | --- | --- |
+| [CoreEnergy](Leiden/CoreEnergy.lean), [Landscape](Leiden/Landscape.lean), [CellEntry](Leiden/CellEntry.lean) | Two-core cut identity on finite vertex sets, imbalance gap, projected queue and score comparisons |
+| [Coarsening](Leiden/Coarsening.lean), [Typical](Leiden/Typical.lean), [Outer](Leiden/Outer.lean) | Singleton attachments, later unions, finite conditional visit trees, quality gap, time and restart bounds |
+| [Branching](Leiden/Branching.lean), [Cubic](Leiden/Cubic.lean) | Degree excess, protected neighborhoods, shrinkage, expansion, matching charges and rounding restrictions |
+| [Constant](Leiden/Constant.lean) | Edge tuning, rounding costs, attraction by exponential tangents and probability of all stays |
 | [Modularity](Leiden/Modularity.lean), [Parameters](Leiden/Parameters.lean), [Bounded](Leiden/Bounded.lean) | Pair-sum identity, volume perturbation, cut and rounding inequalities, exact limiting constants, move restrictions and tip capacity |
 | [Waiting](Leiden/Waiting.lean), [Delay](Leiden/Delay.lean), [Certificate](Leiden/Certificate.lean) | Conditional trials with different future subtrees, exponential moments, geometric domination, finite lower bound |
 | [Budget](Leiden/Budget.lean), [LocalMarks](Leiden/LocalMarks.lean) | Edge tuning, move shape, useful mass, representative weights and both conditional prices |
