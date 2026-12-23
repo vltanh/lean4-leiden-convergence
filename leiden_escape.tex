@@ -1,0 +1,1224 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{6.21in}
+\setlength{\textheight}{8.77in}
+\calclayout
+\setlength{\parindent}{14pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Qq}{\mathcal Q}
+\newcommand{\B}{\binom{2k}{k}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\prob}{p_{k,h}}
+
+\title[Sharp worst-case waiting in Leiden]{Sharp worst-case waiting for subset optimality\\ in the Leiden algorithm}
+\date{December 23, 2026}
+\begin{document}
+\begin{abstract}
+How long can Leiden return a partition that still admits a profitable
+group move? At fixed resolution and temperature, the worst expected
+wait from singleton initialization on $n$-vertex graphs is
+$n^{\Theta(n)}$. This holds even for connected unweighted graphs and
+even when the missed gain is quadratic. We prove matching dependence
+on temperature, and bounds in terms of degeneracy and cycle rank.
+The lower construction can be attached to any prescribed connected
+graph. A separate seven-vertex example gives an exact escape law and
+over $10^{21}$ expected iterations at resolution $1/2$ and temperature $0.01$.
+We also prove coNP-completeness of recognition at every fixed rational
+resolution, resolving the corresponding Seidel switching question.
+\end{abstract}
+\maketitle
+
+\section{How long can a profitable move remain hidden?}
+A partition is \emph{subset optimal} when no subset of a single
+community can improve the objective by moving together to another
+community or to a new one. Traag, Waltman and van Eck~\cite{leiden}
+prove an asymptotic guarantee for iterated Leiden. Their argument
+explains how a refinement can expose an improving set. The probability
+of doing so is the issue here.
+
+\begin{theorem}[General graphs]\label{thm:worst}
+Fix a CPM resolution $0<\gamma<1$ and set
+$\beta=(1-\gamma)/\theta$, taking $\beta=0$ for uniform refinement.
+For the mathematical Algorithm A.2 of~\cite{leiden} let $\tau$ be
+the number of completed outer iterations until subset optimality,
+starting from singleton vertices. For all sufficiently large $n$,
+uniformly over $0<\theta\le\infty$,
+\[
+ \sup_{|V(G)|=n}\E_G\tau =
+ \exp\!\left(\Theta_\gamma\big(n\log n+n\beta\big)\right).
+\]
+The supremum is over simple unweighted graphs. Restricting it to
+connected graphs gives the same order. The upper bound holds for
+every starting partition.
+
+For each fixed $0<\epsilon<1$, there are connected examples on
+which, with probability at least $1-\epsilon$, every output through
+$\lfloor e^{c n(\log n+\beta)}\rfloor$ iterations admits one move
+gaining at least $c'n^2$ in CPM quality. The constants $c,c'>0$
+depend only on $\gamma,\epsilon$. All these bounds hold for any
+rule breaking local maximization ties.
+\end{theorem}
+
+\noindent The statement concerns the worst case over general graphs.
+A clique or an edgeless graph can converge immediately. At fixed
+temperature a polynomial number of strict improvements is possible
+on unweighted graphs, yet the waiting time between improvements can
+be superexponential. The proof separates these two issues.
+
+The key example has many independent vertices inside one community.
+Escape requires most of them to remain singleton nodes of the first
+refinement. With many attractive targets, the probability they all stay
+is tiny. If the targets have become scarce, many earlier choices must
+already have selected a small collection of target vertices. Bounding
+both events closes the gap between exponential and factorial-scale
+waiting. The argument controls the entire hierarchy by its first level.
+
+Section~\ref{sec:seven} gives a small exact example. Section~\ref{sec:sharp}
+proves the lower bound mechanism. Sections~\ref{sec:cliques}--\ref{sec:rates}
+give a different obstruction based on symmetry. Sections~\ref{sec:upper}
+and~\ref{sec:extensions} prove the general upper bound and finish
+Theorem~\ref{thm:worst}. Section~\ref{sec:hard} concerns recognition.
+
+\section{Model and elementary facts}\label{sec:model}
+For disjoint sets let $w(A,B)=E(A,B)-\gamma |A||B|$, where $E(A,B)$
+counts edges between them. Each original vertex has unit mass. A node
+at a higher level represents a set of original vertices, with mass its
+cardinality. All gains are computed on the original graph. Thus
+\[
+ H(\Pp)=\sum_{A\in\Pp}\left(e(A)-\gamma\binom{|A|}{2}\right),
+ \quad
+ \Delta(X\to B)= w(X,B)-w(X,A\setminus X),\quad X\subseteq A,
+\]
+where $e(A)$ counts internal edges once. A new destination is written
+$B=\varnothing$. Internal edges of an aggregate contribute constants.
+
+\subsection*{Iteration convention}
+We use the supplementary pseudocode of~\cite{leiden}, Algorithm A.2,
+with fresh, uniform random orders. At each level a FIFO queue initially
+contains every current node once. The visiting node takes a best
+destination only for a strictly positive gain. The queue appends absent
+neighbors outside its new block after a move. If the partition has as
+many communities as current nodes, the iteration returns its flat form.
+
+Otherwise refinement starts with singleton current nodes inside each
+parent $A$. It visits in random order the nodes $v$ with
+$w(v,A\setminus v)\ge0$, skipping a node already merged. An eligible
+target block $B$ must satisfy $w(B,A\setminus B)\ge0$. Among these
+targets with nonnegative gain, it samples proportionally to
+$\exp(\Delta/\theta)$. Staying in the current singleton has gain zero
+and is allowed, as in the proof of Lemma 10 of~\cite{leiden}. At
+$\theta=\infty$ all admissible targets have the same weight. Refined
+blocks become indivisible nodes at the next level, \emph{retaining the
+parent partition} for local moving. An outer iteration restarts on
+original vertices with the previous flat output. Repeated levels are
+allowed. Almost sure termination of each iteration follows independently
+in Section~\ref{sec:upper}.
+
+A subset optimal partition survives every iteration. The first strict
+change, at any level, would be a profitable subset move. Conversely, a
+single unchanged iteration supplies no such certificate. Throughout,
+$\tau$ refers to subset optimality, not to the first unchanged output.
+
+\subsection*{Rescaled gains}
+Divide gains by $1-\gamma$ and put $r=\gamma/(1-\gamma)$. An edge
+contributes $1$ and a nonedge contributes $-r$. Write
+$\beta=(1-\gamma)/\theta$, with $\beta=0$ for uniform refinement.
+Two disjoint nodes of masses $x,y$ inside a clique merge with sampling
+weight $\exp(\beta xy)$.
+
+
+\section{Seven vertices and an exact escape probability}\label{sec:seven}
+Here is a small case that isolates the effect of temperature.
+Use an independent vertex $T$, a pair $S$, three vertices $D_+$ and
+one vertex $D_-$. Within each class put every edge. Between classes
+put all edges along the path $T,S,D_+,D_-$ and no others.
+Set $C=T\cup S$, $D=D_+\cup D_-$, $P=\{C,D\}$ and $\gamma=1/2$.
+The graph has 15 edges. For a subset of $C$ taking $u$ vertices of $S$
+and $v$ of $T$, the rescaled gain to $D$ is
+$u(u-1)+v(2u-5-v)$. Only $(u,v)=(2,0)$ improves.
+In the other direction the gain for $y$ vertices of $D_+$ and $z$ of
+$D_-$ is $y-3z-(y+z)(4-y-z)\le0$. Both parents are cliques.
+
+\begin{proposition}\label{prop:seven}
+Write $x=e^\beta$. The full iteration escape probability at $P$ is
+\[
+ p(x)=\frac{2x^3+11x^2+12x+6}
+ {6(x^2+1)(4x^2+6x+3)} .
+\]
+From singletons $\E\tau\ge 1/(42p(x))$. At $\theta=0.01$ this exceeds
+$1.48\cdot10^{21}$ iterations under the mathematical sampling law.
+\end{proposition}
+\begin{proof}
+For entry require the first five visits to interleave $T,S,S$ and
+$D_-,D_+$, keeping the order within each list. $T$ starts a pair
+with an $S$ and $D_-$ with a $D_+$. At an $S$ visit the other block
+offers at most one, since it has at most two $D_+$ alongside $D_-$.
+The $D_+$ visitor sees at most one against the $T$ block because the
+latter contains at most two $S$. Unvisited singletons also offer at
+most one. A seed partner remains on a tie, and a fresh vertex joins
+its intended block with score at least two. No unvisited vertex from
+the other list can be taken as a seed partner. After the five visits
+the last two $D_+$ vertices join or stay in $D$. All subsequent
+revisits are inert. The event has probability
+$\binom53\,2!\,3!/7!=1/42$.
+
+In a refinement of three singletons in $C$ let $a=1/(1+2x)$,
+$b=1/(1+x^2)$. All three stay with probability $a^3$. The probability
+of a pair and a singleton is
+\[
+ (1-a)\left(b+a(1+b)/2+a^2\right).
+\]
+The terms correspond to the first merge occurring on visit one, two
+or three. On visit two the target is equally likely to be the already
+visited vertex or the last vertex. In the former case the last vertex
+must stay, and in the latter it is skipped. Each pair is equally likely.
+Only $S$ succeeds. Once a wrong pair forms, no later level can expose
+$S$. If all three stay, the same trial recurs, independently of progress
+in $D$. Thus $p(x)$ is one third of the pair probability divided by
+$1-a^3$, giving the displayed expression. It satisfies $1/p(x)>12x-48$
+by direct multiplication. On the sufficient entry event the attempts
+start at the first refinement. Their mean number is $1/p(x)$, and
+$x=e^{50}$ at the stated temperature.
+\end{proof}
+
+This prediction is sensitive to the sampling convention. In particular,
+forbidding a stay whenever an admissible other target exists rules out
+the pair-and-singleton outcome on a three-clique. Then $P$ is absorbing
+despite the strict improvement. No implementation-specific claim is
+needed for this example.
+
+\section{A sharp lower bound for general graphs}\label{sec:sharp}
+
+The following change in the graph makes the time scale larger. A vertex
+in an independent set cannot merge with another such vertex. If it must
+remain separate, every attractive target is an obstacle. The main issue
+is uniform refinement, where there might be very few targets left by
+the time the vertex is visited. We account for the probability of having
+created so few targets in the first place.
+
+\subsection{Construction and profitable moves}
+Fix $r=\gamma/(1-\gamma)>0$ and a sufficiently large integer $s$. Put
+\begin{equation}\label{eq:params}
+ t=\left\lfloor\frac{s}{2r}\right\rfloor,\quad
+ q=\left\lceil4(1+1/r)s\right\rceil,\quad
+ h=\left\lfloor\frac{s}{64(1+r)}\right\rfloor,\quad
+ p=t+\lfloor rq\rfloor+h .
+\end{equation}
+Take an independent set $T$ of size $t$ and three cliques $S,D_+,D_-$
+of sizes $s,p,q$. Join consecutive classes completely in the order
+$T,S,D_+,D_-$, with no other cross edges. Let
+\[
+ C=T\cup S,\quad D=D_+\cup D_-,\quad d=p+q,\quad
+ P=\{C,D\},\quad \delta=p-rq-t\in(h-1,h].
+\]
+The order $n_0=s+t+d$ is $\Theta_\gamma(s)$. The graph is connected
+of diameter three. It even admits a unit interval representation for
+the subgraph on $S\cup D$: put its three classes at consecutive points
+distance one apart with closed unit intervals. For the whole graph
+use ordinary intervals, lengthening the left ends for $S$ and placing
+disjoint short intervals for $T$ there.
+
+\begin{lemma}\label{lem:mixed}
+Every subset of $C$ or $D$ is eligible as a refinement target inside
+its parent. The only possible improvements take a subset of $C$ to
+$D$. If the subset takes $u$ vertices of $S$ and $x$ of $T$, then
+\[
+ s-u<h,\qquad 3x<h.
+\]
+The move taking $S$ alone gains $(1-\gamma)s\delta=\Theta_\gamma(n_0^2)$.
+\end{lemma}
+\begin{proof}
+Use rescaled scores. The cut inside $C$ is
+\[
+ u(s-u)+u(t-x)+(s-u)x-rx(t-x).
+\]
+This is concave in $u$. Its endpoint values $x(s-r(t-x))$ and
+$(t-x)(s-rx)$ are nonnegative since $rt\le s$. The cut inside $D$
+is nonnegative because $D$ is a clique.
+
+A reverse move of $y$ vertices of $D_+$ and $z$ of $D_-$ has score
+\[
+ y(s-rt)-rz(s+t)-(y+z)(d-y-z).
+\]
+It is convex in each variable. Check the four corners of
+$[0,p]\times[0,q]$. The only ones that need attention are $(p,0)$ and
+$(p,q)$. The former gives $p(s-rt-q)\le0$ and the latter
+$s(t+\delta)-rt d\le0$, since $rt\ge s/3$, $d\ge4(1+1/r)s$ and
+$t+\delta\le (1+1/r)s/2$ for all large $s$.
+The forward score is
+\begin{equation}\label{eq:forward}
+ u(\delta-s+u)+x[2u-s-r(d-t)-rx].
+\end{equation}
+The bracket is at most $-3s$ since $r(d-t)\ge rq\ge4s$. Positivity
+therefore forces both inequalities. Substitute $(s,0)$ for the gain.
+\end{proof}
+
+\subsection{Constant probability of entry}\label{sec:sharpentry}
+\begin{lemma}\label{lem:seed}
+For all sufficiently large $s$, the first local phase from singletons
+reaches $P$ with probability at least $\rho_\gamma>0$, uniformly over
+the rule for breaking local ties.
+\end{lemma}
+\begin{proof}
+Require the queue prefix $T\,S^L D_-^{\,2L}$ for a large fixed $L$.
+Each class has a positive limiting fraction, so the prefix costs a
+constant probability. The $T$ vertex must pair with an $S$ vertex.
+Each following $S$ joins or stays in that block, called $A$. The first
+$D_-$ pairs with a $D$ vertex, starting block $B$, which receives the
+next $D_-$ vertices. Staying is forced on a tie. Each block has at most
+one extra unvisited member, the target of its seed move.
+
+Let $v,u,y,z$ count visits to $T,S,D_+,D_-$ during the initial pass.
+After the prefix impose the following inequalities at every prefix end:
+\begin{equation}\label{eq:drift}
+ u-rv\ge 4,\qquad
+ u+v-y+rz\ge 4,\qquad
+ y+z-u+rv\ge 4.
+\end{equation}
+All visited $T,S$ remain in $A$, all visited $D$ in $B$, and the
+unvisited extras can only disappear. Indeed a new $T$ scores at least
+$u-rv$ against $A$ and is nonadjacent to $D$. An $S$ scores at least
+$u+v-1$ against the rest of $A$ and at most $y-rz+1$ against $B$.
+A $D_+$ scores at least $y+z-1$ against the rest of $B$ and at most
+$u-rv+1$ against $A$. A $D_-$ prefers its own growing clique.
+Singleton alternatives score at most one. Induction proves the
+invariant and the final partition has no strict singleton move by
+Lemma~\ref{lem:mixed}. Requeued visits do not affect the conclusion.
+
+The left sides in~\eqref{eq:drift} start at $L-r$, $L+1+2rL$ and
+$L+r$. Their full-queue totals are $s-rt$, $s-\delta$ and $d-s+rt$,
+all positive linear in $s$. The suffix increments are bounded and their
+limiting means are strictly positive independently of fixed $L$.
+For completeness, if $X$ is the negative of one such increment, choose
+$\lambda>0$ and $0<\xi<1$ with the population mean of $e^{\lambda X}$
+at most $\xi$ for all large $s$. Such a choice exists because the
+derivative at zero in the limiting population is negative. For $j$
+draws without replacement the exponential moment of the sum is at
+most $\xi^j$. Indeed the average product of $j$ distinct entries of
+a nonnegative list is at most the $j$th power of its mean. Pairwise
+averaging preserves the mean and increases or preserves every elementary
+symmetric sum, and repeatedly averaging the extremes converges to the
+constant list. For initial slack $b$ the probability of any violation
+is at most $e^{-\lambda b}\xi/(1-\xi)$ by Markov's inequality summed
+over $j$. Take $L$ sufficiently large for the sum of the three bounds
+to be below $1/2$, then take $s$ large. This proves the claim.
+\end{proof}
+
+\subsection{The first refinement suffices for the upper bound on escape}
+\begin{theorem}\label{thm:split}
+Write $A_r=2+1/r$, $m_0=\lceil\min(s,t)/2\rceil$ and
+$c=(\log s+\beta)/(4A_r)$. For all sufficiently large $s$ depending
+only on $\gamma$, the probability of escape from $P$ in one iteration is
+at most
+\begin{equation}\label{eq:sharp}
+ 4^{s+t}e^{-m_0 c}
+ \ \le\ \exp(-m_0c/2).
+\end{equation}
+The bound holds simultaneously for $0\le\beta<\infty$ and includes
+all levels of the iteration.
+\end{theorem}
+
+\begin{proof}
+Fix the order of the first refinement of $C$. On any history permitting
+escape the first strict move has the shape given by Lemma~\ref{lem:mixed}.
+Its source $X$ is a union of blocks of the first refinement, since
+no local move has yet occurred. The following argument controls the
+whole first refinement, without conditioning its sampling law on
+the later existence of $X$.
+
+\smallskip
+\noindent\textbf{How many independent vertices can merge?}
+A nonsingleton block with $a$ vertices of $S$ and $b$ of $T$ satisfies
+$a\ge1$ and $rb\le a+r$. This holds at its first merge. A $T$ vertex
+may join only when $a-rb\ge0$, and adding an $S$ preserves the
+inequality. Thus $rb\le(1+r)a$. If $M$ is the total number of
+nonsingleton $T$ vertices at the end of the first refinement, then
+\[
+ rM\le rx+(1+r)(s-u)\le s/32.
+\]
+Here at most $x$ lie in $X$ and the remaining ones lie in blocks
+outside $X$. We used~\eqref{eq:params} and Lemma~\ref{lem:mixed}.
+As the refinement never splits a block, this bound holds throughout.
+At least $t/2$ vertices of $T$ are final singletons. Each had to
+choose its own singleton at its visit, and each remains available as
+a target throughout.
+
+\smallskip
+\noindent\textbf{Two alternatives at a visit.}
+For a current block $B$ with counts $a_B,b_B$, call it useful here
+if $a_B\ge1$ and $2rb_B\le a_B$. The useful blocks contain at least
+$s-2rM\ge15s/16$ vertices of $S$. At a visit by a still-single $T$
+vertex all useful blocks are admissible. Set
+\[
+ Z=\sum_{B\ {\rm useful}} e^{\beta(a_B-rb_B)},\qquad
+ L_0=\frac{\log s}{2A_r},\qquad H_0=\max(L_0,\beta/2).
+\]
+In particular $Z\ge e^{\beta/2}$ on a history permitting escape.
+If $Z\ge e^{H_0}$ at all the visits of final $T$ singletons,
+each of at least $m_0$ visits required a stay with conditional
+probability at most $e^{-H_0}\le e^{-c}$.
+
+Otherwise take a visit with $Z< e^{H_0}$. Necessarily
+$\beta/2<L_0$, $H_0=L_0$, and the number of useful blocks is below
+$e^{L_0}\le s/4$ for large $s$. Each block in a refinement has a
+unique root, the original target vertex to which other vertices were
+added. The root never changes because only singletons can move. Let
+$R$ be the roots of the useful blocks at this visit, including singleton
+roots. At least $s/2$ vertices of $S$ have already moved directly
+into blocks rooted in $R$.
+
+Consider the earlier moment of any such move. Its target at that time
+had size $v\le a_B+b_B$ for its later useful block $B$. Because an
+$S$ visitor is adjacent to the rest of $C$, its sampling weight for
+that target is at most
+\[
+ e^{\beta v}\le
+ \left(e^{\beta(a_B-rb_B)}\right)^{A_r}.
+\]
+Indeed $a_B+b_B\le (2+1/r)(a_B-rb_B)$.
+Summing over roots, the earlier total weight towards $R$ is at most
+$Z^{A_r}<\sqrt{s}$, using $\sum z_i^{A_r}\le(\sum z_i)^{A_r}$ for
+nonnegative $z_i$. The denominator was at least $t/2$ from the
+surviving $T$ singletons alone. Thus each of at least $m_0$ earlier
+moves had to hit these roots at odds at most $2\sqrt{s}/t\le
+s^{-1/4}\le e^{-c}$ for large $s$. The last inequality uses
+$\beta<(\log s)/A_r$.
+
+\smallskip
+\noindent\textbf{Removing hindsight.}
+Guess before sampling two subsets of $C$, the roots $R$ and $m_0$
+marked visitors. In the first case take $R=\varnothing$ and mark
+$T$ visitors. Require each one to visit as a singleton, pass the
+current large-$Z$ test and stay. In the second case mark $S$ visitors.
+Require each to visit as a singleton, have current aggregate target
+weight towards $R$ at most $\sqrt{s}$ and denominator at least $t/2$,
+and choose a root in $R$. Use the second case only when $\beta/2<L_0$.
+These tests use the past and the fixed guesses alone. A skipped marked
+visit fails. For each guess sequential conditional probability gives
+at most $e^{-m_0c}$, with no independence assumption. Every history
+permitting escape passes some guess. There are at most $4^{s+t}$
+guesses. This proves the first bound for every order, and the second
+follows since $m_0=\Theta_\gamma(s)$ and $c$ grows at least as fast
+as $(\log s)/(4A_r)$.
+\end{proof}
+
+\begin{corollary}\label{cor:stay}
+With the same construction and any rule requiring a merge when a
+different admissible target exists, $P$ cannot be left in any iteration.
+\end{corollary}
+\begin{proof}
+A successful first refinement would leave a singleton of $T$ despite
+the availability of useful targets at its visit. This is impossible
+under the modified rule. This conclusion concerns precisely that rule,
+without attributing it to a software implementation.
+\end{proof}
+
+
+\section{A separate symmetry obstruction}\label{sec:cliques}
+Here both parent communities are cliques. The important set can be
+read off immediately from external neighbors. Inside the parent,
+refinement has no information about those neighbors.
+Consider three disjoint cliques $T,S,D$ of sizes $k,k,k+h$. Add all
+edges from $S$ to both other cliques and no edges from $T$ to $D$.
+This is a connected interval graph of diameter two.
+Use two disjoint intervals and one meeting both, repeated by class. Put
+\[
+ C=T\cup S,\qquad P=\{C,D\},\qquad Q=\{T,S\cup D\}.
+\]
+For $h=1$ and resolution at least $1/2$, moving exactly $S$ to $D$
+is the sole strict improvement at $P$. External neighbors identify
+$S$ immediately. Refinement examines only the inside of $C$.
+
+\begin{theorem}[Singleton start, quantitative form]\label{thm:main}
+Run Algorithm A.2 of~\cite{leiden} with the constant Potts model (CPM),
+$1/2\le\gamma<1$, and any fixed $\theta\in(0,\infty]$. Let $k\ge20$,
+$1\le h\le k/4$, $n=3k+h$, and let $\tau$ count completed iterations
+until the first subset optimal output. Put $a=1/49152$. Then
+\begin{enumerate}
+\item The first local moving phase reaches $P$ with probability
+at least $a$, for any rule breaking local maximization ties.
+The unique global optimum is $Q$ and $H(Q)-H(P)=(1-\gamma)kh$.
+\item The probability $\prob$ that one full iteration from $P$ changes it
+satisfies
+\begin{equation}\label{eq:cap}
+ p_{k,1}\le \frac{2}{\B},\qquad
+ \prob\le \frac{4h}{\B}\sum_{i=0}^{2h}\binom{2k}{i}.
+\end{equation}
+\item From singletons, for every integer $j\ge1$,
+\[
+ \Prb(P_1=\cdots=P_j=P)\ \ge\ a(1-\prob)^j,\qquad
+ \E\tau\ \ge\ a/\prob .
+\]
+In particular, for $h=1$ the probability of seeing $P$ as the first
+output is at least $a/2$, and $\E\tau\ge\B/98304$.
+\end{enumerate}
+\end{theorem}
+Here $P_j$ denotes the flat output after $j$ iterations.
+The bounds apply without a cap on levels. For $k=20$, $h=1$,
+$\binom{40}{20}=137846528820$. The mean number of iterations to escape
+\emph{starting at $P$} is at least $68923264410$. The corresponding
+lower bound for $\E\tau$ from singletons is over $1.4$ million. These
+are worst-case statements for the mathematical algorithm. They do not
+estimate the runtime of a particular library or dataset.
+
+\begin{theorem}[All resolutions and large losses]\label{thm:all}
+For every fixed $0<\gamma<1$, there are positive constants $a_\gamma$,
+$c_\gamma$, $b_\gamma$ and connected unweighted interval graphs of
+arbitrarily large order $n$ such that, uniformly in $\theta\in(0,\infty]$,
+the first output equals a specified partition $P$ with probability at
+least $a_\gamma$. Its escape probability is at most $e^{-c_\gamma n}$
+and one subset move gains at least $b_\gamma n^2$. Consequently
+$\E\tau\ge a_\gamma \exp(c_\gamma n)$.
+\end{theorem}
+
+
+\section{Why escape is rare}\label{sec:rare}
+\begin{lemma}[Shape of improvements]\label{lem:shape}
+If $r\ge1$, every strict move at $P$ goes from $C$ to $D$. If it takes
+$u$ vertices of $S$ and $x$ of $T$, then $k-u<h$ and $x<h$. For $h=1$
+there is exactly one strict move. It takes $S$ to $D$.
+\end{lemma}
+\begin{proof}
+Splitting either clique into two parts cannot help. A subset of $D$
+has nonpositive interaction with $C$, since $k-rk\le0$. The rescaled
+gain from $C$ to $D$ equals
+\[
+ g(u,x)=(u-rx)(k+h)-(u+x)(2k-u-x).
+\]
+It is largest in $r$ at $r=1$ over the range in the lemma. There it is
+\[
+ u(u+h-k)+x(2u+x-3k-h)
+  =(k-x)(h-x)-(k-u)(h+u+2x).
+\]
+The left expression is nonpositive for $u\le k-h$ and the right
+expression is nonpositive for $x\ge h$. Finally $g(k,0)=kh$.
+\end{proof}
+
+For $k=20$, $h=1$ and $\gamma=1/2$, a single vertex of $S$ would
+lose 9 units of quality by moving. Moving 19 together breaks even.
+All 20 together gain 10. Adding even one vertex of $T$ to that group
+again gives zero gain. Strict acceptance is essential here.
+
+In any maximizing partition each of $T,S,D$ is intact. Indeed, if two
+blocks split one such class, fix the other vertices and reallocate
+that class between these two blocks with their total held fixed.
+The objective is a strictly convex quadratic in the allocation since
+the within-class coefficient is positive. An endpoint improves any
+interior choice. With each class intact the only positive interactions
+are $k^2$ and $k(k+h)$ in rescaled units. Joining all three classes
+adds $k^2-rk(k+h)<0$ to the score of $Q$. This proves uniqueness and
+the gap claimed in Theorem~\ref{thm:main}.
+
+\begin{lemma}[Counting across all levels]\label{lem:shadow}
+Suppress local moves and refine the two fixed parent cliques repeatedly
+until each is a single node. Let $\mathcal F$ contain all distinct nodes
+exposed in $C$ at the starts of the local moving phases, including the
+original singletons. Conditional on an unlabelled history, one may assign
+the $k$ labels of type $S$ uniformly among the $2k$ leaves of $C$.
+An escape in the actual iteration occurs exactly when some
+$B\in\mathcal F$ has a strict move.
+\end{lemma}
+\begin{proof}
+Until a strict move, the actual and suppressed processes can use exactly
+the same choices. The first local phase with any strict move available
+must take one, because every node is visited before the queue can end.
+Strict improvements cannot be undone by later phases. This proves the
+equivalence without conditioning the random choices on earlier failures.
+
+Every block inside either clique satisfies the connectivity tests.
+Random orders, merge gains and eligibility in $C$ depend only on the
+internal graph and node masses. A permutation of its original vertices
+carries the law of the suppressed history into itself. Equivalently,
+apply an independent uniform permutation to the leaves after drawing
+the history. The inverse image of $S$ is a uniform $k$-set. External
+edges are used to test for improvement only after this random assignment.
+Since the first visitor in a nonsingleton parent can merge with
+probability at least $1/2$, the suppressed process terminates almost surely.
+\end{proof}
+
+For $h=1$ the desired set must occur exactly. Aggregation can only
+coarsen the partition of leaves. Any two recorded nodes are disjoint
+or nested, so distinct $k$-sets are disjoint. There are at most two,
+even if a level repeats. In fact
+\begin{equation}\label{eq:exact}
+ p_{k,1}=\frac{\E\,|\{B\in\mathcal F:|B|=k\}|}{\B}.
+\end{equation}
+In general Lemma~\ref{lem:shape} gives $k-h<|B|<k+h$ and
+$|B\mathbin{\triangle} S|\le2h$. At most two blocks of each possible
+size fit since $3(k-h)>2k$. For a fixed $B$ the map
+$S\mapsto B\mathbin{\triangle} S$ is injective. A union bound proves
+\eqref{eq:cap}. This counting argument also works for any
+permutation-invariant internal hierarchy with nested blocks and a
+move test at the exposed nodes.
+
+For example, at $k=4t$ and $h=t$, use
+\[
+ 3^{2k-2h}\sum_{i=0}^{2h}\binom{2k}{i}\le4^{2k},
+ \qquad \B\ge 4^k/(2k+1)
+\]
+to obtain $\prob\le4t(8t+1)(256/729)^t$. Here $n=13t$ and the lost
+quality is $4(1-\gamma)n^2/169$. Both communities are cliques
+throughout the wait.
+
+\section{Entry from singleton vertices}\label{sec:entry}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In the initial queue require the first seven types to be $TTTTTDD$.
+Each conditional probability is at least $1/4$ for the stated parameters.
+Throughout the rest of the initial pass let $t,s,d$ count visits so far
+of the three types, including that prefix. Require
+\begin{equation}\label{eq:ballot}
+ t+s-d\ge2,\qquad t+d-s\ge2.
+\end{equation}
+Only the first visit of each vertex is counted. Requeued vertices are
+behind the initial pass.
+
+We verify that these conditions force the result. The first $T$ pairs
+with a $T$ or an $S$. Subsequent $T$ visits join this group $A$ or stay
+in it. A member of a pair cannot leave on a tie. At the first $D$ visit,
+$A$ contains at least five $T$ and at most one $S$. A $D$ therefore
+pairs with a $D$ or an $S$ outside $A$. The second $D$ joins this block
+$B$ or stays. After the prefix, keep the following invariant:
+$A$ contains every visited $T$ and $S$, plus at most one unvisited
+$T$ or $S$. The block $B$ contains all visited $D$, plus at most one unvisited $D$
+or $S$. All other vertices are singletons.
+
+Indeed $|A|\ge t+s\ge d+2>|B|$, and a $T$ scores at most one
+against $B$. Each $S$ prefers $A$ from outside and cannot improve if
+already there, since $|A|-1\ge|B|$. This includes an $S$ initially
+chosen by a $D$. A $D$ scores at most $s+1-rt\le d-1$ against $A$,
+while scoring at least $d$ upon joining $B$, and at least $d-1$ within
+$B$ if already there. Other singletons offer at most one. This proves
+the invariant. The pass ends at $P$ and queued revisits cannot change
+it by Lemma~\ref{lem:shape}.
+
+For the probability calculation, in a shuffled word with $b$ down steps
+and $u$ up steps, the chance of ever reaching $-j$ from zero, when the
+endpoint is above $-j$, is
+\[
+ \frac{\binom{u+b}{b-j}}{\binom{u+b}{b}}
+ \le \left(\frac b{u+1}\right)^j .
+\]
+Reflect the steps up to the first hit. The inverse reflects up to
+the first visit to $+j$, guaranteed by the new endpoint. A negative
+lower index gives zero. In the suffix of length $N=3k+h-7$, failure
+of the first inequality in~\eqref{eq:ballot} uses down type $D$,
+$b=k+h-2$ and $j=2$. The second uses $S$, $b=k$ and $j=6$.
+Both endpoints are safe and $5b\le2N$ in each case.
+Thus the conditional chance of success is at least
+$1-(2/3)^2-(2/3)^6>1/3$.
+Multiplying proves the entry bound $a$.
+
+On this event the first refinement starts at $P$. Its law is fresh,
+just as in all later attempts from $P$. By Lemma~\ref{lem:shadow} the
+chance of remaining there through $j$ attempts is $(1-\prob)^j$.
+Summing the resulting tail bound, including $\Prb(\tau>0)=1$, proves
+the expectation claim. This also shows why the entry probability of
+the first \emph{local phase} and that of the first \emph{output} differ.
+\end{proof}
+
+\subsection*{Other resolutions}
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+For $r\ge1$ use the preceding construction with $k=4t,h=t$. Suppose
+$0<r<1$. Keep $|T|=k$ and $|D|=k+h$ and now put
+$|S|=\ell=\lfloor rk/2\rfloor$ and $h=\lfloor\ell/16\rfloor$.
+Take $k$ sufficiently large. We still have $\ell\le rk$, so no part of
+$D$ can improve, and the same convexity proof makes $Q$ the unique
+optimum. The rescaled gain from $C$ is now
+\[
+ g(u,x)=u(u+h-\ell)+x(2u+x-k-\ell-r(k+h)).
+\]
+The coefficient of $x$ is nonpositive since $u\le\ell$ and
+$x\le k$. Moreover
+\begin{align*}
+ g(\ell,x)-g(u,x)&=(\ell-u)(h+u+2x),\\
+ g(\ell,x)&=(k-x)(h-x)+(\ell-k)h+(\ell+h-r(k+h))x .
+\end{align*}
+Thus an improvement again requires $u>\ell-h$ and $x<h$,
+and moving all of $S$ gains $(1-\gamma)\ell h=\Theta_\gamma(n^2)$.
+
+A recorded candidate has size at most $\ell+h$. The chance that a
+uniform $\ell$-set of the $k+\ell$ vertices contains at least $\ell-h$
+members of this candidate is at most
+\[
+ \binom{\ell+h}{2h}\left(\frac{\ell}{k+\ell}\right)^{\ell-h}
+ \le \left(\frac{17e}{2}\right)^{\ell/8} 2^{-15\ell/16}.
+\]
+Indeed, union bound over the required subsets, then use
+$\binom{m}{b}\le(em/b)^b$ and monotonicity of
+$(em/b)^b$ in $b\le m$, with $m\le17\ell/16$. The last expression
+decays exponentially. The entire family has at most $2(k+\ell)-1$
+distinct nodes, by counting the leaves and genuine merge events.
+This proves the escape estimate.
+
+For entry use the prefix $T^LDD$ with $L\ge5$ a sufficiently large
+constant depending on $r$. Its probability is bounded below by a
+positive constant for all large $k$. Maintain $t+s-d\ge2$ and
+$s\le rt$ during the suffix. The previous invariant applies since a $D$
+scores at most one against $A$ and $d\ge2$. Both required barriers hold
+with conditional probability at least $1/2$ for a suitable $L$.
+Here are details. The two suffix walks have respective increments
+$(-1,-1,1)$ and $(-r,1,0)$ on $(T,S,D)$ and must stay at or below
+$L-4$ and $rL$. Both population means tend to strictly negative
+constants, the numerators being $h-\ell+O(L)$ and
+$\ell-rk+O(L)$. For each walk choose $\lambda>0$ small enough
+that the population mean of $\exp(\lambda X)$ is at most a constant
+$\rho<1$ for all sufficiently large $k$. The limiting distribution
+does not depend on $L$.
+For $j$ draws without replacement the exponential moment of the sum
+is at most $\rho^j$. To see this, the average of products of $j$
+distinct nonnegative numbers is at most the $j$th power of their
+average. With sum fixed, averaging a pair cannot decrease the
+elementary symmetric sum, and iteratively averaging the extremes
+converges to the constant vector. Markov's inequality and a sum over
+$j\ge1$ now bound failure at barrier $b$ by
+$e^{-\lambda b}\rho/(1-\rho)$. Choose $L$ to make both bounds at
+most $1/4$, then take $k$ large. The first refinement fails to escape
+with probability tending to one, completing the proof.
+\end{proof}
+
+\subsection*{Probability amplification}
+For any fixed confidence $1-\delta<1$, take a sufficiently large
+constant number of disjoint copies. The restrictions of a uniform
+initial queue to the copies are independent. A move to a community in
+a different copy is strictly worse than moving to a fresh community,
+and merging across copies is inadmissible. Thus with probability at
+least $1-\delta/2$ some copy satisfies the sufficient queue event.
+For exponentially many iterations with a sufficiently small exponent
+in the total order, a union bound makes the probability of escaping
+any trapped copy at most $\delta/2$. A copy that has finished its
+levels can undergo no move in additional levels while the others
+finish. Its singleton parent blocks at that level have no profitable
+merge. Hence $\tau$ exceeds an exponential horizon with any prescribed
+constant confidence. Connectivity in Theorems~\ref{thm:main}
+and~\ref{thm:all} refers to the single-copy construction.
+
+\section{How temperature affects this family}\label{sec:rates}
+\begin{proposition}\label{prop:rates}
+For $h=1$, $r\ge1$ and $k\ge2$ a power of two, an absolute constant
+$K$ gives
+\[
+ \exp[-K k(1+\beta)]\le p_{k,1}
+ \le \min\left\{\frac{2}{\B},\
+  2^{2k}\min(1,2k e^{-\beta})^{\lceil k/2\rceil}\right\}.
+\]
+Thus the waiting time at $P$ has mean $\exp(\Theta(k))$ for every
+fixed temperature including uniform refinement. For
+$\beta\ge 10\log(2k)$ its mean is $\exp(\Theta(k\beta))$.
+\end{proposition}
+\begin{proof}
+For the second upper bound look only at the first refinement of $C$.
+Escape requires every final block to be pure, so its maximum size is
+at most $k$. Let $g,b,z$ count best choices, strictly suboptimal
+choices and skipped visits. Every best choice increases the current
+maximum size by one. A skipped visit is possible only when a pair
+was started with an unvisited target. At most one pair creation is
+a best choice. Therefore
+\[
+ g+1\le k,\quad z\le b+1,\quad 2k=g+b+z,\quad b\ge k/2.
+\]
+At each visit, conditionally on the past, a strictly suboptimal
+choice has probability at most $2k e^{-\beta}$ since the deficit in
+target size is at least one, counting a stay as size zero. Sum over
+sets of $\lceil k/2\rceil$ positions.
+
+For the lower bound construct a successful sequence in $C$. Initially
+there are $m=k$ nodes per type of common mass $w=1$. While $m>1$ and
+$\lambda=\beta w^2\le1$, designate half of each type as movers.
+With probability at least $4^{-m}$ all $m$ movers precede the
+remaining nodes. Require each to choose an unused nonmover of the
+same type. With $i$ such targets left the conditional probability is
+at least $i/(2m e^2)$, since every available target has mass at most
+$2w$. The resulting probability has the following lower bound in terms of $m$.
+\[
+ 4^{-m}\left(\frac{(m/2)!}{(2m e^2)^{m/2}}\right)^2
+ \ge (16e^3)^{-m}.
+\]
+All remaining visits are skipped. Replace $(m,w)$ by $(m/2,2w)$ and
+repeat. The sum of all $m$ is at most $2k$. If $m=1$, $S$ is exposed.
+
+Otherwise $\lambda>1$. Require an alternating order of the two types,
+with probability $1/\binom{2m}{m}\ge4^{-m}$. Each of the first two
+visitors targets the last node of its own type, at conditional cost
+at most a factor $2m e^{\lambda}$ per choice. Grow the two resulting
+blocks in alternation, always targeting the block of the visitor's
+type. When its size in current nodes is $i\ge2$, the rival has size
+at most $i+1$. The reciprocal of the desired probability is at most
+$1+e^\lambda+2m e^{-\lambda(i-1)}$. The log cost over the at most
+two visits per $i$ is $O(m(1+\lambda))$, by
+$\log(1+z)\le z$ and the geometric series with ratio $e^{-\lambda}$.
+Here $\lambda\le4$ if a pairing phase preceded this one, and
+$\lambda=\beta$ otherwise. The last two targets are skipped, leaving
+$S$ as a node at the next local phase. This proves the claim.
+\end{proof}
+
+\section{A general upper bound with repeated levels}\label{sec:upper}
+Let $N=\binom n2$ and $m=|E|$. The following bound uses only the
+first two local phases to witness progress. It improves the quadratic
+temperature term one gets by bounding every log sampling weight by
+the largest conceivable gain.
+\begin{theorem}\label{thm:upper}
+On every simple unweighted graph with $n\ge2$, let
+\[
+ L=(m+1)(N-m+1)-1,\qquad
+ \eta=\frac{\exp(-n\beta)}{n!\,n^n}.
+\]
+For rational $\gamma=p/q$ one may replace $L$ by the minimum of this
+quantity and $(q-p)m+p(N-m)$. Across any run at most $L$ strict local
+moves occur. Each iteration terminates almost surely and has expected
+number of levels at most $L+2(n-1)+1$. From any partition that is
+not subset optimal the next iteration changes it with probability at
+least $\eta$. Thus from any initial partition
+\[
+ \E\tau\le L/\eta
+ \le \exp\big(O(n\log n+n(1-\gamma)/\theta)\big).
+\]
+Here time zero counts if the initial partition already qualifies.
+\end{theorem}
+\begin{proof}
+Every strict local move increases the flat objective. Refinement and
+aggregation alone leave that objective unchanged. The two counts of
+internal edges and internal nonedges take at most $(m+1)(N-m+1)$
+joint values. For rational resolution $qH$ is integral in the range
+$[-p(N-m),(q-p)m]$. These facts prove the two move budgets and imply
+that queues drain.
+
+At a nonterminal level with no strict move, every current node is
+eligible inside its parent, since moving to the empty community
+would otherwise help. Select a parent with at least two current nodes.
+For its first visitor the sum of interactions with the other nodes of
+the parent is nonnegative. Some other singleton target therefore has
+nonnegative interaction and weight at least that of staying.
+The probability of a contraction is at least $1/2$. There are at most
+$n-1$ levels with a contraction and at most $L$ levels with a strict
+move. To justify the expectation even before termination is known,
+truncate at any depth. The expected number of nonterminal no-move
+levels is at most twice the expected number of contractions, by
+conditional expectation. Letting the depth increase proves the claim.
+
+If the first local phase changes the partition we are done. Otherwise
+take an inclusion-minimal profitable set $X\subseteq A$ with destination
+$B$, possibly empty, writing $g=\Delta(X\to B)>0$. For every
+nontrivial split $X=Y\sqcup Z$, minimality gives
+\[
+ 0\ge\Delta(Y\to B)+\Delta(Z\to B)=g-2w(Y,Z).
+\]
+Consequently every internal cut of $X$ has strictly positive interaction.
+Every proper nonempty subset $U$ of $X$ also has
+$w(U,A\setminus U)\ge0$ by minimality against the empty destination.
+An improving singleton would already have moved.
+
+In the refinement of $A$, visit all outsiders $A\setminus X$ first
+and have each stay put. Then visit a seed of $X$ which also stays.
+Grow this seed block by adding, one at a time, a remaining vertex of
+$X$ with positive interaction with the current block. Such a vertex
+exists by the internal cut inequality. Fix any one such order in advance.
+At every addition the growing block is eligible because it is still
+a proper subset of $X$. After the last addition no outsider remains
+to contaminate it. The probability of the order is at least $1/n!$.
+Every alternative to a prescribed choice is a singleton with log weight
+at most $\beta$, and the prescribed choice has log weight at least
+zero. Thus the conditional probability of each choice is at least
+$e^{-\beta}/n$, even when the growing target itself is very attractive.
+The next level must make a strict move. Either it does so earlier,
+or it visits the still-profitable node $X$. This proves the uniform
+lower bound $\eta$.
+
+Before absorption the expected wait for a change is at most $1/\eta$
+by geometric domination, and there are at most $L$ changes. Summing
+these waits proves the theorem. This is a bound on iterations of the
+ideal sampling algorithm. It makes no assumption about a machine's
+ability to sample arbitrary real numbers exactly.
+\end{proof}
+
+
+\subsection{Upper bounds using the input graph}\label{sec:structural}
+We record two refinements of Theorem~\ref{thm:upper}. For a graph $G$
+write $d_*(G)$ for its degeneracy, the largest minimum degree of an
+induced subgraph, and $b=m-n+\kappa$ for its cycle rank, where $\kappa$
+counts connected components including isolated vertices.
+
+\begin{theorem}\label{thm:local}
+On any simple graph set
+\[
+ K=\min\left\{n,\left\lfloor1+\frac{d_*(G)}{\gamma}\right\rfloor,
+ \left\lfloor\max\left(\frac4\gamma,1+\sqrt{4b/\gamma}\right)
+ \right\rfloor\right\},\qquad
+ \eta_K=\frac{e^{-K\beta}}{K!\,K^K}.
+\]
+The change probability at every non-subset-optimal input is at least
+$\eta_K$. The expectation bound improves to $L/\eta_K$. For
+$0<\epsilon<1$ and $L\ge1$ we also have
+\[
+ \Prb\left(\tau>L\left\lceil\eta_K^{-1}\log(L/\epsilon)
+ \right\rceil\right)\le\epsilon.
+\]
+In particular, bounded degeneracy gives a polynomial bound at fixed
+resolution and temperature, even if maximum degree grows.
+\end{theorem}
+\begin{proof}
+If the first local phase makes no move, every vertex in a parent of
+size $k$ has internal degree at least $\gamma(k-1)$, by comparison
+with splitting off. Hence $\gamma(k-1)\le d_*(G)$. Also an induced
+subgraph has cycle rank at most $b$, as its spanning forest extends
+to one of the ambient graph. It has at most $b+k-1$ edges. Thus
+\[
+ \gamma k(k-1)\le2(b+k-1).
+\]
+For $k>4/\gamma$ this implies $\gamma(k-1)^2\le4b$. Consequently
+$k\le K$. The prescribed witness in Theorem~\ref{thm:upper} requires
+choices in only one parent. Its order and each denominator can be
+bounded using $K$ in place of $n$. For the tail, each of at most $L$
+successive waits lasts more than $j$ attempts with conditional
+probability at most $(1-\eta_K)^j\le e^{-j\eta_K}$. Sum these bounds.
+\end{proof}
+
+\subsection{General symmetric pair scores}
+The proof of Theorem~\ref{thm:upper} also applies to a finite set with
+arbitrary symmetric real pair rewards $w_{ij}\le B$, $B\ge0$, when
+quality sums within-block rewards and eligibility and aggregation use
+the corresponding additive interactions. Use all destinations, permit
+a fresh block, and use a local queue that initially visits all nodes
+and adds only finitely many entries per strict change. In this model
+take $\beta=B/\theta$, $K=n$ and $L$ equal to the number of set
+partitions minus one, at most $n^n$. Negative scores need no lower
+bound. The two-piece identity and the order of the witness use symmetry
+and additivity only. Singletons competing against that witness have
+reward at most $B$. This proves the general upper bound
+$\exp(O(n\log n+nB/\theta))$, including nonnegative weighted CPM with
+bounded positive excess. It also gives an upper bound for the
+corresponding additive modularity scores in the units used for
+sampling. Our lower constructions concern CPM.
+
+\section{Connected extensions and sharp worst-case bounds}\label{sec:extensions}
+The trap is local to the two parent communities. The ambient graph
+can contain any prescribed connected graph as an induced subgraph.
+
+\begin{lemma}[Attachment]\label{lem:bridge}
+Take any connected graph $F$ with a distinguished vertex $w$. Add
+a copy of the construction of Section~\ref{sec:sharp} and a single
+edge $wy$, where $y\in D_-$. From singletons the copy reaches its
+two designated communities in the first local phase with probability
+bounded below by a positive constant depending only on $\gamma$.
+Until an improving move in the copy, the estimate~\eqref{eq:sharp}
+continues to bound its escape probability per iteration, regardless
+of activity elsewhere. The argument works for multiple such copies
+attached to the same $w$.
+\end{lemma}
+\begin{proof}
+Generate the initial permutation with independent uniform priorities
+in $(0,1)$. Fix $0<\xi<1$. In a copy require the sufficient local
+queue event of Lemma~\ref{lem:seed}, that $y$ is outside its seed
+prefix and that its priority is below $\xi$. Also require the priority
+of $w$ to exceed $\xi$. No outside visitor before the visit to $y$
+can take a core vertex, since only $w$ is incident to the copy. The
+bridge can offer $y$ at most one in rescaled units, less than its
+score against the already seeded $D$ block. If $y$ is a passive seed
+partner the same comparison applies. By the time $w$ visits, the $D$
+block is large enough that its interaction with $w$ is strictly
+negative. Choose the fixed prefix parameter $L$ also so that
+$2L>1/\gamma$. A fresh community always beats a target of negative
+interaction, even if the current community is poor. The rest of the
+local argument is unchanged.
+
+To check the probability, with probability $1-o(1)$ at least
+$\xi q/2$ vertices in $D_-$ have priority below $\xi$, by the
+binomial variance bound. Intersecting this event with the type-word
+event loses only $o(1)$ probability. Conditional on the types and
+ordered priorities, $y$ occupies a uniform $D_-$ slot. At most $2L$
+slots must be excluded, leaving conditional probability at least
+$\xi/3$ for large copies. These copy events are independent of one
+another and of the priority of $w$.
+
+Once the parents are intact, every external aggregate has strictly
+negative interaction with $D$ and with $C$. A proper piece of $D$
+loses at least $d-1$ rescaled units on breaking its clique cut and
+can gain at most one externally. The whole of $D$ has negative
+external interaction. A piece of $C$ has no external edge.
+Refinement stays within parents, so their internal laws are unchanged.
+Even if the rest of the graph requires further levels, coarsening
+cannot undo any forbidden first-level mixture.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:worst}]
+The upper bound follows from Theorem~\ref{thm:upper}. To obtain
+the lower bound for any prescribed confidence $1-\epsilon$ choose
+$\xi<\epsilon/3$. By Lemma~\ref{lem:bridge} a sufficiently large
+constant number of copies ensures that the probability none has the
+sufficient local event is below $\epsilon/3$. Choose $s$ a small
+constant multiple of $n$, rounded down, so that all copies together
+use at most $n-1$ vertices. Use the remaining vertices for a path $F$,
+with all bridges attached at one endpoint. This gives every sufficiently
+large order $n$. In each copy the gain certified by Lemma~\ref{lem:mixed}
+is $\Theta_{\gamma,\epsilon}(n^2)$. Over
+$\lfloor\exp(c_{\gamma,\epsilon}n(\log n+\beta))\rfloor$ iterations,
+a union bound over copies and attempts makes any escape from a
+successfully entered copy have probability below $\epsilon/3$, for a
+sufficiently small positive $c_{\gamma,\epsilon}$. This includes
+the first refinement. Hence the tail claim follows, and taking
+$\epsilon=1/2$ gives the expectation lower bound. The same argument
+works if temperatures are selected from earlier iteration histories:
+for the lower bound use a common lower bound on $\beta$ and freeze
+each choice before that iteration's refinement. In particular adaptive
+choices cannot beat the uniform-in-temperature $n\log n$ obstruction.
+\end{proof}
+
+\begin{corollary}[Cycle rank and degeneracy budgets]\label{cor:budgets}
+Fix $\gamma$. Among connected graphs on $n$ vertices of cycle rank
+at most $b$, let $U$ be the largest expected iteration count from
+singletons. Put $z=\min(n,\sqrt b)$. As $z$ tends to infinity,
+\[
+ e^{\Omega_\gamma(z(\log z+\beta))}
+ \ \le\ U\ \le\
+ n^{O(1)} e^{O_\gamma(z(\log z+\beta))}.
+\]
+The same assertion holds for a degeneracy budget $D$ with
+$z=\min(n,D)$. In particular, when $z\log z$ dominates $\log n$,
+the exponents match up to constant factors.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:local} for the upper bounds. For the lower
+bounds use a single copy with $s$ a sufficiently small constant
+multiple of $z$ and attach the remaining path. The copy has
+$O_\gamma(s^2)$ edges and degeneracy $O_\gamma(s)$. Adding a path
+by a bridge introduces no new cycle and increases degeneracy to at
+most the maximum of one and the original degeneracy, by peeling path
+vertices first. Entry with constant probability is enough.
+\end{proof}
+
+\section{Recognition at a fixed resolution}\label{sec:hard}
+For a single community $V$, subset optimality means that every cut
+satisfies $E(X,\bar X)\ge\gamma |X||\bar X|$. Summing over parts of
+a proposed split shows this is also equivalent to global optimality
+of $\{V\}$. This is the one-cluster threshold in LambdaCC~\cite[Theorem
+2]{lambda}. Bonsma et al.~\cite[Theorem 15]{bonsma} prove hardness of
+unweighted uniform sparsest cut with an input threshold. We give a
+direct reduction that fixes the threshold in advance and handles the
+strict inequality.
+
+\begin{theorem}\label{thm:hard}
+For each fixed rational $\gamma\in(0,1)$, recognizing subset optimality
+or uniform $\gamma$-density on simple unweighted graphs is coNP-complete,
+even with a single community and no profitable singleton split.
+\end{theorem}
+\begin{proof}
+Uniform $\gamma$-density requires $w(X,A\setminus X)\ge0$ for every
+community $A$ and every subset $X$ of it.
+An improving set and destination, or a violating internal cut, is a
+polynomial witness. For hardness reduce unweighted Max-Cut~\cite{gj}
+to existence of a negative centered cut.
+
+\smallskip
+\noindent\textbf{An integer cut problem.}
+Given an $n_0$-vertex graph with $m_0$ edges and goal $1\le K\le m_0$,
+add two terminals. Give each original edge weight $-1$, each
+terminal-to-original pair weight $M=m_0+1$, and the terminal pair
+weight $-n_0M+K-1$. All other pairs have weight zero. For separated
+terminals the cut value is $K-1-c$, where $c$ counts crossing original
+edges. For terminals together, if $v$ original vertices are opposite
+them, the cut value is $2Mv-c\ge0$. Hence a negative cut exists
+exactly when $c\ge K$ is attainable. Write $b$ for the number of
+vertices in this signed instance and $W$ for the sum of absolute
+weights. Both are polynomial in the input order.
+
+\smallskip
+\noindent\textbf{A balanced block for simulating zero.}
+Write $\gamma=p/q$ in lowest terms. Choose a positive integer $d$
+below and let $U=(\mathbb Z/q\mathbb Z)^d\times\mathbb Z/q\mathbb Z$,
+$F=|U|=q^{d+1}$. For a residue $z$ let $f(z)$ be the indicator of
+$\{0,\dots,p-1\}$ minus $\gamma$. Put
+\[
+ R_{(x,i),(y,j)}=f(i+j+x\cdot y).
+\]
+This is the adjacency matrix of a bipartite graph minus $\gamma$
+entrywise. Every row and column sums to zero. Put
+$\varepsilon=\sqrt{q\,2^{-d}}$. For any $A,B\subseteq U$ we claim
+\begin{equation}\label{eq:rect}
+ 2\left|\sum_{a\in A,\,b'\in B}R_{a b'}\right|
+ \le \varepsilon F(|A|+|B|).
+\end{equation}
+Indeed, two rows with first coordinates $x,x'$ are orthogonal if
+$y\mapsto(x-x')\cdot y$ is onto. For uniform $(y,j)$ the first
+argument of $f$ is uniform independently of $y$, and the difference
+of arguments is then uniform independently of the first. Failure of
+surjectivity requires some prime divisor of $q$ to divide every
+coordinate of $x-x'$, by the integer gcd criterion. The exceptional
+fraction of rows is at most
+$\sum_{\ell\mid q,\ \ell\ {\rm prime}}\ell^{-d}\le q\,2^{-d}$.
+Each scalar product has magnitude at most $F$. Thus each absolute
+row sum of $RR^{\mathsf T}$ is at most $\varepsilon^2 F^2$.
+The squared Euclidean norm of the sum of the rows in $A$ is at most
+$|A|\varepsilon^2 F^2$. Cauchy--Schwarz on $B$, followed by
+$2\sqrt{|A||B|}\le |A|+|B|$, gives~\eqref{eq:rect}.
+
+\smallskip
+\noindent\textbf{Implementation and rounding.}
+Replace each signed vertex by a clique of $F$ vertices. Between each
+pair of cliques place the graph with centered matrix $R$. For a
+signed weight $w$, add $w$ missing edges if $w>0$, or delete $-w$
+edges if $w<0$. Choose $d$ large enough that
+\[
+ (b-1)\varepsilon\le (1-\gamma)/4,\qquad
+ (1-\gamma)F/4>W,\qquad
+ \min(\gamma,1-\gamma)F^2>W.
+\]
+This takes $d=O_\gamma(\log(b+W+2))$, so the explicit output graph
+has polynomial size. Each block has enough edges and nonedges for the
+edits. A cut respecting every clique has centered value exactly the
+original signed cut. Each unedited block sums to zero and each toggle
+changes its sum by one in the desired direction.
+
+For an arbitrary cut let $A_i$ be the minority side in clique $i$,
+breaking ties arbitrarily, $a_i=|A_i|$ and $a=\sum_i a_i$.
+Internal cliques contribute at least $(1-\gamma)Fa/2$.
+For a pair of cliques before edits, the crossing sum equals
+$\pm2\sum_{A_i\times A_j}R$, by the zero row and column sums.
+The sign depends on whether the majorities agree. By~\eqref{eq:rect}
+the total cross contribution is at least $-(b-1)\varepsilon Fa$.
+Edits decrease a cut by at most $W$. Every cut splitting even one
+clique therefore has centered value at least
+$(1-\gamma)Fa/4-W>0$. In particular all singletons are safe.
+Every negative cut respects every clique, completing both implications.
+\end{proof}
+
+\begin{corollary}[Seidel switching]\label{cor:switch}
+Deciding whether a graph admits a Seidel switch strictly decreasing its
+edge count is NP-complete. Recognizing switching-minimal graphs is
+coNP-complete. Both results hold under any fixed positive upper bound
+on graph density.
+\end{corollary}
+\begin{proof}
+Take the complement of the graph in Theorem~\ref{thm:hard} at
+$\gamma=1/2$. A switch toggles exactly the pairs across a cut.
+Its change in edge count in the complement is
+$2E_G(X,\bar X)-|X||\bar X|$. Thus the change is negative exactly for
+a violating cut in $G$. For bounded density apply
+\cite[Proposition 6]{switch}. The unrestricted recognition question
+is explicitly left open in Section 5 of that paper. Their problem
+with an arbitrary target edge count is distinct from strict reduction.
+\end{proof}
+
+\begin{corollary}[Efficient escape tests]
+Unless $\mathrm{NP}=\mathrm{RP}$, no probabilistic polynomial-time
+procedure which never changes a subset optimal input can change every
+other input with inverse-polynomial probability, even for one fixed
+rational resolution and one community.
+\end{corollary}
+\begin{proof}
+Repeat the test independently a polynomial number of times on the same
+input and accept if any trial changes it. This gives one-sided error
+for an NP-complete language. The assertion concerns actual polynomial-time
+randomized algorithms. The explicit lower bounds above apply even
+with exact real sampling, without a complexity assumption.
+\end{proof}
+
+\section{Checks and formal scope}
+\subsection*{Exact finite calculations}
+The companion program computes~\eqref{eq:exact} by rational arithmetic
+for $b_0=e^\beta$ an integer. Within one refinement it tracks the
+multisets of unvisited singletons, visited singletons and merged blocks.
+A visitor of mass $x$ chooses an outside block of mass $y$ with weight
+$b_0^{xy}$ or stays with weight one. Targets removed from the queue
+merely skip their visits. At the level boundary count only newly
+created blocks of size $k$ and recurse on the sorted masses. A
+self-loop of probability $z$ contributes no new blocks, so divide the
+other contributions by $1-z$. This sums arbitrarily many repeated
+levels exactly.
+
+\begin{center}
+\begin{tabular}{r rrr r}
+\toprule
+$k$ & $b_0=1$ & $b_0=2$ & $b_0=10$ & $2/\binom{2k}{k}$\\
+\midrule
+2 & .172309 & .113504 & .0303905 & .333333\\
+3 & .0369568 & .0225494 & .00233174 & .100000\\
+4 & .00802502 & .00480867 & .000651103 & .0285714\\
+5 & .00174751 & .000835069 & .0000627017 & .00793651\\
+6 & .000397543 & .000165804 & .0000198385 & .00216450\\
+\bottomrule
+\end{tabular}
+
+\small Escape probabilities from $P$ for $h=1$, rounded for display.
+\end{center}
+
+Separate checks enumerate 309,872 moves from the two-clique partition,
+5,325 small Max-Cut instances with thresholds, and the centered-block
+bounds for four denominators. These checks test the arguments on
+finite instances. An independent enumeration retaining all labels and
+permutations for $k=2,3$ agrees as an exact fraction in all six cases.
+The estimates for arbitrary $k$ follow from the proofs.
+
+\subsection*{Checks for the new construction}
+The seven-vertex calculation enumerates all $7!$ initial orders and
+branches over all tied improving destinations. Exactly 120 orders force
+the first pass to the stated partition. Direct enumeration of labelled
+refinements gives the formula in Proposition~\ref{prop:seven} exactly
+at $x=1,2,3,4,10,100,10^9$. The calculation separately tests removal
+of the stay option. For the larger construction the checker evaluates
+476,952 forward count pairs across five resolutions, including both
+sides of $1/2$.
+
+\subsection*{Formal verification}
+The Lean 4.26 project separates the graph arguments, finite probability
+bounds and their interpretation as algorithm executions.
+The theorem \texttt{General.witness} constructs an improving subset
+reachable by legal seed growth for an arbitrary finite symmetric pair
+score. The file \texttt{General.lean} also checks the density and
+cycle-rank inequalities. \texttt{Seven.lean} checks move signs, solves
+the scalar renewal equation and verifies the numerical lower bound.
+
+For the main construction, \texttt{Split.lean} proves the cut and gain
+identities, bounds the number of independent vertices that can merge,
+and checks the three drift inequalities. \texttt{Barrier.lean} controls
+target weights at the two types of visits.
+\texttt{Exposure.lean} checks both probability costs, the conditioning
+and union argument given a covering family of marked histories and
+one-step mass bounds, and the absorption of the number of guesses
+into the exponent. For the clique example, \texttt{theoremE} and
+\texttt{fixed\_graph\_bound} check the finite tail inequality under
+the nested-history and relabelling hypotheses. The latter is transferred
+to a mean bound in \texttt{expected\_iterations}.
+
+The identification of these finite experiments with Algorithm A.2
+is a written proof. This includes the construction of the history
+cover from actual refinement runs, the queue coupling, and the
+probability of entry in the independent-set construction. Assembly
+of the asymptotic bounds, attachment to general graphs and the full
+complexity reduction are also written proofs. The project does not
+certify a software implementation. The order of the worst-case exponent
+is determined here. Its optimal leading constant remains open.
+
+\begin{thebibliography}{9}
+\bibitem{bonsma} P. Bonsma, H. Broersma, V. Patel and A. Pyatkin,
+\emph{The complexity of finding uniform sparsest cuts in various graph
+classes}, J. Discrete Algorithms \textbf{14} (2012), 136--149.
+\bibitem{gj} M. R. Garey, D. S. Johnson and L. Stockmeyer,
+\emph{Some simplified NP-complete graph problems}, Theoret. Comput.
+Sci. \textbf{1} (1976), 237--267.
+\bibitem{switch} V. Jel\'inek, E. Jel\'inkov\'a and J. Kratochv\'il,
+\emph{On the hardness of switching to a small number of edges},
+J. Graph Theory \textbf{113} (2026), 237--251.
+\href{https://doi.org/10.1002/jgt.70063}{doi:10.1002/jgt.70063}.
+\bibitem{leiden} V. A. Traag, L. Waltman and N. J. van Eck,
+\emph{From Louvain to Leiden: guaranteeing well-connected communities},
+Sci. Rep. \textbf{9} (2019), 5233.
+\href{https://doi.org/10.1038/s41598-019-41695-z}{doi:10.1038/s41598-019-41695-z}.
+See supplementary Algorithm A.2 and Lemmas 9--10, Theorem 11.
+\bibitem{lambda} N. Veldt, D. F. Gleich and A. Wirth,
+\emph{A correlation clustering framework for community detection},
+Proc. WWW (2018), 439--448.
+\href{https://arxiv.org/abs/1712.05825}{arXiv:1712.05825}.
+\end{thebibliography}
+\end{document}

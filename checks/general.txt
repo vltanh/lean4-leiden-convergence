@@ -1,0 +1,15 @@
+Seven-vertex edges 15 unique positive gain in scaled units 2
+All-tie-safe first pass orders 120 of 5040
+base 1 direct escape 31/156 no-stay escape 0
+base 2 direct escape 3/31 no-stay escape 0
+base 3 direct escape 13/228 no-stay escape 0
+base 4 direct escape 179/4641 no-stay escape 0
+base 10 direct escape 1613/140289 no-stay escape 0
+base 100 direct escape 1055603/1218211809 no-stay escape 0
+base 1000000000 direct escape 1000000005500000006000000003/12000000018000000021000000018000000009 no-stay escape 0
+r 1/4 s,t,p,q,h 247 494 1732 4940 3 profitable count pairs 3
+r 2/3 s,t,p,q,h 327 245 2428 3270 3 profitable count pairs 3
+r 1 s,t,p,q,h 391 195 3326 3128 3 profitable count pairs 3
+r 3/2 s,t,p,q,h 487 162 5035 3247 3 profitable count pairs 3
+r 4 s,t,p,q,h 967 120 19463 4835 3 profitable count pairs 3
+Forward move count pairs tested 476952
