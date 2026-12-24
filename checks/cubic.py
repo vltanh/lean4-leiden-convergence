@@ -5,6 +5,7 @@ It is not used to infer the expansion of the asymptotic family.
 """
 from collections import Counter, deque
 from fractions import Fraction as F
+from itertools import combinations, permutations, product
 from random import Random
 
 K, M, D = 6, 32, 8
@@ -130,25 +131,101 @@ def harness():
     print(f"Mixed units: {K} intact cores, 24 interleavings matched")
 
 
+def switching():
+    """Exhaust the involution with a nonempty forbidden graph.
+
+    This tiny system tests the injection even below the size needed
+    for the nine-tenths bound in the existence proof.
+    """
+    nodes = tuple(range(6))
+    legal = {p for p in permutations(nodes)
+             if all(p[i] != i and p[p[i]] != i and {i, p[i]} != {0, 1}
+                    for i in nodes)}
+    assert len(legal) == 96
+
+    def swap(p, x, y):
+        q = list(p)
+        q[x], q[y] = q[y], q[x]
+        return tuple(q)
+
+    choices = {(p, x): [y for y in nodes if swap(p, x, y) in legal]
+               for p in legal for x in nodes}
+    count = 0
+    for k in range(1, 4):
+        for target in combinations(nodes, k):
+            for x in target:
+                rest = sorted(set(target) - {x})
+                for j in range(k):
+                    for fixed in combinations(rest, j):
+                        outputs = set()
+                        for p in legal:
+                            if p[x] not in target or any(p[i] not in target for i in fixed):
+                                continue
+                            for y in choices[p, x]:
+                                q = p if y in fixed else swap(p, x, y)
+                                assert q in legal and q[y] in target
+                                assert all(q[i] in target for i in fixed)
+                                assert (q, y) not in outputs
+                                outputs.add((q, y))
+                                count += 1
+    assert count == 9216
+    print(f"Switching injection: {count:,} legal input pairs matched")
+
+
+def shuffled_balls():
+    """Check the joint earliest-slot law on two padded balls of size three."""
+    counts = Counter()
+    for order in permutations(range(7)):
+        a = next(x for x in order if x < 3)
+        b = next(x-3 for x in order if 3 <= x < 6)
+        for u, v in product(range(4), repeat=2):
+            counts[a, u, b, v] += 1
+    assert len(counts) == 144 and set(counts.values()) == {560}
+    print("Shuffle: 144 joint events, 560 preimages each")
+
+
 def constants():
     H, K0 = 2**110, 2**32
     eta, alpha = F(1, 2**44), F(1, 30000)
     q = (1-eta)*3*H/(2*K0)
     assert q.denominator == 1 and q % 2 == 0
     assert H//(128*q)*128 >= 2*240000+3
-    assert H//4 + 4*(H//64) + q < H
+    assert H//3 + H//2 + 4*(H//64) + q <= H
+    assert 27*F(4, 5)**29 <= F(1, 16)
+    assert q == 3*(2**77-2**33)
+    for depth in (16, 84, 100, 150):
+        cells = 2**depth-1
+        units = (H//64)*cells
+        assert 70*H <= units
+        assert (H//3)*units//2 >= 40*H*H
+        for banned, r, slots in ((H//2, q-1, units*(q-1)),
+                                 (2*H, H//4, units*(H//4)),
+                                 (3*H, H//2, (H//3)*units//2)):
+            assert 20*(banned+2*r)*r <= slots
+        order = 2*H*K0*units
+        bits = K0*(H//64)*sum(2**(depth-1-j)*(j+1) for j in range(depth))
+        assert bits*10**29 <= order
+        assert sum(order//2**(j+1) for j in range(111)) <= order
+        if depth >= 84:
+            assert F(6*H, K0*cells) <= F(1, 2)
+        assert q*units-1 == (1-eta)*F(3*H*units, 2*K0)-1
     assert 6*H/K0 < H//64-1
     assert F(267, 100)**64 > 10**27
     assert F(2, 10**27)+F(2, H) < F(1, 10**26)
-    assert F(64, 2**11)*F(11, 4)**3 < 1
+    assert F(405, 10**26)-F(1, 10**26) > F(4, 10**24)
     for order in (10**35, 10**60, 10**100):
         h = F(3*order, 2*K0)
         b = (1-eta)*h-1
         assert 3*(h-b+1)/alpha < b/10000
-        assert b/(2*K0*order) > F(4, 10**20)
+        n0 = 2*K0*order
+        assert b/n0 >= F(406, 10**22)
+        assert K0 <= 1+F(n0, 10**27)
+        assert b/10000-F(n0, 10**27) >= F(405*n0, 10**26)
     print("Port budgets, spacing, expansion estimate and exponent margins matched")
 
 
 if __name__ == "__main__":
     constants()
+    switching()
+    shuffled_balls()
     harness()

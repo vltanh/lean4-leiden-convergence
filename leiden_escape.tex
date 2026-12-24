@@ -2662,7 +2662,7 @@ to a sibling in a partition into aligned dyadic intervals.
 There is a sequence of connected simple cubic graphs, with this
 label rule, such that from singletons
 \[
- \log \E\tau\ \ge\ 10^{-24}n
+ \log \E\tau\ \ge\ 4\cdot10^{-24}n
  \qquad(\lambda\ge64)
 \]
 for all sufficiently large members of the sequence.
@@ -2687,12 +2687,13 @@ Use the constants
 \]
 Here $D$ is the number of vertices per path and $q$ is an even
 integer. Use $K$ cores on a ring. Each has a left and right side,
-each of size $N=Dkg$ with $g$ tending to infinity. Thus $n=2KN$.
+each of size $N=Dkg$ with $g=2^d-1$ and $d$ tending to infinity.
+Thus $n=2KN$.
 Each side contains $kg$ paths of $D$ vertices each, indexed by
 the same set on the two sides. A pair of paths with the same
 index is called a unit. Label the units consecutively, each as
 a left path followed by a right path in path order. Keep each core contiguous in this ordering. Within a core
-make $g$ cells of $k$ consecutive units, indexed by a binary heap.
+make $g$ cells of $k$ consecutive units, indexed by a complete binary heap with $d$ levels.
 
 We require the following edges. The detailed existence argument
 is given below.
@@ -2731,68 +2732,110 @@ Space the $q$ marks evenly, using the first vertex in selected
 consecutive chunks of length 128. For instance select chunk
 numbers $\lfloor j D/(128q)\rfloor$ for $0\le j<q$ starting at
 zero. This also leaves the required spacing across path ends.
-For the other $q-1$ transverse links per path use oriented
-permutations of the indices, taking one directed Hamiltonian
-cycle at a time, avoiding all earlier unordered links.
-An arc $i\to j$ joins the left path of $i$ to the right path of
-$j$. Remove one such link in each core and reconnect its two
-ports around the ring, right to next left. The within-unit
-matching remains intact.
-
-\smallskip\noindent\textbf{Expansion with simple unit adjacencies.}
-Reserve 32 further ports per chunk. On each side separately
-take 16 independent uniform permutations of its $s=N/128$
-chunks. Use a distinct outgoing and incoming port per permutation
-at each chunk. With probability tending to one every set of
-$u\le s/2$ chunks has more than $2u$ outgoing arcs, hence more
-than $4u$ crossing occurrences. Indeed the probability of a
-failure for a given size is at most
+For the remaining $q-1$ marks per path, we will match left to
+right all at once. Also reserve positions 1 through 32 and 33
+through 64 in each chunk, numbering from zero, as outgoing and
+incoming slots for expansion. Assign the heap and clique links to
+unreserved positions. Each path still has at least $\lfloor D/3\rfloor$
+free ports since
 \[
- \binom su\binom{16u}{2u}(u/s)^{14u}
- \le [64e^3(u/s)^{11}]^u .
+ \lfloor D/3\rfloor+q+4k+64(D/128)\le D.
 \]
-The sum tends to zero by geometric domination, since
-$64e^3/2^{11}<1$.
+Each side has an even number of free ports. Indeed $D,q$ are
+even, expansion reserves an even number, and each internal link
+uses two. Split the free ports of each side into two equal lists
+in any way.
 
-Discard occurrences within a unit, hitting an already reserved
-link or repeating a unit pair, retaining the first usable occurrence.
-With probability tending to one each unit loses at most two
-incident ports in this step. To see this, fix a unit and reveal
-all incident permutation entries, on both sides, revealing each
-entry only once. There are a bounded number depending on $D$.
-At each fresh query the still unexposed image or preimage is
-uniform among at least $s-O_D(1)$ chunks. The chance of hitting
-the same unit, a forbidden neighbor or a previously exposed
-neighbor is $O_D(1/g)$. Two such hits have probability
-$O_D(1/g^2)$ by conditioning and summing over query pairs.
-One hit costs at most two ports, even for an internal arc.
-A union bound proves the assertion. This argument counts
-collisions independently of which occurrence is retained.
-Thus at least $2u$ crossing edges survive, since at most $u$
-units meet the smaller set of chunks.
+\smallskip\noindent\textbf{Avoiding repeated unit pairs.}
+Here is a finite switching argument used for all five lists of
+links. Match $m_0$ source slots to $m_0$ target slots by a
+permutation $p$. Each slot carries its unit label, written $L_i$
+or $R_i$ on the two lists. Each label occurs at most $r$ times
+in each list. Let $F$ be a symmetric forbidden relation on the
+labels, including the diagonal, with at most $B$ forbidden labels
+per row. A legal assignment avoids $F$ and uses each unordered
+label pair at most once. Suppose
+\[
+ 20(B+2r)r\le m_0.
+\]
+Then legal assignments exist. Moreover for any legal $p$ and
+fixed $i$, at least $9m_0/10$ choices of $j$ allow exchanging
+$p(i)$ and $p(j)$ while retaining legality.
 
-To assign positions, place the marks first, reserve 32 unmarked
-positions per chunk and then assign the heap and clique links
-any remaining positions of their paths. There is room since
-$32D/128+4k+q<D$. Each discarded occurrence frees its ports.
-On each side the remaining number of ports is even since $D,q$
-are even and internal links consume two ports. Complete them by
-a maximal greedy pairing avoiding the same unit and existing
-neighbors. Only $O_D(1)$ ports are then left, since the partners
-forbidden to one port lie in boundedly many units. For each
-remaining pair $x,y$, take two unused greedy edges with all four
-units distinct, away from the units of $x,y$ and their neighbors,
-and avoiding adjacencies between the two edges. Replace $ab,cd$
-by $xa,yc,bd$. This works also when $x,y$ are in the same unit.
-There are linearly many greedy edges and only boundedly many
-exclusions per choice.
+To prove both assertions, temporarily include in $F$ all label
+pairs used by the current assignment, even when it is illegal.
+This adds at most $2r$ entries per row. Exclude $j$ if either
+of the proposed new links $L_i R_{p(j)}$ and $L_j R_{p(i)}$
+falls in this enlarged relation. At most $2(B+2r)r$ choices
+are excluded. First maximize the number of nonloops. If $i$
+is a loop, an allowed exchange makes both entries nonloops,
+a contradiction. Now among loopless assignments maximize the
+number of entries that are legal and unique. If $i$ is bad,
+an allowed exchange introduces two fresh links. They are
+distinct even as unordered pairs. Equality in the same direction
+would give $L_i=L_j$ and repeat an old link, and equality in
+reverse would make $i$ a loop. No unchanged good entry is lost.
+This proves existence, and the same count proves the exchange
+bound at every legal assignment.
 
-For any cut of a side of size $C$ in edges round the chunks to
-their majorities. The total number $e$ of exceptions is at most
-$128C$ by their paths. If $u$ is the smaller rounded count,
-$2u\le C+e$ since each exception has only one port.
-The smaller shore therefore has at most $128u+e\le30000C$
-vertices, proving all requirements.
+\smallskip\noindent\textbf{Expansion under these exclusions.}
+On one side there are $s=N/128$ chunks, so $m_0=32s$.
+Choose uniformly among the legal assignments. For a set of
+$u$ chunks with $0<u\le s/2$, put $x=u/s$ and let $T$ denote
+its $32u$ slots on either list. For a specified set $S$ of
+sources,
+\[
+ \Prb(p(S)\subseteq T)\le (10x/9)^{|S|}.
+\]
+Indeed fix $i\notin S$. From each assignment mapping
+$S\cup\{i\}$ into $T$ take every legal exchange at $i$,
+retaining the index $j$ and leaving the assignment unchanged
+if $j\in S$. This map on assignment-index pairs is injective,
+since the same operation undoes it. The output maps $S$ into
+$T$ and sends $j$ into $T$. Thus the ratio of counts at
+$S\cup\{i\}$ and $S$ is bounded by $|T|/(9m_0/10)$ whenever
+the denominator is positive. Induction proves the claim.
+
+If $Z$ counts arcs leaving the set, expanding the product gives
+\begin{align*}
+ \E x^Z
+ &=\E\prod_{i\in T}\big[x+(1-x)\one_{\{p(i)\in T\}}\big]\\
+ &\le [x+(1-x)10x/9]^{32u}
+ \le (x/16)^u x^{2u}.
+\end{align*}
+For the last inequality bound three factors per chunk by $3x$
+and the other 29 by $4/5$. Then $27(4/5)^{29}\le1/16$.
+It follows that $\Prb(Z\le2u)\le(x/16)^u$. Since
+$\binom su x^u\le(1+x)^s\le e^u\le4^u$, the union bound
+over every bad cut is at most $\sum_{u\ge1}4^{-u}=1/3$.
+Thus a single legal assignment supplies the required expansion.
+
+\smallskip\noindent\textbf{Combining the batches.}
+After the two cycles, the heap links and the diagonal, the
+forbidden count per unit is at most $D/2$. First match the
+$q-1$ transverse marks per path with $r=q-1$. The new bound
+is at most $D$. Next place the two expanding assignments in
+order, each with $r=D/4$, increasing the bound to at most
+$2D$. Finally match the two lists of free ports on each side,
+one side at a time. Here $r=D/2$ suffices, the forbidden count
+before either assignment is at most $3D$, and each list has
+size at least $\lfloor D/3\rfloor kg/2\ge 40D^2$ for $d\ge16$.
+The first three batches satisfy the switching inequality already
+when $kg\ge70D$. In every batch we forbid all pairs previously
+used on either side. Remove one of the transverse links between
+distinct units in each core and reconnect its two ports around
+the ring, right to next left. This preserves the within-unit
+matching, simplicity and degree three. The side cycles and
+transverse edges connect each core, and the ring connects them all.
+
+For a cut with $C$ crossing edges inside one side, color each
+chunk by its first vertex. Let $w$ count chunks with an internal
+path crossing. All other chunks are monochromatic, and $w\le C$.
+For the smaller rounded class of $u$ chunks, at least $2u$
+outgoing arcs cross the rounded cut. At most $64w$ of these
+touch a nonmonochromatic chunk, so $2u\le C+64w$.
+The smaller vertex shore has size at most
+$128u+128w\le30000C$, as required.
 
 \subsection{The first iteration}
 At scales $a=1,2,4,\ldots,D$ running through powers of two, use
@@ -2860,15 +2903,18 @@ so the prescribed entry really is an output.
 From that output each fresh iteration changes it with probability
 at most $K e^{-b/10000}$. Here
 $b/n\to 3(1-\eta)/(4K^2)>4\cdot 10^{-20}$.
-For large $g$ this gives conditional change probability at most
-$e^{-3\cdot10^{-24}n}$. Geometric domination after
+More precisely, $b/n\ge4.06\cdot10^{-20}$ and
+$K\le\exp(n/10^{27})$ for all sufficiently large $g$.
+Thus the conditional change probability is at most
+$\exp(-4.05\cdot10^{-24}n)$. Geometric domination after
 \eqref{eq:cubicentry} proves Theorem~\ref{thm:singleton}.
 In particular a tiny probability of entry suffices. There is no restriction on the first queue of original vertices.
 
 \subsection{Coupling the cubic example to the finite experiment}
 Here we describe the bridge between the unbounded hierarchy and
-the finite theorem \texttt{CubicLaw.finite\_cubic}. It is useful
-to specify precisely which randomness can be discarded.
+the finite comparison in \texttt{Comparison.explicit\_wait}.
+The more general \texttt{GraphWait.graph\_wait} permits adaptive
+execution trees.
 
 \smallskip\noindent\textbf{Entry.}
 At a successful matching level keep only the current pair index,
@@ -2880,13 +2926,19 @@ volume, the offer has the form $e-sp$ with $p=3a^2/n$,
 $e\le1$ and $s\ge1$. A word containing every pair index is
 enough, with repetitions allowed. Each formed pair has just
 two singleton opportunities to contract, the second needed
-only when the first stays. Fresh choices give the product of
-the factors $1-(1+e^{\lambda(1-p)})^{-2}$. Their product is
-independent of the order word. This observation allows one
-representative word per scale.
+only when the first stays. Expose them consecutively for each pair, delaying
+revelation of other independent samples as needed. With
+$z=(1+e^{\lambda(1-p)})^{-1}$, the conditional value is
+$(1-z)u+z((1-z)v+zw)$, where the continuation after a merger
+can have different values $u,v$ on the two visits. The branch
+with value $w\ge0$ can be discarded. The matching budget is
+$\sum_{j=0}^{110}\lfloor n/2^{j+1}\rfloor\le n$.
 
-At the heap level expose just the event that the independent
-priorities lie in their designated intervals. Within the event
+At the heap level, testing a priority for membership in a
+designated dyadic interval of length $2^{-j-1}$ exposes $j+1$
+fair bits. For the complete heap this costs exactly
+$Kk\sum_{j=0}^{d-1}2^{d-1-j}(j+1)\le n/10^{29}$ bits when
+all tests pass. Within the event
 the order may be arbitrary subject to the depth constraints.
 Record the two initial units of each core, then the additional
 arrivals with the margins above. Passive visits that make no
@@ -2897,21 +2949,32 @@ vertices of each unit in path order rules this out. Failed entry
 branches receive zero credit, even if they take a long time.
 
 \smallskip\noindent\textbf{Fresh attempts.}
-Work separately within each core. Use disjoint closed radius-two
-balls in its induced graph about the retained centers, padded
-to ten with private dummy positions. Generate a uniform permutation
-by uniform interleaving of the balls and residual vertices, with
-independent uniform permutations inside the balls. Every ordering
-of the padded set has one such decomposition with the same
-probability. Delete the dummies. In each ball expose the rank
-of its center and the quarter of $[0,1)$ containing the independent
-uniform variable for its choice. These are independent uniform
-pairs in $\{0,\ldots,9\}\times\{0,\ldots,3\}$. A zero pair
+For each core take the retained radius-two balls, restricted to
+that core, and pad each to ten positions, placing its center
+in slot zero. Put the residual vertices in separate positions.
+Use one uniform permutation of this padded population. Restrict
+it to actual vertices in each core. These orders have the
+desired joint law by symmetry. Independently choose a uniform
+quarter of $[0,1)$ for each retained center and sample uniformly
+inside that quarter.
+
+For each ball record the index of its earliest slot and the
+sample quarter. Every vector of such pairs has the same number
+of preimages. To transform one vector into another, interchange
+the indicated two slot labels within each ball and interchange
+the indicated quarter labels. This is an involution between
+the two fibers. Thus the entries are independent uniform pairs
+in $\{0,\ldots,9\}\times\{0,\ldots,3\}$. A zero pair
 forces a merger. Indeed an earlier visitor outside the ball
 cannot absorb the center or any neighbor. With weight
 $w=e^{\lambda(1-3/n)}\ge1$ the marked partner's initial interval
-has length $w/(1+3w)\ge1/4$. This argument uses sampling without
-conditioning the rank on any later decisions.
+has length at least $w/(1+3w)\ge1/4$. In detail, the two
+endpoints are eligible since a single internal neighbor beats
+the null penalty $3(2N-1)/n$. A target with nonnegative score
+contains a neighbor and hence is that neighbor's singleton
+when the neighborhood is free. Thus there are at most three
+such targets, each of weight $w$, and staying has weight one.
+This argument leaves the permutation unconditioned on later decisions.
 
 Record a joining vertex by pointing it to the current label of
 one of its neighbors in the chosen block. Such a neighbor exists
@@ -2926,23 +2989,54 @@ the fields of \texttt{RefineTrace.Change}. The finite experiment grants
 immediate success at this first change. This can only shorten
 the waiting time.
 
-\smallskip\noindent\textbf{Residual randomness and the tail sum.}
-At any finite horizon, preassign fresh rank and quarter vectors
-at every attempt. All remaining randomness can be sampled from
-an independent seed, including the conditional order within the
-unexposed ranks and the uniform position inside each quarter.
-Fixing the seed gives a deterministic response to every finite
-vector history, with a possibly different continuation for each.
-Almost sure termination suffices since there are only finitely
-many such histories. Equivalently group seeds by their Boolean
-stop decisions on that finite tree, retaining one witnessing
-trace per decision. There are finitely many decision tables.
-The theorem bounds the truncated sum of survival probabilities
-uniformly over their mixtures, using a horizon chosen before the
-tables. Multiplying by entry mass and summing gives a lower
-bound on $\sum_{t\ge0}\Prb(\tau>t)$. The indexing is conservative:
-after successful entry and $t$ unchanged attempts even output
-$t+1$ still misses the split.
+\smallskip\noindent\textbf{An explicit comparison.}
+For each padded permutation and vector of quarters, count an
+escape whenever \emph{some} source core, admissible scan and
+sequence of later aggregation maps can expose a strict move.
+The scan uses the marked partner's exact first interval. On
+the rest of the interval allow any eligible nonnegative merge
+or a stay. Allow any position within a prescribed quarter.
+Let $r_*$ be the fraction of these finite draws admitting escape.
+The forced-pair argument applies to every witness, so
+$r_*\le\exp(-4.05\cdot10^{-24}n)$. The original singleton
+phase cannot change the cores. All later strict changes have
+a witness of this form. Even if a witness is never used in an
+actual run, the comparison stops on that draw. Thus, writing
+$B$ for the priority bit count above, the finite quantity
+\[
+ 2^{-B}\prod_{j=0}^{110}
+ \left[1-\big(1+e^{\lambda(1-3\cdot 2^{2j}/n)}\big)^{-2}\right]^{n/2^{j+1}}
+ \sum_{h=0}^t(1-r_*)^h
+\]
+is a lower bound on the expected wait. It charges only successful
+entry and stops at the first possible change or at the horizon.
+
+\smallskip\noindent\textbf{Residual randomness and truncation.}
+At a finite horizon we can preassign fresh permutations and
+quarters at every attempt. Fix the remaining independent randomness,
+including the position inside each quarter. At a given attempt
+one now has a decision for every possible draw. Each stop comes
+with its scan and its first strict change. The other draws have
+their own continuations. There are finitely many Boolean decision
+tables through the horizon, so grouping the residual randomness by
+table gives a finite mixture. A witnessing trace for each stop
+suffices. Almost sure termination suffices for this argument since
+only finitely many draw histories are involved.
+
+Let $p_*=\exp(-4.05\cdot10^{-24}n)$. Counting the missed output
+at entry and at most $t$ further missed outputs gives expected
+count at least $\sum_{j=0}^t(1-p_*)^j$ conditional on entry.
+Indeed each fresh attempt contributes the continuation count
+unless it changes the output. This recursion is preserved by
+mixtures. Allowing $a$ remaining pair tests and $b'$ remaining
+priority bits multiplies this lower bound by at least
+$\exp(-2a/10^{27}-b')$. This follows by induction on the
+entry tree using the two-visit formula and $1/2\ge e^{-1}$.
+After paying for entry the limiting lower bound is at least
+$\exp(-n/10^{26})/p_*>\exp(4\cdot10^{-24}n)$.
+One finite $t$ therefore suffices uniformly over all such trees.
+Each counted output precedes subset optimality, which proves
+the expectation bound without assuming the expectation is finite.
 
 \section{The leading constant in the modularity exponent}\label{sec:constant}
 Let $T_n(\lambda)$ denote the supremum of the expected wait on
@@ -3205,28 +3299,51 @@ simple cubic graph. It tests the actual queue with all tie decisions,
 including requeued visits, over 24 orders at each of four scales
 and 24 interleavings of the mixed units. This finite test checks
 entry conditional on contraction. The asymptotic construction
-uses different parameters.
+uses different parameters. Two further checks enumerate 9,216
+inputs to the switching injection on six labels and 80,640
+permutation and quarter outcomes for two three-slot balls with
+one residual position. Each of the 144 joint outcomes in the
+latter test has exactly 560 preimages.
 
-In Lean, \texttt{CubicCuts} works with actual finite vertex sets and
-modularity pair sums. \texttt{PortGeometry} derives its cut
-inequalities from chunk counts, marked paths and ring parameters.
-\texttt{Layout}, \texttt{Dyadic} and \texttt{HeapGrowth} check the
-binary comparison, the projected queues, two visits per pair,
-and the order and contraction costs.
-\texttt{BallTrace} extracts the before and after sequences from one
-ordered scan. \texttt{RefineTrace} checks the earlier visits, the sampling interval
-and the moving fiber at arbitrary depth. \texttt{Tickets} counts the
-fibers of the sample space, and \texttt{Mask} sums over all sets of
-successful centers. \texttt{CubicProcess}, \texttt{Singleton} and
-\texttt{CubicLaw} prove the finite lower bound, including a common
-finite horizon over all adaptive continuations. No entry probability,
-escape rate or finiteness of the mean is assumed in this theorem.
+The Lean project checks 334 declarations across 67 modules.
+For degree three, the principal theorems give the following
+separate guarantees.
+\begin{itemize}
+\item \texttt{PortOverlay.overlay} constructs all five batches
+of extra links given the initial forbidden pairs and the two
+lists of free ports on each side, with explicit size and
+multiplicity bounds. The intermediate modules prove the legal
+exchange count, the simultaneous expansion estimate for a
+constrained bijection, and the cut bound for arbitrary vertex
+colorings. The assignment theorem applies at unbounded sizes.
+\item \texttt{GraphWait.graph\_wait} starts from a labelled
+graph with side drawings. It proves a positive split, chooses
+the retained centers, constructs the padded shuffle and bounds
+the truncated waiting time for every admissible execution tree.
+The bound is $\exp(4\cdot10^{-24}n)$ with one horizon for all
+trees and all $\lambda\ge64$. The formal argument derives the
+two cut alternatives, path charges, pairing, heap counts and
+sampling law. It charges individual entry draws and permits a
+different continuation after either visit of a contracting pair.
+\item \texttt{WeightedScan} derives the partner's first interval
+from eligible blocks and modularity weights.
+\texttt{Comparison.explicit\_wait} constructs the finite comparison
+above and proves the bound without an execution tree as a premise.
+\end{itemize}
 
-The finite theorem takes the geometric counts, a projected order
-record and the mixed-unit pairing as inputs. Construction of the
-graph family and the translation in Section~\ref{sec:singleton}
-from the full queue and refinement process to those records are
-written proofs. For the earlier constructions, the identification
+The placement and waiting theorems have distinct interfaces. The graph input records
+the side vertex bijections, path and slot edges counted by each
+side cut, disjoint arms from the marks, the cycle cut minimum,
+matching decomposition and labelling. Realizing these records
+by placing the heap, cycles and ports on one connected cubic
+graph remains a written argument. The execution tree records
+the relevant draws and allows arbitrary behavior on discarded
+branches. The queue comparisons in \texttt{Layout},
+\texttt{Dyadic} and \texttt{HeapGrowth} and the shuffled scan
+reduction in \texttt{ActualScan} are checked. The identification
+of an unrestricted Algorithm A.2 execution with this tree,
+including its initial queue, requeuing and entry schedule,
+remains a written argument. For the earlier constructions, the identification
 of the finite experiments with Algorithm A.2
 remains a written proof. In particular, graph existence and padding,
 the initial queue events, the construction of the history covers,

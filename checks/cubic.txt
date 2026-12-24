@@ -1,4 +1,6 @@
 Port budgets, spacing, expansion estimate and exponent margins matched
+Switching injection: 9,216 legal input pairs matched
+Shuffle: 144 joint events, 560 preimages each
 Connected simple cubic graph: 3072 vertices, 4608 edges
 Normalized gain of a side split: 1/4608
 Size 1: 1536 sibling pairs, 24 queues matched

@@ -2,7 +2,7 @@
 
 [Paper (PDF)](leiden_escape.pdf) · [LaTeX source](leiden_escape.tex) · [Lean root](Leiden.lean) · [Proof audit](checks/axioms.txt)
 
-**Three is the minimum possible degree cap for exponential expected waiting from singletons at some fixed positive temperature.** On a sequence of connected simple cubic graphs, a fixed binary-label rule and $\lambda \ge 64$ give $\log\mathbb E\tau\ge10^{-24} n$. Here the weights are $\exp(\lambda\Delta H)$ with $H=mQ$. This includes $\theta_H=0.01$. Every connected graph of maximum degree two has polynomial expected waiting at fixed temperature.
+**Three is the minimum possible degree cap for exponential expected waiting from singletons at some fixed positive temperature.** On a sequence of connected simple cubic graphs, a fixed binary-label rule and $\lambda \ge 64$ give $\log\mathbb E\tau\ge4\cdot10^{-24} n$. Here the weights are $\exp(\lambda\Delta H)$ with $H=mQ$. This includes $\theta_H=0.01$. Every connected graph of maximum degree two has polynomial expected waiting at fixed temperature.
 
 **Exponential waiting can also be typical at a larger fixed cap.** For standard modularity from singletons, a family of connected simple graphs has $\Pr(\tau > e^{cn}) \ge 1-e^{-cn}$ for some $c>0$. Every delayed output is at least $1/(40\cdot 10^9)$ below an explicit partition in normalized modularity. The construction works for every positive temperature, uniform refinement and every local tie rule. Its degree cap is very large, $3\cdot 10^{30}$.
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | How small can the degree be? | Degree three is sharp for the existence of an exponential mean from singletons under the rule and temperature above. Supplied cubic partitions give a high-probability result at every temperature. | Theorems 24–26 |
 | Can the delay occur on almost every run? | Yes, even with exponentially many restarts at a fixed degree cap. The smaller cap 450,000 suffices for an exponential mean from singletons. | Theorems 20, 23 |
-| How much is machine checked? | 49 Lean modules and 221 audited results. The cubic theorem checks a finite experiment under structural certificates. Graph existence and the full algorithm correspondence are written proofs. | Sections 20, 22 |
+| How much is machine checked? | 67 Lean modules and 334 audited results. Lean checks the constrained matchings and a finite waiting comparison. The full graph assembly and the transfer from Algorithm A.2 remain written proofs. | Sections 20, 22 |
 | What is the leading constant? | One in the cold regime in $H=mQ$ units, and for the one-step small-witness result below. At fixed positive inverse temperature the general coefficient lies between one and two. | Theorem 27 |
 
 ## Results from singleton initialization
@@ -54,7 +54,7 @@ At bounded degree and fixed temperature, an exponential lower bound requires a l
 
 **What happens in degree three?** The ring of cubic cores in Section 19 starts with one community per core. A profitable split must put almost every vertex on the correct side of a cut. With exponentially high probability, refinement joins too many disjoint pairs across that cut for any later level to expose the split.
 
-**Entry from singletons.** Section 20 constructs a new cubic family. At a tie between improving destinations the rule minimizes the bitwise exclusive-or of the least vertex labels of the visiting node and target. A fresh destination is last in a tie. This pairs consecutive groups of equal size. On a successful run, 111 levels of pair contractions create units containing equal numbers of vertices from opposite sides of a profitable cut. Once these units assemble into the intended communities, no union of them can expose that cut. The first output has entry probability at least $\exp(-10^{-26}n)$. Each later iteration changes it with probability at most $\exp(-3\cdot10^{-24}n)$.
+**Entry from singletons.** Section 20 constructs a new cubic family. At a tie between improving destinations the rule minimizes the bitwise exclusive-or of the least vertex labels of the visiting node and target. A fresh destination is last in a tie. This pairs consecutive groups of equal size. On a successful run, 111 levels of pair contractions create units containing equal numbers of vertices from opposite sides of a profitable cut. Once these units assemble into the intended communities, no union of them can expose that cut. The first output has entry probability at least $\exp(-10^{-26}n)$. Each later iteration changes it with probability at most $\exp(-4.05\cdot10^{-24}n)$.
 
 The expected delay includes the cost of this rare initial event. Typical behavior on cubic graphs, robustness to arbitrary tie choices, and the cubic case at fixed $\theta_Q$ or uniform refinement remain open. The constants give an asymptotic existence result. They are not practical running-time estimates.
 
@@ -105,9 +105,9 @@ python3 checks/labelled.py
 latexmk -pdf leiden_escape.tex
 ~~~
 
-[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 49 modules and 221 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
+[Build output](checks/build.txt) and [axiom audit](checks/axioms.txt) cover the 67 modules and 334 audited declarations. The audited proofs use only standard Lean axioms. Each checker has a corresponding text file of expected output.
 
-- [cubic.py](checks/cubic.py) builds a 3,072-vertex cubic test graph, executes 120 local queues with exact integer comparisons and requeuing, and checks the construction's parameter inequalities. The small graph tests the entry mechanism conditional on successful contractions.
+- [cubic.py](checks/cubic.py) builds a 3,072-vertex cubic test graph, executes 120 local queues with exact integer comparisons and requeuing, and checks the construction's parameter inequalities. The small graph tests the entry mechanism conditional on successful contractions. Two smaller exhaustive tests cover 9,216 inputs to the switching injection and 80,640 outcomes of the padded shuffle with sampling quarters.
 - [escape.py](checks/escape.py) enumerates 23,680 tied or unique best transitions in small cells and tests the two-core constants, cubic spacing and leading-constant construction in exact arithmetic.
 - [degrees.py](checks/degrees.py) checks the limiting volume, rounding and degree inequalities, 18 single-edge tuning examples in exact arithmetic, and 2,666,600 residue thresholds. It avoids materializing the very large graphs.
 - [modularity.py](checks/modularity.py) enumerates 544,365 combinations of move counts and destinations over 11 three-hub and dense examples.
@@ -116,12 +116,22 @@ latexmk -pdf leiden_escape.tex
 
 ## Formal scope
 
-Start with [CubicLaw.finite_cubic](Leiden/CubicLaw.lean). Its inputs are a certificate of side and port geometry, a projected queue and order record, and the left-to-right pairing inside mixed units. It proves a missed split, original singleton stability, and a lower bound on the truncated survival sum for all finite mixtures of adaptive continuations. Neither an entry probability nor a per-attempt hazard is assumed. Section 20.4 details the correspondence with full algorithm runs.
+Start with [Comparison.explicit_wait](Leiden/Comparison.lean). Given a labelled graph satisfying [GraphWait.Graph](Leiden/GraphWait.lean), Lean chooses separated centers, constructs the padded population and derives a finite comparison with no run or probability estimate as input. The comparison counts an immediate escape whenever **any** admissible weighted refinement scan and later hierarchy can expose a strict move for the given shuffle and sampling quarters. The actual process can only be slower after entry.
+
+For this comparison Lean proves a positive missed gain, an escape probability of at most $\exp(-4.05\cdot10^{-24}n)$ and a truncated expected count above $\exp(4\cdot10^{-24}n)$ after charging for entry. The horizon works for every $\lambda\ge64$. [GraphWait.graph_wait](Leiden/GraphWait.lean) also covers arbitrary adaptive execution trees in the specified class.
+
+[PortOverlay.overlay](Leiden/PortOverlay.lean) proves that all five batches of additional links can be chosen jointly given the previously reserved unit pairs and free slot lists. This includes a finite existence proof for the expanding assignments on both sides. It uses a single constrained bijection per side, with 32 incoming and 32 outgoing slots per chunk. [CubicAssembly.expanding](Leiden/CubicAssembly.lean) specializes the side theorem to all complete heap depths $d\ge13$. The leftover port budget uses $d\ge16$. The paper takes $d$ sufficiently large for the heap queue comparisons as well.
 
 For the earlier degree-cap construction see [bounded_convergence](Leiden/Certificate.lean). Its finite model takes the volume conditions, an entry probability lower bound, conditional visit trees, and move data for escapes. It proves a positive missed gain and the exponential mean bound. The escape rate is derived inside Lean.
 
 | Modules in Leiden/ | Verified ingredients |
 | --- | --- |
+| [SwitchingLaw](Leiden/SwitchingLaw.lean), [ChunkExpansion](Leiden/ChunkExpansion.lean), [PortPlacement](Leiden/PortPlacement.lean) | Switching counts, moment and union bounds for all cuts, legal assignments under bounded exclusions |
+| [SideCuts](Leiden/SideCuts.lean), [SideFamily](Leiden/SideFamily.lean), [PortOverlay](Leiden/PortOverlay.lean) | Expansion on actual chunk positions, simultaneous assignments on both sides, completion of free ports |
+| [MarkPaths](Leiden/MarkPaths.lean), [SideDrawing](Leiden/SideDrawing.lean), [CubicAssembly](Leiden/CubicAssembly.lean) | Disjoint paths from marked vertices, side and matching cut accounting, actual heap budgets and mixed-unit pairing |
+| [BallPacking](Leiden/BallPacking.lean), [PadSlots](Leiden/PadSlots.lean), [Shuffle](Leiden/Shuffle.lean) | Radius bounds, greedy packing, padded injection and joint sampling law from a single permutation |
+| [WeightedScan](Leiden/WeightedScan.lean), [ActualScan](Leiden/ActualScan.lean), [ShuffledWait](Leiden/ShuffledWait.lean) | Eligible target weights, shuffled refinement and adaptive truncated waiting time |
+| [EntryTree](Leiden/EntryTree.lean), [GraphWait](Leiden/GraphWait.lean), [Comparison](Leiden/Comparison.lean) | Separate first and second visit branches, fair priority bits, finite comparison realized by an execution tree |
 | [CubicCuts](Leiden/CubicCuts.lean), [PortGeometry](Leiden/PortGeometry.lean) | Finite-set modularity identity, chunk expansion and marking charges, necessary shape of a profitable set |
 | [Layout](Leiden/Layout.lean), [Dyadic](Leiden/Dyadic.lean), [HeapGrowth](Leiden/HeapGrowth.lean) | Binary label comparison, projected local queues, contraction probabilities and priority costs |
 | [RefineTrace](Leiden/RefineTrace.lean), [BallTrace](Leiden/BallTrace.lean), [Mask](Leiden/Mask.lean), [Tickets](Leiden/Tickets.lean) | One ordered refinement scan, pair formation and persistence, exact counting of independent rank and quarter samples |
@@ -141,4 +151,11 @@ For the earlier degree-cap construction see [bounded_convergence](Leiden/Certifi
 | Hierarchy, Labels, Robust, Time, Scale, Mean | Nested packing, label symmetry, large gains, survival and expectation estimates |
 | Switch | Anchor inequalities, Gram identity, discrepancy and rounding bounds |
 
-The certificate fields in [Ports](Leiden/PortGeometry.lean), [Order](Leiden/Layout.lean) and [Units](Leiden/CubicProcess.lean) are explicit hypotheses. Lean does not yet construct the infinite family or translate an unrestricted Algorithm A.2 execution into these projected records. The paper supplies those proofs. For the earlier results, the padding and entry constructions, parts of the sampling reductions, the asymptotic assembly and the complexity reduction remain written proofs.
+### Formal boundary
+
+Two steps of Theorem 26 remain in the paper.
+
+1. Assemble the heap, cycles, port assignments and ring as one connected simple cubic graph and instantiate [GraphWait.Graph](Leiden/GraphWait.lean). In particular, the side drawings still require the edge counts, cycle cut minimum, disjoint marked paths and matching decomposition.
+2. Prove the full Algorithm A.2 process dominates the comparison in [Comparison](Leiden/Comparison.lean). This includes the initial FIFO queue with requeuing, the transfer of the draws to that schedule, and the identification of the stopping time. The formal comparison includes explicit pair and priority costs, candidate weights and a finite shuffle law.
+
+For earlier results, the padding and entry constructions, parts of the sampling reductions, the asymptotic assembly and the complexity reduction remain written proofs.
