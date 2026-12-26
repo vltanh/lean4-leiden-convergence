@@ -1,4 +1,8 @@
-import Leiden.BallPacking
+module
+
+public import Leiden.BallPacking
+
+@[expose] public section
 
 /-! Construct the padded population, including an injection on the
 actual graph vertices. Dummy positions need no ordering assumptions. -/
@@ -16,7 +20,7 @@ theorem slot_map (V : SetV) {a : ℕ} (ha : a ∈ V) (hv : V.card ≤ 10) :
   intro x hx y hy he
   change x ∈ V at hx
   change y ∈ V at hy
-  simp only [dif_pos hx,dif_pos hy] at he
+  simp only [dite_eq_left hx,dite_eq_left hy] at he
   exact congrArg Subtype.val (e.injective (p.injective he))
 
 theorem allocate {S : SetV} (V : SetV) (B : ↥S → SetV)
@@ -36,7 +40,7 @@ theorem allocate {S : SetV} (V : SetV) (B : ↥S → SetV)
     have h : he.choose = a := by
       by_contra ne
       exact disjoint_left.mp (disj _ _ ne) he.choose_spec hx
-    simp only [code,dif_pos he,h]
+    simp only [code,dite_eq_left he,h]
   refine ⟨code,?_,fun a => by rw [localEq _ _ (cen a),h0],fun a x hx => ⟨_,localEq a x hx⟩⟩
   intro x hx y hy eq
   change x ∈ V at hx
@@ -50,10 +54,10 @@ theorem allocate {S : SetV} (V : SetV) (B : ↥S → SetV)
       obtain ⟨e1,e2⟩ := Prod.mk.inj (Sum.inl.inj eq)
       subst j
       exact hf i hi hj e2
-    · simp only [code,dif_neg ay] at eq; contradiction
+    · simp only [code,dite_eq_right ay] at eq; contradiction
   · by_cases ay : ∃ i, y ∈ B i
-    · simp only [code,dif_neg ax,dif_pos ay] at eq; contradiction
-    · simp only [code,dif_neg ax,dif_neg ay,other,dif_pos hx,dif_pos hy] at eq
+    · simp only [code,dite_eq_right ax,dite_eq_left ay] at eq; contradiction
+    · simp only [code,dite_eq_right ax,dite_eq_right ay,other,dite_eq_left hx,dite_eq_left hy] at eq
       exact congrArg Subtype.val (e.injective (Sum.inr.inj eq))
 
 variable {G : Ring} {d : ℕ}

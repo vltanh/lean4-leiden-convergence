@@ -1,4 +1,8 @@
-import Leiden.Shuffle
+module
+
+public import Leiden.Shuffle
+
+@[expose] public section
 
 /-! From nonnegative modularity merges in a shuffled scan to the
 marked-pair obstruction. Blocks use their actual vertex sets. -/
@@ -86,10 +90,10 @@ theorem scan (g : Geometry G) (big : 3 ≤ G.n) (pad : Padding G m)
     (h : Pass s i p xs q) : Scan (law g big pad hi s) p xs q := by
   induction h with
   | endScan p => exact .done _
-  | step merge first _ ih =>
+  | @step a p q xs out merge first _ ih =>
     refine .step (visit pad merge) ?_ ih
     intro ha free
-    simp only [pick,law]
+    unfold pick
     split
     next he => exact first ha free ((lt_div_iff₀ (by positivity)).mpr he)
     next => rfl

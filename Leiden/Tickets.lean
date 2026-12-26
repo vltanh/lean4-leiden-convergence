@@ -1,5 +1,9 @@
-import Leiden.CubicProcess
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Leiden.CubicProcess
+public import Mathlib.Data.Fintype.Pi
+
+@[expose] public section
 /-! Expose a uniform rank in the padded ten-vertex ball and one
 quarter of the sample interval. Count fibers before evaluating the
 rest of the history. -/

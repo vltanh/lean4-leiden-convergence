@@ -1,4 +1,4 @@
-"""Finite checks for Theorems 23-26. Run with Python 3, assertions enabled."""
+"""Finite checks for cell entry, branching and cubic refinement."""
 from fractions import Fraction as F
 from itertools import product
 

@@ -1,4 +1,9 @@
-import Leiden.Graph
+module
+
+public import Mathlib.Data.Nat.Choose.Central
+public import Leiden.Graph
+
+@[expose] public section
 
 /-!
 A shadow history runs all refinements without executing any positive move.
@@ -125,7 +130,8 @@ theorem escape_bound {Ω : Type*} {Ω₀ : Finset Ω} {p : Ω → ℝ} {C : Fins
 
 theorem geometric_scale (k : ℕ) :
     (4:ℝ)^k ≤ (2*(k:ℝ)+1) * ((2*k).choose k : ℝ) := by
-  exact_mod_cast Nat.four_pow_le_two_mul_add_one_mul_central_binom k
+  exact_mod_cast (show 4^k ≤ (2*k+1) * (2*k).choose k from
+    Nat.four_pow_le_two_mul_add_one_mul_centralBinom k)
 
 end
 end Leiden

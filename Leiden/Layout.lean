@@ -1,4 +1,8 @@
-import Leiden.Singleton
+module
+
+public import Leiden.Singleton
+
+@[expose] public section
 
 /-! Reading the matching scale directly from the graph order.
 Within a pair, adjacency is one and a different pair receives

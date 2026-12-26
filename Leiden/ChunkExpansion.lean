@@ -1,4 +1,8 @@
-import Leiden.SwitchingLaw
+module
+
+public import Leiden.SwitchingLaw
+
+@[expose] public section
 
 /-! One bijection of all outgoing to incoming slots. Its admissible
 values can have dependent coordinates and global exclusions. -/
@@ -76,7 +80,7 @@ theorem entropy (u : ℕ) {x : ℝ} (hx : (u:ℝ) = x*Fintype.card C) (pos : 0 �
     _ = (x+1)^Fintype.card C := by
       simpa [s] using (prod_add (fun _ : C => x) (fun _ => (1:ℝ)) s).symm
     _ ≤ (exp x)^Fintype.card C := pow_le_pow_left₀ (by positivity) (add_one_le_exp x) _
-    _ = (exp 1)^u := by rw [← exp_nat_mul,← exp_nat_mul,hx,mul_one,mul_comm]
+    _ = (exp 1)^u := by rw [← exp_natCast_mul,← exp_natCast_mul,hx,mul_one,mul_comm]
     _ ≤ _ := pow_le_pow_left₀ (exp_pos _).le e _
 
 def risk (P : Finset (Perm (Slot C))) (u : ℕ) :=
@@ -145,7 +149,7 @@ theorem simultaneous (h : Rich P) : ∃ p ∈ P, Expands p := by
   apply ok
   apply mem_biUnion.mpr
   refine ⟨U.card-1,hz,?_⟩
-  rw [Nat.sub_add_cancel z,risk,if_pos hu]
+  rw [Nat.sub_add_cancel z,risk,ite_eq_left hu]
   exact mem_biUnion.mpr ⟨U,mem_powersetCard.mpr ⟨subset_univ _,rfl⟩,mem_filter.mpr ⟨hp,lt.le⟩⟩
 
 end

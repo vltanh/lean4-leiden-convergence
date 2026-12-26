@@ -1,4 +1,8 @@
-import Leiden.GraphWait
+module
+
+public import Leiden.GraphWait
+
+@[expose] public section
 
 /-! Compute the first interval directly from all eligible target
 blocks. The remaining intervals may be arranged adversarially. -/
@@ -144,8 +148,8 @@ theorem as_merge {s : Sample G r} {other : Option ℕ}
   next => exact .stay
 
 inductive Weighted (s : Sample G r) (i : ℕ) : Labels → List ℕ → Labels → Prop where
-  | nil (p) : Weighted s i p [] p
-  | cons {a p xs out} (other : Option ℕ)
+  | nil (p : Labels) : Weighted s i p [] p
+  | cons {a : ℕ} {p : Labels} {xs : List ℕ} {out : Labels} (other : Option ℕ)
       (legal : ∀ y, other = some y → y ∈ candidates G i p a)
       (more : Weighted s i (update a p (select s i p a other)) xs out) :
       Weighted s i p (a::xs) out

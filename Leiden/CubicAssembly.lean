@@ -1,5 +1,9 @@
-import Leiden.EntryTree
-import Leiden.SideDrawing
+module
+
+public import Leiden.EntryTree
+public import Leiden.SideDrawing
+
+@[expose] public section
 
 /-! A complete binary heap avoids partial last layers. Its height
 determines every parameter, including the exact draw budgets. -/
@@ -11,16 +15,16 @@ noncomputable section
 
 def cells (d : ℕ) := 2^d-1
 def units (d : ℕ) := 2^104*cells d
-def total (d : ℕ) := 2^111*(2^32*units d)
+def total (d : ℕ) := 2^111*(2^20*units d)
 def matchCount (d : ℕ) := ∑ j ∈ range 111, total d / 2^(j+1)
-def tier (d j : ℕ) := 2^32*2^104*2^(d-1-j)
+def tier (d j : ℕ) := 2^20*2^104*2^(d-1-j)
 def bitCount (d : ℕ) := ∑ j ∈ range d, tier d j*(j+1)
 def sideSize (d : ℕ) : ℝ := (2:ℝ)^110*units d
-def q : ℕ := 3*(2^77-2^33)
+def q : ℕ := 3*(2^89-2^45)
 abbrev IndexSet (d : ℕ) := Ch (Fin (units d))
 
 theorem sizes {d : ℕ} (depth : 13 ≤ d) :
-    70*2^110 ≤ units d ∧ 10^35 ≤ sideSize d ∧ 6*(2:ℝ)^220 ≤ total d := by
+    70*2^110 ≤ units d ∧ 10^35 ≤ sideSize d ∧ 384*(2:ℝ)^220 ≤ total d := by
   have h : 2^13 ≤ (2:ℕ)^d := Nat.pow_le_pow_right (by decide) depth
   have a : 70*2^110 ≤ units d := by unfold units cells;omega
   have b : (70:ℝ)*2^110 ≤ units d := by exact_mod_cast a
@@ -45,11 +49,11 @@ theorem tier_bound (d j : ℕ) (h : j ∈ range d) :
     unfold cells
     conv_rhs => rw [show d = d-1+1 by omega,pow_succ]
     omega
-  have b : tier d j * 2^j ≤ 2^32 * units d := by
+  have b : tier d j * 2^j ≤ 2^20 * units d := by
     unfold tier units
     rw [mul_assoc,← pow_add 2 (d-1-j) j,show d-1-j+j = d-1 by omega,← mul_assoc]
     exact Nat.mul_le_mul_left _ a
-  have e : (tier d j:ℝ) * 2^j ≤ 2^32 * (units d:ℝ) := by exact_mod_cast b
+  have e : (tier d j:ℝ) * 2^j ≤ 2^20 * (units d:ℝ) := by exact_mod_cast b
   rw [le_div_iff₀ (by positivity)]
   unfold total
   push_cast
@@ -62,7 +66,7 @@ theorem bit_budget (d : ℕ) (hp : 0 < (total d:ℝ)) :
 variable {G : Ring} {d : ℕ} {m : ℕ}
 structure Blueprint (G : Ring) (d : ℕ) where
   depth : 13 ≤ d
-  count : G.cores.card = 2^32
+  count : G.cores.card = 2^20
   n : G.n = total d
   links : G.b = (q:ℝ)*units d-1
   draw : ∀ i ∈ G.cores, Drawing G (IndexSet d) i
@@ -110,8 +114,8 @@ theorem ports (b : Blueprint G d) : Ports G (sideSize d) := by
 
 theorem cubic_wait (b : Blueprint G d) :
     (∃ i ∈ G.cores, ∃ X ⊆ G.core i, 0 < delta G.w (G.core i) ∅ X) ∧
-    ∃ t, ∀ {m} {pad : Padding G m} {β v : ℝ}, 64 ≤ β →
-      Run pad (pairing b) β t (matchCount d) (bitCount d) v → exp (4*G.n/10^24) < v := by
+    ∃ t, ∀ {m} {pad : Padding G m} {β v : ℝ}, 20 ≤ β →
+      Run pad (pairing b) β t (matchCount d) (bitCount d) v → exp (13*G.n/10^17) < v := by
   have large := (sizes b.depth).2.2
   rw [← b.n] at large
   obtain ⟨miss,t,h⟩ := shuffled_cubic (ports b) large

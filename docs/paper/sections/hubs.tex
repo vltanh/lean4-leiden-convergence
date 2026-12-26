@@ -1,0 +1,160 @@
+\section{Three hubs suffice for an exponential delay}\label{sec:three}
+Take hubs $a,b,c$ without edges between them. Every other vertex
+has the neighborhood indicated below. There are no further edges.
+The last row gives the intended parent of each class. Parents
+$A,B,C$ contain $a,b,c$ respectively.
+\[
+\begin{array}{lccccc}
+\toprule
+\text{Class}&L_a&L_b&L_c&T&U\\
+\midrule
+\text{Neighborhood}&\{a\}&\{b\}&\{c\}&\{a,c\}&\{a,b\}\\
+\text{Size}&6k&k&15k&2k&7k\\
+\text{Parent}& A&B&C&A&B\\
+\bottomrule
+\end{array}
+\]
+This is a connected bipartite graph on $31k+3$ vertices. Bundles of
+internally disjoint paths of length two join $a$ to $b$ and $a$ to
+$c$, giving a planar drawing. The hubs cover all edges and three
+disjoint pendant edges certify minimality. In units of $k$ the hub
+degrees are $(15,8,17)$, the parent volumes $(25,23,32)$ and
+$2m/k=80$.
+
+\subsection*{Which moves can help?}
+Any cut of a parent separates a set of nonhubs from its hub.
+Each separated vertex contributes at least $1-2(32/80)>0$
+to this cut. Hence splitting off cannot help, and all refinement
+targets are eligible. A set of nonhubs alone gets at most one external
+edge per vertex. For shared vertices, the only adjacent external
+parent has larger volume than their original parent ($32>25$ for
+$T$ and $25>23$ for $U$). Thus no move of nonhubs helps.
+
+For a move taking the hub, let $xk$ shared vertices and $yk$ private
+leaves stay behind. Write $v,v'$ for source and destination volumes
+in units of $k$, and $j k$ for edges from the moving set to its
+destination. Direct subtraction gives
+\[
+ 80\gain H/k=80(j-x-y)-(v-2x-y)(v'-2x-y).
+\]
+For $A\to B$ we have $j=7$, hence
+\[
+ \boxed{80\gain H/k=1-4(x-2)^2-32y-4xy-y^2.}
+\]
+A gain requires $x>3/2$. Leaving precisely $T$ behind gains
+$k/80$ in $H$, or exactly $1/3200$ in $Q$.
+
+For $A\to C$, $B\to A$ and $C\to A$ the values of $j$ are
+$2-x$, $7-x$ and $2$, respectively, with $x=0$ for $C$.
+The expression is maximized at $x=y=0$, since $v+v'<80$.
+The respective maxima are $-640,-15,-640$. Between $B$ and $C$
+there is no edge, so a move is worse than splitting off.
+This exhausts the destinations and also proves singleton stability.
+
+\subsection*{Entry with exponentially small failure probability}
+Generate the initial queue by independent uniform priorities on
+$[0,1]$. For each of the five classes and all $p$, the number
+visited by time $p$ is within $\epsilon k$ of $p$ times its size
+except on an event of probability $e^{-\Omega_\epsilon(k)}$.
+Indeed use a grid of mesh at most $\epsilon/40$, the binomial
+Hoeffding bound at its points with tolerance $\epsilon k/2$, and
+monotonicity between points.
+
+We claim that each nonhub joins its intended hub on its visit and
+that a hub can at worst exchange a single early partner for a private
+leaf. During the initial pass the three blocks then have volumes,
+divided by $k$, within $O(\epsilon+1/k)$ of
+\[
+ 15+10p,\qquad 8+15p,\qquad 17+15p .
+\]
+The error includes at most three passive partners and three abandoned
+vertices. These formulas prove the claim inductively. Each shared
+visitor prefers the adjacent hub of smaller volume, since each
+offers one edge. The volume gaps are at least two in the indicated
+units. Private leaves prefer their sole neighbor. These scores are
+positive, and removing the visitor itself changes volumes by at most
+two unscaled units.
+
+For the hub visits, the limiting scores divided by $k$ against their
+own other members and the only potentially relevant rival are
+\[
+\begin{array}{ccl}
+\toprule
+\text{Hub}&\text{Own}&\text{Rival}\\
+\midrule
+ a& 6.125p & 4.1875p-1.5\quad (B)\\
+ b& 6.5p & \text{negative}\\
+ c& 11.8125p & 2p-17(15+10p)/80\quad (A)\\
+\bottomrule
+\end{array}
+\]
+All unlisted rival blocks have zero incident edges to the visitor
+under the induction invariant, up to bounded errors. The own score
+beats every rival hub block with a uniform positive margin. Take
+$\epsilon$ sufficiently small and $k$ large. If at least two nonhubs
+are present, their score exceeds one since each contributes at least
+$1-34/80$. A singleton alternative cannot win. With at most one
+member, an available private leaf is a best singleton and strictly
+beats any shared singleton. Thus a moving hub joins a private leaf.
+Only an early shared partner can be displaced.
+
+After the initial pass all blocks are within bounded error of the
+target. Displaced partners have been requeued as outside neighbors of
+their moving hubs. The strict volume and hub comparisons at $p=1$
+persist, so only displaced partners need to move and they all return.
+This proves entry for every tie rule.
+
+\subsection*{The first refinement controls every later level}
+Before the first strict move at a higher level, each node is a union
+of blocks of the first refinement. Within $A$, two nonhubs have
+strictly negative interaction. Consequently, each vertex of $T$
+that avoids the block of $a$ must end the first refinement as a
+singleton. It must have chosen to stay at its visit. If already
+merged it cannot qualify. The block of $a$ is always eligible and
+offers at least $1-2(25/80)=3/8$ in $H$.
+
+Even after conditioning on the order and the past, the probability
+of a qualifying stay at each visit is at most
+\[
+ p_\lambda=(1+e^{3\lambda/8})^{-1}.
+\]
+Here the test counts a singleton choosing to stay, whether or not
+it later gets absorbed. Repeated conditional expectation bounds the
+exponential moment of the number of such stays by the corresponding
+moment for $2k$ independent Bernoulli trials of parameter $p_\lambda$.
+An improvement requires more than $3k/2$ stays. Thus the per-iteration
+escape probability, including all levels, is at most
+\[
+ \exp\{-2kD(3/4\Vert p_\lambda)\}
+ \le \exp\{-2k[D(3/4\Vert 1/2)+3\lambda/32]\},
+\]
+where $D(z\Vert p)=z\log(z/p)+(1-z)\log((1-z)/(1-p))$.
+The last step uses the derivative $(3/8)(3/4-p_\lambda)$.
+
+A union bound, including the first refinement, proves persistence
+for $\lfloor\exp(c k(1+\lambda))\rfloor$ iterations with failure
+probability $e^{-\Omega(k)}$. Another union bound permits
+$\lfloor e^{c'k}\rfloor$ independent restarts with the same conclusion,
+for small enough $c,c'>0$. If refinement must merge whenever possible,
+the intended partition is absorbing. This follows because no $T$
+singleton can survive. Even an adaptive nonnegative inverse
+temperature at each visit preserves the bound with $\lambda=0$.
+
+For every sufficiently large order take $k=\lfloor(n-3)/31\rfloor$
+and add the remaining vertices as private leaves at $c$. This changes
+scaled coefficients by $O(1/k)$. The strict comparisons persist.
+On $0\le x\le1.4$ the gain polynomial is at most $-0.44$ before
+perturbation, uniformly in $y\ge0$. The same argument therefore uses
+a stay fraction $0.7$ and attraction $1/3$ for large $k$, and the
+missed gain tends to $1/3200$. This proves the lower bounds in
+Theorem~\ref{thm:hubs} and the $1/\theta_Q$ term of
+Theorem~\ref{thm:budget} without a maximum-degree restriction.
+
+\smallskip
+\noindent\textbf{Stopping consequence.}
+For fixed temperature, even a polynomial number of restarts and a
+polynomial number of unchanged outer iterations per restart miss a
+constant gain with probability $1-e^{-\Omega(n)}$ on this family.
+Only the flat outputs after completed iterations are being compared.
+
+\input{sections/cover}

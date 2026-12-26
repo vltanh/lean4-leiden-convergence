@@ -1,0 +1,175 @@
+\subsection{Why two hubs do not suffice}\label{sec:cover}
+The size of the vertex cover in Theorem~\ref{thm:hubs} is sharp.
+With two hubs the difficult case is a profitable split of a single
+community. During refinement a vertex adjacent to both hubs favors
+the lighter block. At fixed temperature this drift keeps the imbalance
+small enough to expose the split with inverse polynomial probability.
+
+\begin{proposition}[Vertex cover at most two]\label{prop:cover}
+On a simple graph with $m>0$, no isolated vertices and a
+vertex cover of size at most two, from any initial partition,
+\[
+ 1+\E\tau \le n^{O(1+\lambda)} .
+\]
+The constant is absolute. In particular, on connected graphs at
+fixed positive temperature in either convention, the least vertex
+cover size permitting exponential expected waiting is three.
+\end{proposition}
+
+\begin{proof}
+Choose a cover $\{a,b\}$, enlarging it if necessary. Let $x\ge y$
+count the nonhubs adjacent only to $a$ and only to $b$, respectively,
+and let $t$ count those adjacent to both. Call the former private
+and the latter shared. Write $s=x+y$ and $e=\one_{\{ab\in E\}}$,
+so $m=s+2t+e$.
+
+Suppose that the first local phase makes no move. Nonhubs have
+strictly negative pair interactions. A community without a hub could
+therefore only be a singleton. But a private singleton could join
+its hub, and a shared singleton could join the lighter hub block
+(of volume strictly less than $m$ if the hubs are separate), or
+the block containing both hubs. Each private vertex belongs to
+its hub's community, since it could otherwise split off.
+
+If the hubs are separate, moving any set of nonhubs gains at most
+the sum of their individual gains, by negativity of their mutual
+interactions. This excludes fresh splits too, by considering the
+shore without the hub. Moving a hub to the other community leaves
+only nonhubs outside the combined block. The resulting $Q$ is
+nonpositive, since the cut size equals the volume of the nonhubs
+left outside. Thus any improvement implies that merging the entire
+communities, giving $Q=0$, is profitable. In this case an iteration
+must make a strict move almost surely. Termination with the parents
+unchanged would require a local phase on just the two nodes
+representing those parents, which could merge.
+
+It remains to consider one community admitting a profitable split.
+The split must separate the hubs. Putting a private vertex on its
+hub's side decreases the cut by one if misplaced, and changes the
+null term $u(2m-u)/(2m)$ by at most $1-1/(2m)$. With all private
+vertices placed this way, assign $i$ shared vertices to $a$ and the
+remaining $j=t-i$ to $b$. The cut has size $t+e$ and the volumes
+are $m\pm(x-y+i-j)$.
+Hence the split is profitable exactly when
+\begin{equation}\label{eq:cover-split}
+ (x-y+i-j)^2 < m(s-e).
+\end{equation}
+In particular $s\ge e+1$.
+
+\smallskip\noindent\textbf{Keeping the hubs apart.}
+Consider successive refinement levels until a strict move.
+Use an auxiliary law in which a visiting hub node conditions its
+choice on avoiding the other hub block. Staying is always allowed
+at such a visit. All blocks consist of a hub with its attachments
+or a single unassigned nonhub. This follows by induction because
+two nonhubs cannot merge. The attachments persist at higher levels.
+
+At the start of any refinement all current nodes are eligible,
+since otherwise a fresh split would help in the preceding local
+phase. If a hub block develops negative interaction with its
+complement, it becomes ineligible as a target. Having already
+merged, it cannot initiate a join, so the next local phase forces
+progress. We stop the comparison at this event. Thus a private
+visitor can always join its hub, with score $1-v/(2m)$ for a
+target of volume $v$. A shared visitor scores $1-v/m$ against
+either hub and can join one of volume at most $m$, including
+equality. In either case, if still unattached, it joins some hub
+with probability at least $1/2$.
+
+Preassign independent uniform numbers to these potential visits,
+using the first half of the interval to guarantee attachment and
+independent randomness for the destination conditional on joining.
+Set $J(q)=\lceil\log_2(128q)\rceil$ for $q\ge1$. Except with
+probability at most $1/64$, all nonhubs attach within $J(n)$
+levels and all shared vertices within $J(t)$ levels if $t>0$.
+Indeed each vertex needs only one number below $1/2$ in its
+allotted levels. Earlier progress counts as success throughout.
+
+At any stage let $f_a,f_b$ count the attached private vertices,
+$f=f_a+f_b$, and let $i,j$ count the attached shared vertices,
+$h=i+j$. The block volumes are $v_a=x+t+e+f_a+2i$ and
+$v_b=y+t+e+f_b+2j$. The interaction for a hub merger is
+\begin{equation}\label{eq:cover-score}
+ e+h-\frac{v_av_b}{2m}
+ =\frac{e-f}{2}+
+ \frac{(v_a-v_b)^2-(s-f+2(t-h))^2}{8m}.
+\end{equation}
+This controls the cost of conditioning at hub visits.
+
+\smallskip\noindent\textbf{Many shared vertices.}
+Assume $t$ exceeds a sufficiently large absolute constant. In the
+first refinement require both hubs to have priority above $1/2$
+and at least $s/8$ private vertices to have both priority and
+attachment number below $1/2$. The latter count has mean $s/4$
+and is at most $s$, so this joint event has probability at least
+$1/28$. It intersects the preceding number tests with probability
+at least $1/28-1/64$. In particular $f\ge s/8$ at every hub decision.
+
+Track $W=x-y+2(i-j)$. Since $v_a-v_b=W+f_a-f_b$, when $W\ge s$
+the block of $a$ is at least as heavy as that of $b$. A shared
+visitor conditional on joining then chooses $a$ with probability
+at most $1/2$. The reverse holds for $W\le-s$. Couple each such
+choice to the next independent fair sign $\sigma$ by thresholding
+the same uniform number at the conditional probability of $a$
+and at $1/2$, with $+1$ denoting $a$. The increment of $W$ is
+at most $2\sigma$ above the upper barrier and at least $2\sigma$
+below the lower one. A hub itself may join a shared singleton,
+causing an exceptional increment of either sign. There are at
+most $2J(t)$ such increments.
+
+With probability bounded below by an absolute constant, every
+interval sum of the first $t$ fair signs has magnitude at most
+$\sqrt t/4$. To see this, take consecutive blocks of length
+$\lfloor t/1024\rfloor$, with a possibly shorter last block.
+Within each block require every partial sum to have magnitude at
+most $\sqrt t/16$ and the total increment to oppose the preceding
+cumulative displacement, allowing zero. The first test fails with
+probability at most $1/4$, since the expected square at the block
+end is its length and, conditional on a first crossing, the expected
+square at the end is at least $t/256$. By symmetry the joint
+conditional chance is at least $3/8$ per block. The number of blocks
+is bounded. The cumulative sum has magnitude at most $\sqrt t/16$
+at each block end and $\sqrt t/8$ throughout. These sign tests are
+independent of the priority and attachment number tests.
+
+Starting from the last crossing of either barrier, with overshoot
+at most two and $|W|\le s$ initially, gives
+\begin{equation}\label{eq:cover-band}
+ |W|\le s+2+\sqrt t/2+4J(t)\le s+\sqrt t .
+\end{equation}
+At completion $|x-y+i-j|=|W+x-y|/2\le s+\sqrt t/2$, which suffices for
+\eqref{eq:cover-split} since $m(s-e)-s^2=2t(s-e)-e^2\ge st-1$.
+At hub visits $|v_a-v_b|\le s+f+\sqrt t$. By
+\eqref{eq:cover-score} the merger score is at most
+\[
+ \frac e2+\frac{-4f(m-s)+2(s+f)\sqrt t+t}{8m}\le 1 ,
+\]
+using $s/8\le f\le s$ and $m-s\ge2t$. Hence avoiding a merger
+costs at most $1+\exp(\lambda)$ in reciprocal probability at
+each hub visit.
+
+\smallskip\noindent\textbf{Boundedly many shared vertices.}
+For bounded $t$, use $|v_a-v_b|\le s+f+2t$ in
+\eqref{eq:cover-score}. This bounds the merger score by $1+t$
+even with $f=0$. Condition each hub choice on avoiding both
+the other hub block and all shared singletons. This costs at most
+$1+(t+1)\exp(O(\lambda))$ per hub visit. For each shared visitor
+conditional on attaching, prescribe $b$ if $i-j\ge0$. Otherwise
+prescribe $a$ if $v_a\le m$, and $b$ if $v_a>m$. Each prescription
+costs at most $2\exp(\lambda)$ since the admissible scores lie
+in $[0,1]$. Indeed $i\ge j$ implies $v_b\le m$, and $v_a>m$
+implies $x-y>t-2i\ge j-i$. Thus
+$-\max(1,x-y)\le i-j\le0$ throughout. At completion
+$|x-y+i-j|\le s$. For $t\ge1$, $2t(s-e)-e^2>0$, so the split
+improves. For $t=0$ the private assignment alone realizes the
+profitable split.
+
+In both cases a favorable completion forces a strict move at the
+next level. The auxiliary experiments use the ordinary laws except
+at the indicated choices. Along each favorable history their
+reciprocal probability costs multiply, with at most $2J(n)$ hub
+visits and only boundedly many prescribed shared destinations.
+Thus the true probability of progress per iteration is at least
+$n^{-O(1+\lambda)}$. Summing the geometric bounds over at most
+$4m^2$ strict moves proves the proposition.
+\end{proof}

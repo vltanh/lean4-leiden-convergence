@@ -1,5 +1,9 @@
-import Leiden.SparseOrder
-import Mathlib.Data.Nat.Factorial.BigOperators
+module
+
+public import Leiden.SparseOrder
+public import Mathlib.Data.Nat.Factorial.BigOperators
+
+@[expose] public section
 
 namespace Leiden.Modularity
 open Finset
@@ -11,7 +15,7 @@ theorem path_gaps {s : ℕ} {M : ℝ} (δ : ℕ → ℝ)
     ((s.factorial : ℝ)/(4*M)^s)^2 ≤ ∏ i ∈ range s, δ i := by
   have e : (∏ i ∈ range s, ((i:ℝ)+1)) = s.factorial := by
     exact_mod_cast prod_range_add_one_eq_factorial s
-  apply le_trans _ (prod_le_prod (fun _ _ => sq_nonneg _) h)
+  apply le_trans _ (prod_le_prod₀ (fun _ _ => sq_nonneg _) h)
   rw [prod_pow,prod_div_distrib,e,prod_const,card_range]
 
 /-- An order sampled in proportion to eligible degree is absolutely
@@ -25,7 +29,7 @@ theorem order_price {s : ℕ} {M : ℝ} (δ d u v : ℕ → ℝ)
     (hgap : ((s.factorial : ℝ)/(4*M)^s)^2 ≤ ∏ i ∈ range s, δ i) :
     ((s.factorial : ℝ)/(4*M)^s)^2 / (4^s * ∏ i ∈ range s, d i) *
       (∏ i ∈ range s, v i) ≤ ∏ i ∈ range s, u i := by
-  have step := prod_le_prod (s:=range s) (f:=fun i => δ i/(4*d i)*v i)
+  have step := prod_le_prod₀ (s:=range s) (f:=fun i => δ i/(4*d i)*v i)
     (fun i hi => mul_nonneg (div_nonneg (hδ i hi)
       (mul_nonneg (by norm_num) (hd i hi).le)) (hv i hi)) hs
   rw [prod_mul_distrib,prod_div_distrib,prod_mul_distrib,prod_const,card_range] at step

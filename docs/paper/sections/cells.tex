@@ -1,0 +1,158 @@
+\section{A framework for bounded-degree examples}\label{sec:cell}
+We give two choices of parameters. The first gives an explicit
+maximum degree independent of the order, the second the whole range
+of degree budgets. Both constructions are simple and connected.
+
+\subsection{Two copies of an expanding graph}
+For each sufficiently large $g$ there is a graph $F$ on the binary
+heap $1,\ldots,g$ containing its parent edges, with maximum degree
+at most $21$, average degree $20+o(1)$, and at least $|U|$
+edges leaving every set $U$ of size at most $g/2$.
+To see this, add the undirected edges of nine independent uniform
+permutations, deleting loops and duplicates. Fix $|U|=u\le g/2$.
+If at most $u$ of its $9u$ outgoing arcs leave $U$, one can mark
+$u$ arcs so that the other $8u$ stay inside. The probability for
+specified internal arcs is at most $(u/g)^{8u}$ by sampling
+without replacement within each permutation. The union bound is
+\[
+ \binom gu\binom{9u}u (u/g)^{8u}
+ \le [9e^2(u/g)^7]^u .
+\]
+Summed over $u$ this tends to zero by geometric domination since
+$9e^2/128<1$. Each permutation has equal numbers of arcs entering
+and leaving $U$. Hence more than $2u$ arcs cross. The expected
+total number of edges discarded is bounded independently of $g$
+by counting loops, two-cycles, coincidences between permutations
+and hits on heap edges. With probability tending to one at most
+$\sqrt g$ are discarded, enough for $u\ge\sqrt g$. For $u<\sqrt g$
+failure of expansion would place all images inside $U$ and at most
+$u$ other vertices. The union bound $\binom gu^2(2u/g)^{9u}$
+summed over these sizes tends to zero. This also proves the claimed
+average degree.
+
+Replace each vertex by a cell of $k$ ordinary hubs forming a clique.
+In each cell designate $p k$ hubs as connectors, with $p=1$ or $1/8$.
+Join the connector sets completely along edges of $F$. We use two
+copies, with $r=gk$ ordinary hubs apiece. In each copy add two
+adjacent seeds joined to the same two connectors of the root cell.
+Let $S$ and $B$ denote these copies including their seeds.
+Add $J$ edges between the ordinary hubs of the two copies. Use
+successive cyclic shifts starting at offset $k$ in cell order, with
+possibly a partial last matching. Our parameters have $J/r<k$.
+Thus no two root cells are linked and no vertex gets more than
+$\lceil J/r\rceil$ such edges.
+
+\begin{lemma}[Cost of separating hubs]\label{lem:round}
+If $h$ ordinary hubs are on the smaller shore of a cut of a copy,
+the cut between ordinary hubs costs at least $kh/2$ for $p=1$
+and $kh/25000$ for $p=1/8$.
+\end{lemma}
+\begin{proof}
+Round each cell to its majority, breaking ties arbitrarily. Let $e$
+be the total number of exceptions and $u$ the smaller rounded shore
+in cells. Then $h\le ku+e$. Within cells at least $ke/2$
+edges cross. For $p=1$, every pair of oppositely rounded adjacent
+cells with minority counts $x,y$ contributes
+$(k-x)(k-y)+xy\ge k^2/2$ since $(k-2x)(k-2y)\ge0$.
+Adding both contributions gives the first result.
+For $p=1/8$ use the weaker expansion $u/4$. For the number $C$
+of cut edges,
+\[
+ C\ge ke/2,\qquad C\ge p^2 k^2u/4-43ke .
+\]
+The second inequality counts
+rounded intercell edges and allows the loss of all edges incident to
+exceptions. Hence $kh\le(348/p^2+2)C$, which suffices.
+\end{proof}
+
+\subsection{The partition and its gain}
+Add an independent set $T$ of $t$ tips, each with $q$ neighbors
+in $S$, none in $B$, and total degree $d$. All remaining neighbors
+lie in private or cell-specific exterior cliques. The key parents are
+$A=S\cup T$ and $B$. Write
+\[
+ s=\vol(S),\quad b=\vol(B),\quad v=dt,\quad
+ F_A=(s+v)/M,\quad F_B=b/M,\quad
+ \Phi=J-qt-s(b-v)/M .
+\]
+An improving move must be detected while the two parents are intact.
+For any source of volume $y$, destination of volume $z$, and moved
+set of volume $u$, the gain in $H$ is
+\begin{equation}\label{eq:move}
+ G=\text{edges gained}-\text{edges lost}+u(y-z-u)/M.
+\end{equation}
+In particular moving $S$ together with $x$ tips to $B$ has gain
+\begin{equation}\label{eq:take}
+ G(x)=\Phi+x\big[q-d(s+b-v)/M\big]-d^2x^2/M .
+\end{equation}
+We choose $\Phi>0$ small and $d(s+b-v)/M>q$. The move taking all
+of $S$ is then profitable while taking all of $A$ loses.
+
+Here is the rounding comparison used below. Round all ordinary hubs
+of the source to their majority and both seeds to that same value,
+keeping the moved tips unchanged. Let $h$ be the number of ordinary
+exceptions and $e$ the number of seed exceptions. Subtract the
+ordinary cut in Lemma~\ref{lem:round} from the rounded gain. Subtract
+also at least $2e-2h$ for the seed cut, since each wrongly placed
+seed has two ordinary neighbors. Add back at most the number of
+noninternal incident edges of the $h$ exceptions, plus
+\[
+ (D_* h+3e)(y+z)/M ,
+\]
+where $D_*$ bounds ordinary hub degrees. Indeed the difference of
+the quadratic terms for two volumes $u,u'$ factors as
+$(u-u')(y-z-u-u')/M$, with the second factor bounded in absolute
+value by $(y+z)/M$.
+
+For destinations among $A,B,\varnothing$, the only rounded moves
+still to check are simple. A set of $x$ tips alone loses at least
+$(q-dF_A)x$. Splitting $S$ with $x$ tips off to a fresh block loses
+at least $(q-dF_A)(t-x)$ by taking the complementary cut. Moving
+$B$ to $A$ gives $G(t)$ by symmetry. Thus if $q>dF_A$ and $G(t)<0$,
+and the rounding comparison is strictly costly for any error, both
+parents have nonnegative internal cuts. The only possible strict
+improvement between them takes a majority of the ordinary hubs of
+$S$ to $B$, subject to~\eqref{eq:take} and the rounding cost.
+
+\subsection{Entering the partition and leaving it}
+Each seed pair can start its own block. Its first visitor prefers
+the other seed, of degree three, to an ordinary hub. Visiting their
+two common neighbors next gives two edges against any singleton's
+one, with negligible penalty for a sufficiently large graph.
+Finish both roots before visiting other cells. Visit cells by
+increasing tree depth, with connectors before ordinary nonconnectors
+in each depth. Each connector then has at least $pk$ neighbors
+present, and each nonconnector sees all its own connectors. We will
+check the margins for these comparisons in both constructions.
+
+A full depth order on the $2r$ ordinary hubs costs only $\exp(O(r))$
+in reciprocal probability. In a heap the fraction at distance $j$
+from the last depth is at most $2^{1-j}$. For example, assign each
+hub an independent uniform priority and reserve consecutive intervals
+of lengths $2^{-j-1}$ in depth order, dividing each into two equal
+parts for the two roles when needed. The negative log probability is bounded by
+$2r\log 2\sum_{j\ge0}(j+2)2^{1-j}$. Fixed initial seed and root
+visits can be specified separately. Equivalently pay only for the
+roles of the first two neighbors, leaving the rest of each root free.
+
+Once entered, look at the very first strict change concerning these
+parents. No level can separate a block of the first refinement. An
+improving set containing $x$ tips and omitting $h$ hubs therefore
+allows at most
+\begin{equation}\label{eq:charge}
+ x+\ell h
+\end{equation}
+nonsingleton tips, where $\ell$ bounds the number of tips incident
+to a hub. Indeed a nonsingleton tip must have an adjacent ordinary
+hub in its block. Two tips cannot merge, and joining an existing
+block needs an edge. Every nonsingleton tip outside the moved set
+can therefore be charged to an omitted hub. A final singleton tip
+had to choose to stay at its visit, and was available as a target
+throughout. We will only use these as necessary conditions on histories.
+
+For $p=1$ we need a numerical bound. Do not divide the intervals.
+A random cell has distance $J_*$ from the last level with
+$\Prb(J_*\ge j)\le2^{1-j}$ for $j\ge1$, so $\E J_*\le2$.
+Thus the negative log probability for both copies is at most
+$6r\log 2$. This still bounds the schedule cost on the remaining
+cells after specifying the two roots separately.

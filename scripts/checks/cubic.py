@@ -185,15 +185,15 @@ def shuffled_balls():
 
 
 def constants():
-    H, K0 = 2**110, 2**32
+    H, K0 = 2**110, 2**20
     eta, alpha = F(1, 2**44), F(1, 30000)
     q = (1-eta)*3*H/(2*K0)
     assert q.denominator == 1 and q % 2 == 0
     assert H//(128*q)*128 >= 2*240000+3
     assert H//3 + H//2 + 4*(H//64) + q <= H
     assert 27*F(4, 5)**29 <= F(1, 16)
-    assert q == 3*(2**77-2**33)
-    for depth in (16, 84, 100, 150):
+    assert q == 3*(2**89-2**45)
+    for depth in (16, 93, 94, 100, 150):
         cells = 2**depth-1
         units = (H//64)*cells
         assert 70*H <= units
@@ -203,24 +203,28 @@ def constants():
                                  (3*H, H//2, (H//3)*units//2)):
             assert 20*(banned+2*r)*r <= slots
         order = 2*H*K0*units
+        assert F(3*H*H, order) <= F(1, 128)
         bits = K0*(H//64)*sum(2**(depth-1-j)*(j+1) for j in range(depth))
         assert bits*10**29 <= order
         assert sum(order//2**(j+1) for j in range(111)) <= order
-        if depth >= 84:
+        if depth >= 94:
             assert F(6*H, K0*cells) <= F(1, 2)
         assert q*units-1 == (1-eta)*F(3*H*units, 2*K0)-1
     assert 6*H/K0 < H//64-1
-    assert F(267, 100)**64 > 10**27
-    assert F(2, 10**27)+F(2, H) < F(1, 10**26)
-    assert F(405, 10**26)-F(1, 10**26) > F(4, 10**24)
+    assert 2*20*(1-F(1, 128)) >= 39
+    assert F(2718, 1000)**39 > 8*10**16
+    assert 1/(1+F(15, 10**18)) <= 1-F(1, 8*10**16)
+    assert F(15, 10**18)+F(1, 10**29) < F(2, 10**17)
+    assert F(153, 10**18)-F(2, 10**17) > F(13, 10**17)
+    assert (1-F(1, 4))*F(1, 40*50) - F(3, 2*10000) == F(9, 40000)
     for order in (10**35, 10**60, 10**100):
         h = F(3*order, 2*K0)
         b = (1-eta)*h-1
         assert 3*(h-b+1)/alpha < b/10000
         n0 = 2*K0*order
-        assert b/n0 >= F(406, 10**22)
+        assert b/n0 >= F(681, 10**15)
         assert K0 <= 1+F(n0, 10**27)
-        assert b/10000-F(n0, 10**27) >= F(405*n0, 10**26)
+        assert 9*b/40000-F(n0, 10**27) >= F(153*n0, 10**18)
     print("Port budgets, spacing, expansion estimate and exponent margins matched")
 
 

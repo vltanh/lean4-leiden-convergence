@@ -1,4 +1,8 @@
-import Leiden.Waiting
+module
+
+public import Leiden.Waiting
+
+@[expose] public section
 namespace Leiden.Cubic
 open Real
 
@@ -33,14 +37,17 @@ theorem pair_injection {ι V : Type*} [DecidableEq V] (pairs : Finset ι)
   exact Finset.card_le_card (Finset.image_subset_iff.mpr hw)
 
 theorem rare {b : ℝ} (hb : 0 ≤ b) :
-    exp (b/5000 * log 2) * exp (-(b/50)/80) ≤ exp (-b/10000) := by
+    exp (b/10000 * log 4) * exp (-(b/50)*(3/160)) ≤ exp (-(9*b/40000)) := by
   rw [← exp_add, exp_le_exp]
   have h : log 2 ≤ 3/4 := by
     rw [Real.log_le_iff_le_exp (by norm_num : (0:ℝ) < 2)]
     have h' : (35/32:ℝ) ≤ exp (3/32) := by linarith [add_one_le_exp (3/32)]
     have h'' := pow_le_pow_left₀ (by norm_num) h' 8
-    rw [← exp_nat_mul] at h''
+    rw [← exp_natCast_mul] at h''
     norm_num at h''
+    linarith
+  have h4 : log 4 ≤ 3/2 := by
+    rw [show (4:ℝ) = 2*2 by norm_num, log_mul (by norm_num) (by norm_num)]
     linarith
   nlinarith
 end Leiden.Cubic

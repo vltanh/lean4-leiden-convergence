@@ -1,0 +1,56 @@
+\section{A separate symmetry obstruction}\label{sec:cliques}
+Here both parent communities are cliques. The important set can be
+read off immediately from external neighbors. Inside the parent,
+refinement has no information about those neighbors.
+Consider three disjoint cliques $T,S,D$ of sizes $k,k,k+h$. Add all
+edges from $S$ to both other cliques and no edges from $T$ to $D$.
+This is a connected interval graph of diameter two.
+Use two disjoint intervals and one meeting both, repeated by class. Put
+\[
+ C=T\cup S,\qquad P=\{C,D\},\qquad Q=\{T,S\cup D\}.
+\]
+For $h=1$ and resolution at least $1/2$, moving exactly $S$ to $D$
+is the sole strict improvement at $P$. External neighbors identify
+$S$ immediately. Refinement examines only the inside of $C$.
+
+\begin{theorem}[Singleton start, quantitative form]\label{thm:main}
+Run Algorithm A.2 of~\cite{leiden} with the constant Potts model (CPM),
+$1/2\le\gamma<1$, and any fixed $\theta\in(0,\infty]$. Let $k\ge20$,
+$1\le h\le k/4$, $n=3k+h$, and let $\tau$ count completed iterations
+until the first subset optimal output. Put $a=1/49152$. Then
+\begin{enumerate}
+\item The first local moving phase reaches $P$ with probability
+at least $a$, for any rule breaking local maximization ties.
+The unique global optimum is $Q$ and $H(Q)-H(P)=(1-\gamma)kh$.
+\item The probability $\prob$ that one full iteration from $P$ changes it
+satisfies
+\begin{equation}\label{eq:cap}
+ p_{k,1}\le \frac{2}{\B},\qquad
+ \prob\le \frac{4h}{\B}\sum_{i=0}^{2h}\binom{2k}{i}.
+\end{equation}
+\item From singletons, for every integer $j\ge1$,
+\[
+ \Prb(P_1=\cdots=P_j=P)\ \ge\ a(1-\prob)^j,\qquad
+ \E\tau\ \ge\ a/\prob .
+\]
+In particular, for $h=1$ the probability of seeing $P$ as the first
+output is at least $a/2$, and $\E\tau\ge\B/98304$.
+\end{enumerate}
+\end{theorem}
+Here $P_j$ denotes the flat output after $j$ iterations.
+The bounds apply without a cap on levels. For $k=20$, $h=1$,
+$\binom{40}{20}=137846528820$. The mean number of iterations to escape
+\emph{starting at $P$} is at least $68923264410$. The corresponding
+lower bound for $\E\tau$ from singletons is over $1.4$ million. These
+are worst-case statements for the mathematical algorithm. They do not
+estimate the runtime of a particular library or dataset.
+
+\begin{theorem}[All resolutions and large losses]\label{thm:all}
+For every fixed $0<\gamma<1$, there are positive constants $a_\gamma$,
+$c_\gamma$, $b_\gamma$ and connected unweighted interval graphs of
+arbitrarily large order $n$ such that, uniformly in $\theta\in(0,\infty]$,
+the first output equals a specified partition $P$ with probability at
+least $a_\gamma$. Its escape probability is at most $e^{-c_\gamma n}$
+and one subset move gains at least $b_\gamma n^2$. Consequently
+$\E\tau\ge a_\gamma \exp(c_\gamma n)$.
+\end{theorem}

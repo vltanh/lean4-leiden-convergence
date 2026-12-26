@@ -1,6 +1,6 @@
 """Exact move checks for the two families in the three-hub and dense examples.
 
-Run python3 checks/modularity.py with assertions enabled. No dependencies.
+Run python3 scripts/checks/modularity.py with assertions enabled. No dependencies.
 Each row gives the family, k, count vectors including empty moves,
 strict improvements, and maximum normalized gain as an exact fraction.
 """

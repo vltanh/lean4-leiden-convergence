@@ -1,4 +1,8 @@
-import Leiden.MarkPaths
+module
+
+public import Leiden.MarkPaths
+
+@[expose] public section
 
 /-! Format for attaching the constructed side graphs to vertex labels
 and combining the cuts. Each of the two edge counts may independently
@@ -115,7 +119,7 @@ theorem parallel (d : Drawing G C i) (hx : X ⊆ G.core i) (ne : X ≠ ∅)
   have lt := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hx,proper⟩)
   have pos : 0 < low (G.left i) X + low (G.right i) X := by
     rcases eq with h|h
-    · rw [h]; exact card_pos.mpr (nonempty_iff_ne_empty.mpr ne)
+    · rw [h]; exact card_pos.mpr (ne_empty_iff_nonempty.mp ne)
     · rw [h,card_sdiff_of_subset hx];omega
   have le : smaller G i X ≤ (low (G.left i) X:ℝ) + low (G.right i) X := by
     unfold smaller

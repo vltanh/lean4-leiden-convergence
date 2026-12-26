@@ -1,4 +1,8 @@
-import Leiden.Split
+module
+
+public import Leiden.Split
+
+@[expose] public section
 
 /-! First-level obstruction, with a small allowance for mixed blocks.
 a and b are the S and T masses of a block, respectively. Only blocks

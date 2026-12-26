@@ -1,0 +1,48 @@
+\subsection*{Prior work}
+Modularity compares internal edge counts with a degree-based null
+model~\cite{ng,newman}. The Constant Potts Model uses a fixed penalty
+per internal pair~\cite{cpm}. These choices differ even on sparse
+graphs. At fixed resolution, splitting off one vertex already bounds
+the size of a locally stable CPM community in terms of its degree.
+For modularity the penalty depends on the entire graph volume.
+
+Louvain alternates local moves and aggregation~\cite{louvain}.
+Waltman and van Eck~\cite{slm} apply local moving inside communities
+before building the reduced network. Leiden~\cite{leiden} uses
+randomized refinement and retains the parent partition on that
+network. In their Appendix D, Lemmas 9 and 10 show how to expose a
+minimal improving set. Theorem 11 identifies subset optimality with
+stability against all possible iterations. Our upper bounds estimate
+the probability of this exposure. The lower bounds require controlling
+every opportunity to expose a move, including those at later levels.
+Gilbert and Madduri~\cite{gpu} compare the possible refinements of
+sequential and parallel algorithms. Equality of supports alone
+does not bound waiting times.
+
+Felipe, Avrachenkov and Menasch\'e~\cite[Theorem~1]{hedonic} bound
+the number of individual CPM better responses by $O(qn^2)$ at
+resolution $p/q$. Section~\ref{sec:individual} gives a polynomial
+bound for arbitrary real resolution. Between consecutive strict
+improvements Leiden may spend many iterations at the same partition.
+A bound on the number of improvements leaves this waiting time open.
+
+The distinction between reaching a locally stable partition and
+maximizing quality also matters. Brandes et al.~\cite{brandes}
+study the computational hardness of global modularity maximization.
+Meeks and Skerman~\cite{meeks} give a fixed-parameter algorithm for
+computing the global optimum using vertex cover number. In contrast,
+Theorem~\ref{thm:hubs} shows that Leiden can take exponential time
+to reach even subset optimality at vertex cover number three.
+Good, de Montjoye and Clauset~\cite{good} study the multiplicity
+of high-scoring partitions. Bhamidi et al.~\cite{overlap} study
+overlap gaps for modularity in a planted model. Here the input
+graphs are deterministic, and a single strict subset move witnesses
+failure of the stopping condition. Section~\ref{sec:hard} relates
+the cost of recognizing that condition to sparsest cut, induced
+subgraph games and Seidel switching.
+
+The Lean development in~\cite{formal} treats the qualitative
+guarantees of Leiden, including almost sure convergence.
+The finite probability bounds proved here concern the time spent before absorption.
+Section~\ref{sec:verification} specifies which parts of the
+constructions are checked in Lean.

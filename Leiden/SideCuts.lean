@@ -1,4 +1,8 @@
-import Leiden.PortPlacement
+module
+
+public import Leiden.PortPlacement
+
+@[expose] public section
 
 /-! Lift a directed slot expansion guarantee to a cut on actual
 128-vertex paths. Rounding to the first vertex suffices. -/
@@ -75,7 +79,7 @@ theorem arc_count (p : Perm (Slot C)) (b : Bool) :
 
 omit [DecidableEq C] in
 theorem minority : ∃ b, 2*(color X b).card ≤ Fintype.card C := by
-  have h := filter_card_add_filter_neg_card_eq_card (s:=univ) (fun c => X (c,0) = true)
+  have h := card_filter_add_card_filter_not (s:=univ) (fun c => X (c,0) = true)
   simp only [card_univ,Bool.not_eq_true] at h
   change (color X true).card + (color X false).card = _ at h
   by_cases he : 2*(color X true).card ≤ Fintype.card C

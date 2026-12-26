@@ -1,4 +1,8 @@
-import Leiden.Cubic
+module
+
+public import Leiden.Cubic
+
+@[expose] public section
 /-! A finite cut certificate on the original vertices. Every destination,
 including a fresh community, is tested with the modularity pair score. -/
 namespace Leiden.CubicCuts

@@ -1,7 +1,11 @@
-import Leiden.GraphWait
+module
+
+public import Leiden.GraphWait
+
+@[expose] public section
 
 /-! The five batches of additional edges can be chosen jointly.
-A prior always records unordered pairs, including the old pairs.
+Each assignment preserves the forbidden pairs of its input.
 Unused ports are split into any two equal-sized lists on each side. -/
 namespace Leiden.PortOverlay
 open Finset Leiden.SideFamily Leiden.PortPlacement Leiden.SwitchingLaw
@@ -47,7 +51,11 @@ structure Free (A V : Type) [Fintype A] [DecidableEq V] where
 theorem fill (pre : Prior V b) (h : b ≤ 3*D) (slots : Free A V) :
     ∃ post : Prior V (b+D), ∃ p, Batch pre post slots.L slots.R p := by
   let plan : Plan A V := ⟨slots.L,slots.R,pre.F,pre.loops,pre.sym,b,D/2,pre.degree,
-    slots.left,slots.right,by have := slots.many; unfold D at *;omega⟩
+    slots.left, slots.right, by
+      apply le_trans _ slots.many
+      unfold D at h ⊢
+      norm_num at h ⊢
+      linarith only [h]⟩
   obtain ⟨p,hp⟩ := legal_exists plan
   obtain ⟨post,ok⟩ := record (c:=b+D) pre plan rfl (by simp [plan];omega)
     p (mem_filter.mp hp).2
@@ -121,6 +129,6 @@ theorem leftover_size {d : ℕ} (depth : 16 ≤ d) (A : Type) [Fintype A]
 theorem port_budget : D/3 + q + 4*2^104 + 64*(D/128) ≤ D ∧
     128*(D/(128*q)) ≥ 2*240000+3 ∧ Even q := by
   norm_num [D,q]
-  exact ⟨226673591177730085355520,by norm_num⟩
+  exact ⟨3*(2^88-2^44), by norm_num⟩
 end
 end Leiden.PortOverlay

@@ -1,0 +1,139 @@
+\section{Modularity and the number of edges}\label{sec:mod}
+The CPM proof bounds the size of a locally
+stable community using degeneracy. This fails for modularity. For example,
+even when every edge meets one of three hubs, a community can contain
+a linear number of vertices whose choices all matter for a single move.
+
+Write $M=2m>0$, $d_i$ for vertex degrees, and $\vol(X)=\sum_{i\in X}d_i$.
+Use standard modularity at resolution one~\cite{newman} and set
+\[
+ Q=\sum_{A\in\Pp}\left(\frac{e(A)}m-
+ \left(\frac{\vol(A)}{M}\right)^2\right),\qquad
+ H=mQ,\qquad w_{ij}=A_{ij}-\frac{d_i d_j}{M}.
+\]
+For distinct vertices $A_{ij}$ denotes adjacency. Within-block pair
+sums of $w$ equal $H$ up to a constant. Use the iteration in
+Section~\ref{sec:model}, replacing interactions throughout, including
+eligibility, by the corresponding sums of $w$. Use sampling weights
+$\exp(\lambda\Delta H)$ with $\lambda\ge0$. Thus $\lambda=1/\theta_H$
+for temperature in $H$ units, and $\lambda=1/(m\theta_Q)$ for temperature
+in $Q$ units. A fixed temperature in one convention usually changes with
+graph size in the other. We specify both.
+
+\begin{theorem}[Degree budgets]\label{thm:budget}
+There are absolute constants $D_0,n_0$ such that for $D_0\le D\le n$
+and $n\ge n_0$, over connected simple $n$-vertex graphs with maximum
+degree at most $D$, the worst expected time from singletons satisfies
+\begin{align*}
+ \log\sup_G \E_G\tau &= \Theta(n\log D+n/\theta_H)
+            &&\text{in $H$ units},\\
+ \log\sup_G \E_G\tau &= \Theta(n\log D+1/\theta_Q)
+            &&\text{in $Q$ units}.
+\end{align*}
+These estimates are uniform in both parameters, including infinite
+temperature. They hold also with an average-degree budget in place of
+the maximum-degree budget, or if disconnected graphs are allowed.
+The lower examples can have diameter $O(\log n)$.
+\end{theorem}
+
+\begin{theorem}[A fixed maximum degree]\label{thm:finite}
+Already for maximum degree at most $450\,000$ the worst
+expectation over connected graphs at any fixed positive temperature is
+$\exp(\Theta(n))$. More precisely its logarithm is $\Theta(n+n/\theta_H)$
+or $\Theta(n+1/\theta_Q)$, uniformly in temperature. The configurations
+responsible for the lower bound admit a single move with a constant
+positive gain in $Q$.
+\end{theorem}
+
+The smallest cap uniform in temperature and tie rule remains unknown.
+This proof pays
+for a rare initial order. We give two high-probability results, first
+with three hubs, then under a fixed cap in Section~\ref{sec:typical}.
+
+\begin{theorem}[Three hubs and restarts]\label{thm:hubs}
+On connected bipartite planar graphs with minimum vertex cover three
+there are examples where, with probability $1-\exp(-\Omega(n))$, all
+outputs through $\lfloor\exp(cn(1+\lambda))\rfloor$ iterations coincide
+and still miss a constant improvement in $Q$. The assertion holds
+simultaneously for $\lfloor\exp(c'n)\rfloor$ independent restarts
+with sufficiently small $c,c'>0$. For every fixed vertex cover bound
+at least three the worst expected time therefore has the same order
+on the logarithmic scale as in Theorem~\ref{thm:finite}.
+\end{theorem}
+
+\subsection{A sparse upper bound without any degree cap}
+Let $N$ be the number of nonisolated vertices. For singleton initialization omit isolated
+vertices and restore them as singletons in the output. This fixes
+the convention for zero-volume ties. They contribute zero to every
+gain. Assume $m>0$ throughout the modularity analysis. We prove the instance bound
+\begin{equation}\label{eq:sparseupper}
+ \log(1+\E\tau)=O\big(N\log(1+M/N)+N\lambda\big).
+\end{equation}
+The argument counts many admissible orders even when no two vertices
+have identical neighborhoods. A single prescribed order would introduce
+an unnecessary factorial.
+
+As in Theorem~\ref{thm:upper}, each iteration terminates almost surely.
+There are at most $4m^2$ strict moves since $-m\le H\le m$ and all
+differences are multiples of $1/M$. If the first phase makes no move
+and the input fails subset optimality, take the same inclusion-minimal
+improving set $X$ as in the proof there. Require all outsiders in its
+parent to visit first and stay. This relative-order event costs at most
+$2^N$ in reciprocal probability. Let the first vertex of $X$ stay and
+grow its block $Y$ by taking any next vertex with nonnegative interaction
+with $Y$. All proper nonempty prefixes are eligible and every internal
+cut of $X$ has positive interaction. At each step the competing targets
+other than staying are singleton neighbors. The probability of all
+prescribed actions conditional on any such order is at least
+\[
+ \prod_{i\ \mathrm{in\ the\ parent}}\frac{e^{-\lambda}}{1+d_i}
+ \ \ge\ e^{-N\lambda}(1+M/N)^{-N}.
+\]
+
+\smallskip\noindent\textbf{How many next vertices are possible?}
+At a growing prefix let $a=\vol(Y)$ and $r=|X\setminus Y|>0$.
+Define $\delta$ as the minimum of $1$ and the strictly positive
+fractional parts of $da/M$ for $1\le d\le\lfloor4M/r\rfloor$.
+Write $P$ for the vertices still available with nonnegative interaction,
+and $W=\sum_{i\in P}d_i$. At least $3r/4$ remaining vertices have
+degree at most $4M/r$. Each such vertex outside $P$ has deficit at
+least $\delta$, since its edge count into $Y$ is integral. This
+includes integral thresholds, where a negative score costs at least
+one. Positive total interaction gives
+\[
+ W\ge |P|,\qquad W\ge(3r/4-|P|)\delta,\qquad W\ge r\delta/4 .
+\]
+Consider an auxiliary order rule choosing $i\in P$ with probability
+$d_i/W$. At each step the uniform-order probability of the chosen
+vertex divided by this auxiliary probability is $W/(rd_i)\ge
+\delta/(4d_i)$. The seed is uniform for both laws. We lower bound the
+product of the ratios on every auxiliary path, then sum over paths.
+
+\smallskip\noindent\textbf{Small deficits cannot recur too often.}
+List the $\ell=|X|-1$ values of $\delta$ on a path in increasing
+order as $\delta_{(i)}$. Then
+\[
+ \delta_{(i)}\ge (i/(4M))^2 \qquad (1\le i\le\ell).
+\]
+Indeed, for fixed $d$ and $a=0,\ldots,M-1$, the positive residues
+$da\bmod M$ up to $q$ occur at most $q$ times. They are multiples
+of $\gcd(d,M)$, each with that multiplicity. Prefix volumes are
+distinct. Among the first $i$ ranked values, discard steps with
+$r\le i/2$, at most $i/2$ steps. If $\delta_{(i)}<1$, every other
+one uses some $d\le8M/i$ and a positive residue at most
+$q=M\delta_{(i)}$. Consequently $i/2\le(8M/i)q$. The case
+$\delta_{(i)}=1$ is immediate.
+
+The product of the deficits is at least
+$(\ell!/(4M)^\ell)^2$. Its negative logarithm is
+$O(N\log(1+M/N))$ by $\ell!\ge(\ell/e)^\ell$ and
+$\ell\log(N/\ell)\le N/e$. The product of chosen degrees is at
+most $(1+M/N)^N$. Combining the two costs, the successful order and
+moves have probability at least the exponential of the negative
+right side of~\eqref{eq:sparseupper}, up to an absolute factor in
+the exponent. The next level forces a strict improvement. Geometric
+domination of at most $4m^2$ waits proves~\eqref{eq:sparseupper}.
+For an average-degree bound use monotonicity of
+$x\log(1+M/x)$ and $N\le n$. In normalized units $N\lambda\le
+2/\theta_Q$. A graph with vertex cover size $h$ has $m\le hn$.
+This proves all the claimed upper bounds.

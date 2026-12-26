@@ -1,4 +1,8 @@
-import Leiden.Bounded
+module
+
+public import Leiden.Bounded
+
+@[expose] public section
 
 /-! Finite adaptive experiments. q is the conditional probability of a
 stay at the next marked visit. A skipped visit has q = 0. The two
@@ -72,7 +76,7 @@ theorem cap_from_attraction {b g thetaInv : ℝ} (hl : 0 ≤ thetaInv) (hg : 1/4
   apply hb.trans
   unfold cap
   apply one_div_le_one_div_of_le (by positivity)
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   apply add_le_add le_rfl
   apply exp_le_exp.mpr
   push_cast
@@ -83,7 +87,7 @@ theorem three_hubs {k : ℕ} {thetaInv : ℝ} (hl : 0 ≤ thetaInv)
     t.tail (3*k) ≤ (7/8)^k * exp (-(k:ℝ)*thetaInv/2) := by
   apply (tail_bound (one_le_exp hl6) t (3*k)).trans
   rw [mul_pow, pow_mul, pow_mul, ← div_div, ← div_pow]
-  rw [div_eq_mul_inv, ← exp_nat_mul, ← exp_neg]
+  rw [div_eq_mul_inv, ← exp_natCast_mul, ← exp_neg]
   apply mul_le_mul _ _ (by positivity) (by positivity)
   · exact pow_le_pow_left₀ (by positivity) (by norm_num) k
   · apply exp_le_exp.mpr
@@ -96,17 +100,17 @@ theorem bounded_tail {k : ℕ} {thetaInv : ℝ} (hl : 0 ≤ thetaInv)
     t.tail (9*k) ≤ exp (-(k:ℝ)*(3/2+thetaInv)) := by
   apply (tail_bound (one_le_exp (by positivity)) t (9*k)).trans
   rw [mul_pow, pow_mul, pow_mul, ← div_div, ← div_pow]
-  rw [div_eq_mul_inv, ← exp_nat_mul, ← exp_neg]
+  rw [div_eq_mul_inv, ← exp_natCast_mul, ← exp_neg]
   have ha : ((11/5:ℝ)^10 / 3^9) ≤ exp (-(3/2)) := by
     have hl' : (7/10:ℝ) ≤ exp (-(3/10)) := by
       linarith [add_one_le_exp (-(3/10))]
     convert le_trans (by norm_num : ((11/5:ℝ)^10 / 3^9) ≤ (7/10)^5)
       (pow_le_pow_left₀ (by norm_num) hl' 5) using 1
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     norm_num
   apply (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) ha k)
     (by positivity : 0 ≤ exp (-((↑(9*k) : ℝ)*(thetaInv/8))))).trans
-  rw [← exp_nat_mul, ← exp_add,exp_le_exp]
+  rw [← exp_natCast_mul, ← exp_add,exp_le_exp]
   push_cast
   nlinarith [mul_nonneg (Nat.cast_nonneg (α:=ℝ) k) hl]
 

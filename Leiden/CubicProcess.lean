@@ -1,6 +1,10 @@
-import Leiden.HeapGrowth
-import Leiden.RefineTrace
-import Leiden.Delay
+module
+
+public import Leiden.HeapGrowth
+public import Leiden.RefineTrace
+public import Leiden.Delay
+
+@[expose] public section
 
 /-! Finite lower comparison for first hitting time. Outcomes outside
 the controlled entry event can succeed immediately. After entry we
@@ -56,7 +60,7 @@ theorem singleton (g : Geometry G) (big : 200 ≤ G.b) {i : ℕ} (hi : i ∈ G.c
     obtain ⟨hx',ex⟩ := mem_filter.mp hx
     obtain ⟨hy',ey⟩ := mem_filter.mp hy
     exact g.inj i hi hx' hy' ((not_not.mp ex).trans (not_not.mp ey).symm)
-  have sum := filter_card_add_filter_neg_card_eq_card (s:=G.pack i) (fun x => G.mate x ≠ a)
+  have sum := card_filter_add_card_filter_not (s:=G.pack i) (fun x => G.mate x ≠ a)
   have c : (G.pack i).card ≤ (P.erase a).card+2 := by
     change P.card + _ = _ at sum
     by_cases h : a ∈ P
@@ -83,10 +87,10 @@ structure Scale (G : Ring) : Prop where
   count : (G.cores.card:ℝ) ≤ exp (G.n/10^24)
 
 theorem rate (sc : Scale G) :
-    G.cores.card * exp (-G.b/10000) ≤ exp (-(3*G.n/10^24)) := by
+    G.cores.card * exp (-(9*G.b/40000)) ≤ exp (-(3*G.n/10^24)) := by
   apply (mul_le_mul_of_nonneg_right sc.count (exp_pos _).le).trans
   rw [← exp_add, exp_le_exp]
-  linarith [sc.many]
+  linarith [sc.many, G.np]
 
 end
 end Leiden.CubicProcess

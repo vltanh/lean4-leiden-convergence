@@ -1,0 +1,143 @@
+\section{Recognition at a fixed resolution}\label{sec:hard}
+For a single community $V$, subset optimality means that every cut
+satisfies $E(X,\bar X)\ge\gamma |X||\bar X|$. Summing over parts of
+a proposed split shows this is also equivalent to global optimality
+of $\{V\}$. This is the one-cluster threshold in LambdaCC~\cite[Theorem~3.2]{lambda}. Bonsma et al.~\cite[Theorem 15]{bonsma} prove hardness of
+unweighted uniform sparsest cut with an input threshold. We give a
+direct reduction that fixes the threshold in advance and handles the
+strict inequality.
+
+\begin{theorem}\label{thm:hard}
+For each fixed rational $\gamma\in(0,1)$, recognizing subset optimality
+or uniform $\gamma$-density on simple unweighted graphs is coNP-complete,
+even with a single community and no profitable singleton split.
+\end{theorem}
+\begin{proof}
+Uniform $\gamma$-density requires $w(X,A\setminus X)\ge0$ for every
+community $A$ and every subset $X$ of it.
+An improving set and destination, or a violating internal cut, is a
+polynomial witness. For hardness reduce unweighted Max-Cut~\cite{gj}
+to existence of a negative centered cut.
+
+\smallskip
+\noindent\textbf{An integer cut problem.}
+Use the terminal construction of Deng and Papadimitriou~\cite[Lemma~3]{deng},
+with an integer offset for the strict threshold.
+Given an $n_0$-vertex graph with $m_0$ edges and goal $1\le K\le m_0$,
+add two terminals. Give each original edge weight $-1$, each
+terminal-to-original pair weight $M=m_0+1$, and the terminal pair
+weight $-n_0M+K-1$. All other pairs have weight zero. For separated
+terminals the cut value is $K-1-c$, where $c$ counts crossing original
+edges. For terminals together, if $v$ original vertices are opposite
+them, the cut value is $2Mv-c\ge0$. Hence a negative cut exists
+exactly when $c\ge K$ is attainable. Write $b$ for the number of
+vertices in this signed instance and $W$ for the sum of absolute
+weights. Both are polynomial in the input order.
+
+\smallskip
+\noindent\textbf{A balanced block for simulating zero.}
+Write $\gamma=p/q$ in lowest terms. Choose a positive integer $d$
+below and let $U=(\mathbb Z/q\mathbb Z)^d\times\mathbb Z/q\mathbb Z$,
+$F=|U|=q^{d+1}$. For a residue $z$ let $f(z)$ be the indicator of
+$\{0,\dots,p-1\}$ minus $\gamma$. Put
+\[
+ R_{(x,i),(y,j)}=f(i+j+x\cdot y).
+\]
+This is the adjacency matrix of a bipartite graph minus $\gamma$
+entrywise. Every row and column sums to zero. Put
+$\varepsilon=\sqrt{q\,2^{-d}}$. For any $A,B\subseteq U$ we claim
+\begin{equation}\label{eq:rect}
+ 2\left|\sum_{a\in A,\,b'\in B}R_{a b'}\right|
+ \le \varepsilon F(|A|+|B|).
+\end{equation}
+Indeed, two rows with first coordinates $x,x'$ are orthogonal if
+$y\mapsto(x-x')\cdot y$ is onto. For uniform $(y,j)$ the first
+argument of $f$ is uniform independently of $y$, and the difference
+of arguments is then uniform independently of the first. Failure of
+surjectivity requires some prime divisor of $q$ to divide every
+coordinate of $x-x'$, by the integer gcd criterion. The exceptional
+fraction of rows is at most
+$\sum_{\ell\mid q,\ \ell\ {\rm prime}}\ell^{-d}\le q\,2^{-d}$.
+Each scalar product has magnitude at most $F$. Thus each absolute
+row sum of $RR^{\mathsf T}$ is at most $\varepsilon^2 F^2$.
+The squared Euclidean norm of the sum of the rows in $A$ is at most
+$|A|\varepsilon^2 F^2$. Cauchy--Schwarz on $B$, followed by
+$2\sqrt{|A||B|}\le |A|+|B|$, gives~\eqref{eq:rect}.
+
+\smallskip
+\noindent\textbf{Implementation and rounding.}
+Replace each signed vertex by a clique of $F$ vertices. Between each
+pair of cliques place the graph with centered matrix $R$. For a
+signed weight $w$, add $w$ missing edges if $w>0$, or delete $-w$
+edges if $w<0$. Choose $d$ large enough that
+\[
+ (b-1)\varepsilon\le (1-\gamma)/4,\qquad
+ (1-\gamma)F/4>W,\qquad
+ \min(\gamma,1-\gamma)F^2>W.
+\]
+This takes $d=O_\gamma(\log(b+W+2))$, so the explicit output graph
+has polynomial size. Each block has enough edges and nonedges for the
+edits. A cut respecting every clique has centered value exactly the
+original signed cut. Each unedited block sums to zero and each toggle
+changes its sum by one in the desired direction.
+
+For an arbitrary cut let $A_i$ be the minority side in clique $i$,
+breaking ties arbitrarily, $a_i=|A_i|$ and $a=\sum_i a_i$.
+Internal cliques contribute at least $(1-\gamma)Fa/2$.
+For a pair of cliques before edits, the crossing sum equals
+$\pm2\sum_{A_i\times A_j}R$, by the zero row and column sums.
+The sign depends on whether the majorities agree. By~\eqref{eq:rect}
+the total cross contribution is at least $-(b-1)\varepsilon Fa$.
+Edits decrease a cut by at most $W$. Every cut splitting even one
+clique therefore has centered value at least
+$(1-\gamma)Fa/4-W>0$. In particular all singletons are safe.
+Every negative cut respects every clique, completing both implications.
+\end{proof}
+
+\input{sections/degree-threshold}
+
+For Seidel switching, Jel\'inkov\'a et al.~\cite{switchfpt} give
+fixed-parameter algorithms with the desired number of edges or the
+desired maximum degree as parameter. Here the parameter measures how
+far the \emph{input} degree bound exceeds $n/4$. The optimization
+includes all switches, irrespective of their resulting edge count.
+
+\begin{corollary}[Seidel switching]\label{cor:switch}
+Deciding whether a graph admits a Seidel switch strictly decreasing its
+edge count is NP-complete. Recognizing switching-minimal graphs is
+coNP-complete. Both results hold under any fixed positive upper bound
+on graph density. Separately, for every fixed rational $0<\epsilon<1$
+they hold under the maximum degree bound $n/4+n^\epsilon$.
+For $\Delta\le n/4+c$ an optimal switch can be found in
+$2^{O(c+1)}n^{O(1)}$ time.
+\end{corollary}
+\begin{proof}
+Take the complement of the graph in Theorem~\ref{thm:hard} at
+$\gamma=1/2$. A switch toggles exactly the pairs across a cut.
+Its change in edge count in the complement is
+$2E_G(X,\bar X)-|X||\bar X|$. Thus the change is negative exactly for
+a violating cut in $G$. For bounded density apply
+the density transfer of~\cite[Section~4]{switch}. The degree bounds follow from the padding and search
+arguments of Section~\ref{sec:padding} with $\alpha=1/2$. To ask
+for a strict reduction on a graph with $m>0$ edges one can set the
+target to $m-1$. Hence the arbitrary-target problem is NP-complete
+under the same degree promise. In particular both questions in
+\cite[Section~5]{switch} have NP-complete decision versions for
+every fixed degree cap $dn$ with $1/4<d<1/2$, by choosing
+$\epsilon=1/2$ and sufficiently large outputs. At $d=1/4$ every
+input is switching-minimal.
+\end{proof}
+
+\begin{corollary}[Efficient escape tests]\label{cor:test}
+Unless $\mathrm{NP}=\mathrm{RP}$, no probabilistic polynomial-time
+procedure which never changes a subset optimal input can change every
+other input with inverse-polynomial probability, even for one fixed
+rational resolution and one community.
+\end{corollary}
+\begin{proof}
+Repeat the test independently a polynomial number of times on the same
+input and accept if any trial changes it. This gives one-sided error
+for an NP-complete language. The assertion concerns actual polynomial-time
+randomized algorithms. The explicit lower bounds above apply even
+with exact real sampling, without a complexity assumption.
+\end{proof}

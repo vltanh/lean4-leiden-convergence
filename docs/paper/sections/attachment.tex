@@ -1,0 +1,95 @@
+\section{Connected extensions and sharp worst-case bounds}\label{sec:extensions}
+The trap is local to the two parent communities. The ambient graph
+can contain any prescribed connected graph as an induced subgraph.
+
+\begin{lemma}[Attachment]\label{lem:bridge}
+Take any connected graph $F$ with a distinguished vertex $w$. Add
+a copy of the construction of Section~\ref{sec:sharp} and a single
+edge $wy$, where $y\in D_-$. From singletons the copy reaches its
+two designated communities in the first local phase with probability
+bounded below by a positive constant depending only on $\gamma$.
+Until an improving move in the copy, the estimate~\eqref{eq:sharp}
+continues to bound its escape probability per iteration, regardless
+of activity elsewhere. The argument works for multiple such copies
+attached to the same $w$.
+\end{lemma}
+\begin{proof}
+Generate the initial permutation with independent uniform priorities
+in $(0,1)$. Fix $0<\xi<1$. In a copy require the sufficient local
+queue event of Lemma~\ref{lem:seed}, that $y$ is outside its seed
+prefix and that its priority is below $\xi$. Also require the priority
+of $w$ to exceed $\xi$. No outside visitor before the visit to $y$
+can take a core vertex, since only $w$ is incident to the copy. The
+bridge can offer $y$ at most one in rescaled units, less than its
+score against the already seeded $D$ block. If $y$ is a passive seed
+partner the same comparison applies. By the time $w$ visits, the $D$
+block is large enough that its interaction with $w$ is strictly
+negative. Choose the fixed prefix parameter $L$ also so that
+$2L>1/\gamma$. A fresh community always beats a target of negative
+interaction, even if the current community is poor. The rest of the
+local argument is unchanged.
+
+To check the probability, with probability $1-o(1)$ at least
+$\xi q/2$ vertices in $D_-$ have priority below $\xi$, by the
+binomial variance bound. Intersecting this event with the type-word
+event loses only $o(1)$ probability. Conditional on the types and
+ordered priorities, $y$ occupies a uniform $D_-$ slot. At most $2L$
+slots must be excluded, leaving conditional probability at least
+$\xi/3$ for large copies. These copy events are independent of one
+another and of the priority of $w$.
+
+Once the parents are intact, every external aggregate has strictly
+negative interaction with $D$ and with $C$. A proper piece of $D$
+loses at least $d-1$ rescaled units on breaking its clique cut and
+can gain at most one externally. The whole of $D$ has negative
+external interaction. A piece of $C$ has no external edge.
+Refinement stays within parents, so their internal laws are unchanged.
+Even if the rest of the graph requires further levels, coarsening
+cannot undo any forbidden first-level mixture.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:worst}]
+The upper bound follows from Theorem~\ref{thm:upper}. To obtain
+the lower bound for any prescribed confidence $1-\epsilon$ choose
+$\xi<\epsilon/3$. By Lemma~\ref{lem:bridge} a sufficiently large
+constant number of copies ensures that the probability none has the
+sufficient local event is below $\epsilon/3$. Choose $s$ a small
+constant multiple of $n$, rounded down, so that all copies together
+use at most $n-1$ vertices. Use the remaining vertices for a path $F$,
+with all bridges attached at one endpoint. This gives every sufficiently
+large order $n$. In each copy the gain certified by Lemma~\ref{lem:mixed}
+is $\Theta_{\gamma,\epsilon}(n^2)$. Over
+$\lfloor\exp(c_{\gamma,\epsilon}n(\log n+\beta))\rfloor$ iterations,
+a union bound over copies and attempts makes any escape from a
+successfully entered copy have probability below $\epsilon/3$, for a
+sufficiently small positive $c_{\gamma,\epsilon}$. This includes
+the first refinement. Hence the tail claim follows, and taking
+$\epsilon=1/2$ gives the expectation lower bound. The same argument
+works if temperatures are selected from earlier iteration histories:
+for the lower bound use a common lower bound on $\beta$ and freeze
+each choice before that iteration's refinement. In particular adaptive
+choices cannot beat the uniform-in-temperature $n\log n$ obstruction.
+\end{proof}
+
+\begin{corollary}[Cycle rank and degeneracy budgets]\label{cor:budgets}
+Fix $\gamma$. Among connected graphs on $n$ vertices of cycle rank
+at most $b$, let $U$ be the largest expected iteration count from
+singletons. Put $z=\min(n,\sqrt b)$. As $z$ tends to infinity,
+\[
+ e^{\Omega_\gamma(z(\log z+\beta))}
+ \ \le\ U\ \le\
+ n^{O(1)} e^{O_\gamma(z(\log z+\beta))}.
+\]
+The same assertion holds for a degeneracy budget $D$ with
+$z=\min(n,D)$. In particular, when $z\log z$ dominates $\log n$,
+the exponents match up to constant factors.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:local} for the upper bounds. For the lower
+bounds use a single copy with $s$ a sufficiently small constant
+multiple of $z$ and attach the remaining path. The copy has
+$O_\gamma(s^2)$ edges and degeneracy $O_\gamma(s)$. Adding a path
+by a bridge introduces no new cycle and increases degeneracy to at
+most the maximum of one and the original degeneracy, by peeling path
+vertices first. Entry with constant probability is enough.
+\end{proof}

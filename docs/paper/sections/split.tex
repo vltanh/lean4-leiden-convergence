@@ -1,0 +1,225 @@
+\section{A sharp lower bound for general graphs}\label{sec:sharp}
+
+The following change in the graph makes the time scale larger. A vertex
+in an independent set cannot merge with another such vertex. If it must
+remain separate, every attractive target is an obstacle. The main issue
+is uniform refinement, where there might be very few targets left by
+the time the vertex is visited. We account for the probability of having
+created so few targets in the first place.
+
+\subsection{Construction and profitable moves}
+Fix $r=\gamma/(1-\gamma)>0$ and a sufficiently large integer $s$. Put
+\begin{equation}\label{eq:params}
+ t=\left\lfloor\frac{s}{2r}\right\rfloor,\quad
+ q=\left\lceil4(1+1/r)s\right\rceil,\quad
+ h=\left\lfloor\frac{s}{64(1+r)}\right\rfloor,\quad
+ p=t+\lfloor rq\rfloor+h .
+\end{equation}
+Take an independent set $T$ of size $t$ and three cliques $S,D_+,D_-$
+of sizes $s,p,q$. Join consecutive classes completely in the order
+$T,S,D_+,D_-$, with no other cross edges. Let
+\[
+ C=T\cup S,\quad D=D_+\cup D_-,\quad d=p+q,\quad
+ P=\{C,D\},\quad \delta=p-rq-t\in(h-1,h].
+\]
+The order $n_0=s+t+d$ is $\Theta_\gamma(s)$. The graph is connected
+of diameter three. It even admits a unit interval representation for
+the subgraph on $S\cup D$: put its three classes at consecutive points
+distance one apart with closed unit intervals. For the whole graph
+use ordinary intervals, lengthening the left ends for $S$ and placing
+disjoint short intervals for $T$ there.
+
+\begin{lemma}\label{lem:mixed}
+Every subset of $C$ or $D$ is eligible as a refinement target inside
+its parent. The only possible improvements take a subset of $C$ to
+$D$. If the subset takes $u$ vertices of $S$ and $x$ of $T$, then
+\[
+ s-u<h,\qquad 3x<h.
+\]
+The move taking $S$ alone gains $(1-\gamma)s\delta=\Theta_\gamma(n_0^2)$.
+\end{lemma}
+\begin{proof}
+Use rescaled scores. The cut inside $C$ is
+\[
+ u(s-u)+u(t-x)+(s-u)x-rx(t-x).
+\]
+This is concave in $u$. Its endpoint values $x(s-r(t-x))$ and
+$(t-x)(s-rx)$ are nonnegative since $rt\le s$. The cut inside $D$
+is nonnegative because $D$ is a clique.
+
+A reverse move of $y$ vertices of $D_+$ and $z$ of $D_-$ has score
+\[
+ y(s-rt)-rz(s+t)-(y+z)(d-y-z).
+\]
+It is convex in each variable. Check the four corners of
+$[0,p]\times[0,q]$. The only ones that need attention are $(p,0)$ and
+$(p,q)$. The former gives $p(s-rt-q)\le0$ and the latter
+$s(t+\delta)-rt d\le0$, since $rt\ge s/3$, $d\ge4(1+1/r)s$ and
+$t+\delta\le (1+1/r)s/2$ for all large $s$.
+The forward score is
+\begin{equation}\label{eq:forward}
+ u(\delta-s+u)+x[2u-s-r(d-t)-rx].
+\end{equation}
+The bracket is at most $-3s$ since $r(d-t)\ge rq\ge4s$. Positivity
+therefore forces both inequalities. Substitute $(s,0)$ for the gain.
+\end{proof}
+
+\subsection{Constant probability of entry}\label{sec:sharpentry}
+\begin{lemma}\label{lem:seed}
+For all sufficiently large $s$, the first local phase from singletons
+reaches $P$ with probability at least $\rho_\gamma>0$, uniformly over
+the rule for breaking local ties.
+\end{lemma}
+\begin{proof}
+Require the queue prefix $T\,S^L D_-^{\,2L}$ for a large fixed $L$.
+Each class has a positive limiting fraction, so the prefix costs a
+constant probability. The $T$ vertex must pair with an $S$ vertex.
+Each following $S$ joins or stays in that block, called $A$. The first
+$D_-$ pairs with a $D$ vertex, starting block $B$, which receives the
+next $D_-$ vertices. Staying is forced on a tie. Each block has at most
+one extra unvisited member, the target of its seed move.
+
+Let $v,u,y,z$ count visits to $T,S,D_+,D_-$ during the initial pass.
+After the prefix impose the following inequalities at every prefix end:
+\begin{equation}\label{eq:drift}
+ u-rv\ge 4,\qquad
+ u+v-y+rz\ge 4,\qquad
+ y+z-u+rv\ge 4.
+\end{equation}
+All visited $T,S$ remain in $A$, all visited $D$ in $B$, and the
+unvisited extras can only disappear. Indeed a new $T$ scores at least
+$u-rv$ against $A$ and is nonadjacent to $D$. An $S$ scores at least
+$u+v-1$ against the rest of $A$ and at most $y-rz+1$ against $B$.
+A $D_+$ scores at least $y+z-1$ against the rest of $B$ and at most
+$u-rv+1$ against $A$. A $D_-$ prefers its own growing clique.
+Singleton alternatives score at most one. Induction proves the
+invariant and the final partition has no strict singleton move by
+Lemma~\ref{lem:mixed}. Requeued visits do not affect the conclusion.
+
+The left sides in~\eqref{eq:drift} start at $L-r$, $L+1+2rL$ and
+$L+r$. Their full-queue totals are $s-rt$, $s-\delta$ and $d-s+rt$,
+all positive linear in $s$. The suffix increments are bounded and their
+limiting means are strictly positive independently of fixed $L$.
+For completeness, if $X$ is the negative of one such increment, choose
+$\lambda>0$ and $0<\xi<1$ with the population mean of $e^{\lambda X}$
+at most $\xi$ for all large $s$. Such a choice exists because the
+derivative at zero in the limiting population is negative. For $j$
+draws without replacement the exponential moment of the sum is at
+most $\xi^j$. Indeed the average product of $j$ distinct entries of
+a nonnegative list is at most the $j$th power of its mean. Pairwise
+averaging preserves the mean and increases or preserves every elementary
+symmetric sum, and repeatedly averaging the extremes converges to the
+constant list. For initial slack $b$ the probability of any violation
+is at most $e^{-\lambda b}\xi/(1-\xi)$ by Markov's inequality summed
+over $j$. Take $L$ sufficiently large for the sum of the three bounds
+to be below $1/2$, then take $s$ large. This proves the claim.
+\end{proof}
+
+\subsection{The first refinement suffices for the upper bound on escape}
+\begin{theorem}\label{thm:split}
+Write $A_r=2+1/r$, $m_0=\lceil\min(s,t)/2\rceil$ and
+$c=(\log s+\beta)/(4A_r)$. For all sufficiently large $s$ depending
+only on $\gamma$, the probability of escape from $P$ in one iteration is
+at most
+\begin{equation}\label{eq:sharp}
+ 4^{s+t}e^{-m_0 c}
+ \ \le\ \exp(-m_0c/2).
+\end{equation}
+The bound holds simultaneously for $0\le\beta<\infty$ and includes
+all levels of the iteration.
+\end{theorem}
+
+\begin{proof}
+Fix the order of the first refinement of $C$. On any history permitting
+escape the first strict move has the shape given by Lemma~\ref{lem:mixed}.
+Its source $X$ is a union of blocks of the first refinement, since
+no local move has yet occurred. The following argument controls the
+whole first refinement, without conditioning its sampling law on
+the later existence of $X$.
+
+\smallskip
+\noindent\textbf{How many independent vertices can merge?}
+A nonsingleton block with $a$ vertices of $S$ and $b$ of $T$ satisfies
+$a\ge1$ and $rb\le a+r$. This holds at its first merge. A $T$ vertex
+may join only when $a-rb\ge0$, and adding an $S$ preserves the
+inequality. Thus $rb\le(1+r)a$. If $M$ is the total number of
+nonsingleton $T$ vertices at the end of the first refinement, then
+\[
+ rM\le rx+(1+r)(s-u)\le s/32.
+\]
+Here at most $x$ lie in $X$ and the remaining ones lie in blocks
+outside $X$. We used~\eqref{eq:params} and Lemma~\ref{lem:mixed}.
+As the refinement never splits a block, this bound holds throughout.
+At least $t/2$ vertices of $T$ are final singletons. Each had to
+choose its own singleton at its visit, and each remains available as
+a target throughout.
+
+\smallskip
+\noindent\textbf{Two alternatives at a visit.}
+For a current block $B$ with counts $a_B,b_B$, call it useful here
+if $a_B\ge1$ and $2rb_B\le a_B$. The useful blocks contain at least
+$s-2rM\ge15s/16$ vertices of $S$. At a visit by a still-single $T$
+vertex all useful blocks are admissible. Set
+\[
+ Z=\sum_{B\ {\rm useful}} e^{\beta(a_B-rb_B)},\qquad
+ L_0=\frac{\log s}{2A_r},\qquad H_0=\max(L_0,\beta/2).
+\]
+In particular $Z\ge e^{\beta/2}$ on a history permitting escape.
+If $Z\ge e^{H_0}$ at all the visits of final $T$ singletons,
+each of at least $m_0$ visits required a stay with conditional
+probability at most $e^{-H_0}\le e^{-c}$.
+
+Otherwise take a visit with $Z< e^{H_0}$. Necessarily
+$\beta/2<L_0$, $H_0=L_0$, and the number of useful blocks is below
+$e^{L_0}\le s/4$ for large $s$. Each block in a refinement has a
+unique root, the original target vertex to which other vertices were
+added. The root never changes because only singletons can move. Let
+$R$ be the roots of the useful blocks at this visit, including singleton
+roots. At least $s/2$ vertices of $S$ have already moved directly
+into blocks rooted in $R$.
+
+Consider the earlier moment of any such move. Its target at that time
+had size $v\le a_B+b_B$ for its later useful block $B$. Because an
+$S$ visitor is adjacent to the rest of $C$, its sampling weight for
+that target is at most
+\[
+ e^{\beta v}\le
+ \left(e^{\beta(a_B-rb_B)}\right)^{A_r}.
+\]
+Indeed $a_B+b_B\le (2+1/r)(a_B-rb_B)$.
+Summing over roots, the earlier total weight towards $R$ is at most
+$Z^{A_r}<\sqrt{s}$, using $\sum z_i^{A_r}\le(\sum z_i)^{A_r}$ for
+nonnegative $z_i$. The denominator was at least $t/2$ from the
+surviving $T$ singletons alone. Thus each of at least $m_0$ earlier
+moves had to hit these roots at odds at most $2\sqrt{s}/t\le
+s^{-1/4}\le e^{-c}$ for large $s$. The last inequality uses
+$\beta<(\log s)/A_r$.
+
+\smallskip
+\noindent\textbf{Removing hindsight.}
+Guess before sampling two subsets of $C$, the roots $R$ and $m_0$
+marked visitors. In the first case take $R=\varnothing$ and mark
+$T$ visitors. Require each one to visit as a singleton, pass the
+current large-$Z$ test and stay. In the second case mark $S$ visitors.
+Require each to visit as a singleton, have current aggregate target
+weight towards $R$ at most $\sqrt{s}$ and denominator at least $t/2$,
+and choose a root in $R$. Use the second case only when $\beta/2<L_0$.
+These tests use the past and the fixed guesses alone. A skipped marked
+visit fails. For each guess sequential conditional probability gives
+at most $e^{-m_0c}$, with no independence assumption. Every history
+permitting escape passes some guess. There are at most $4^{s+t}$
+guesses. This proves the first bound for every order, and the second
+follows since $m_0=\Theta_\gamma(s)$ and $c$ grows at least as fast
+as $(\log s)/(4A_r)$.
+\end{proof}
+
+\begin{corollary}\label{cor:stay}
+With the same construction and any rule requiring a merge when a
+different admissible target exists, $P$ cannot be left in any iteration.
+\end{corollary}
+\begin{proof}
+A successful first refinement would leave a singleton of $T$ despite
+the availability of useful targets at its visit. This is impossible
+under the modified rule. This conclusion concerns precisely that rule,
+without attributing it to a software implementation.
+\end{proof}

@@ -1,0 +1,131 @@
+\section{Entry from singleton vertices}\label{sec:entry}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In the initial queue require the first seven types to be $TTTTTDD$.
+Each conditional probability is at least $1/4$ for the stated parameters.
+Throughout the rest of the initial pass let $t,s,d$ count visits so far
+of the three types, including that prefix. Require
+\begin{equation}\label{eq:ballot}
+ t+s-d\ge2,\qquad t+d-s\ge2.
+\end{equation}
+Only the first visit of each vertex is counted. Requeued vertices are
+behind the initial pass.
+
+We verify that these conditions force the result. The first $T$ pairs
+with a $T$ or an $S$. Subsequent $T$ visits join this group $A$ or stay
+in it. A member of a pair cannot leave on a tie. At the first $D$ visit,
+$A$ contains at least five $T$ and at most one $S$. A $D$ therefore
+pairs with a $D$ or an $S$ outside $A$. The second $D$ joins this block
+$B$ or stays. After the prefix, keep the following invariant:
+$A$ contains every visited $T$ and $S$, plus at most one unvisited
+$T$ or $S$. The block $B$ contains all visited $D$, plus at most one unvisited $D$
+or $S$. All other vertices are singletons.
+
+Indeed $|A|\ge t+s\ge d+2>|B|$, and a $T$ scores at most one
+against $B$. Each $S$ prefers $A$ from outside and cannot improve if
+already there, since $|A|-1\ge|B|$. This includes an $S$ initially
+chosen by a $D$. A $D$ scores at most $s+1-rt\le d-1$ against $A$,
+while scoring at least $d$ upon joining $B$, and at least $d-1$ within
+$B$ if already there. Other singletons offer at most one. This proves
+the invariant. The pass ends at $P$ and queued revisits cannot change
+it by Lemma~\ref{lem:shape}.
+
+For the probability calculation, in a shuffled word with $b$ down steps
+and $u$ up steps, the chance of ever reaching $-j$ from zero, when the
+endpoint is above $-j$, is
+\[
+ \frac{\binom{u+b}{b-j}}{\binom{u+b}{b}}
+ \le \left(\frac b{u+1}\right)^j .
+\]
+Reflect the steps up to the first hit. The inverse reflects up to
+the first visit to $+j$, guaranteed by the new endpoint. A negative
+lower index gives zero. In the suffix of length $N=3k+h-7$, failure
+of the first inequality in~\eqref{eq:ballot} uses down type $D$,
+$b=k+h-2$ and $j=2$. The second uses $S$, $b=k$ and $j=6$.
+Both endpoints are safe and $5b\le2N$ in each case.
+Thus the conditional chance of success is at least
+$1-(2/3)^2-(2/3)^6>1/3$.
+Multiplying proves the entry bound $a$.
+
+On this event the first refinement starts at $P$. Its law is fresh,
+just as in all later attempts from $P$. By Lemma~\ref{lem:shadow} the
+chance of remaining there through $j$ attempts is $(1-\prob)^j$.
+Summing the resulting tail bound, including $\Prb(\tau>0)=1$, proves
+the expectation claim. This also shows why the entry probability of
+the first \emph{local phase} and that of the first \emph{output} differ.
+\end{proof}
+
+\subsection*{Other resolutions}
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+For $r\ge1$ use the preceding construction with $k=4t,h=t$. Suppose
+$0<r<1$. Keep $|T|=k$ and $|D|=k+h$ and put
+$|S|=\ell=\lfloor rk/2\rfloor$ and $h=\lfloor\ell/16\rfloor$.
+Take $k$ sufficiently large. We still have $\ell\le rk$, so no part of
+$D$ can improve, and the same convexity proof makes $Q$ the unique
+optimum. The rescaled gain from $C$ is
+\[
+ g(u,x)=u(u+h-\ell)+x(2u+x-k-\ell-r(k+h)).
+\]
+The coefficient of $x$ is nonpositive since $u\le\ell$ and
+$x\le k$. Moreover
+\begin{align*}
+ g(\ell,x)-g(u,x)&=(\ell-u)(h+u+2x),\\
+ g(\ell,x)&=(k-x)(h-x)+(\ell-k)h+(\ell+h-r(k+h))x .
+\end{align*}
+Thus an improvement again requires $u>\ell-h$ and $x<h$,
+and moving all of $S$ gains $(1-\gamma)\ell h=\Theta_\gamma(n^2)$.
+
+A recorded candidate has size at most $\ell+h$. The chance that a
+uniform $\ell$-set of the $k+\ell$ vertices contains at least $\ell-h$
+members of this candidate is at most
+\[
+ \binom{\ell+h}{2h}\left(\frac{\ell}{k+\ell}\right)^{\ell-h}
+ \le \left(\frac{17e}{2}\right)^{\ell/8} 2^{-15\ell/16}.
+\]
+Indeed, union bound over the required subsets, then use
+$\binom{m}{b}\le(em/b)^b$ and monotonicity of
+$(em/b)^b$ in $b\le m$, with $m\le17\ell/16$. The last expression
+decays exponentially. The entire family has at most $2(k+\ell)-1$
+distinct nodes, by counting the leaves and genuine merge events.
+This proves the escape estimate.
+
+For entry use the prefix $T^LDD$ with $L\ge5$ a sufficiently large
+constant depending on $r$. Its probability is bounded below by a
+positive constant for all large $k$. Maintain $t+s-d\ge2$ and
+$s\le rt$ during the suffix. The previous invariant applies since a $D$
+scores at most one against $A$ and $d\ge2$. Both required barriers hold
+with conditional probability at least $1/2$ for a suitable $L$.
+Here are details. The two suffix walks have respective increments
+$(-1,-1,1)$ and $(-r,1,0)$ on $(T,S,D)$ and must stay at or below
+$L-4$ and $rL$. Both population means tend to strictly negative
+constants, the numerators being $h-\ell+O(L)$ and
+$\ell-rk+O(L)$. For each walk choose $\lambda>0$ small enough
+that the population mean of $\exp(\lambda X)$ is at most a constant
+$\rho<1$ for all sufficiently large $k$. The limiting distribution
+does not depend on $L$.
+For $j$ draws without replacement the exponential moment of the sum
+is at most $\rho^j$. To see this, the average of products of $j$
+distinct nonnegative numbers is at most the $j$th power of their
+average. With sum fixed, averaging a pair cannot decrease the
+elementary symmetric sum, and iteratively averaging the extremes
+converges to the constant vector. Markov's inequality and a sum over
+$j\ge1$ bound failure at barrier $b$ by
+$e^{-\lambda b}\rho/(1-\rho)$. Choose $L$ to make both bounds at
+most $1/4$, then take $k$ large. The first refinement fails to escape
+with probability tending to one, completing the proof.
+\end{proof}
+
+\subsection*{Probability amplification}
+For any fixed confidence $1-\delta<1$, take a sufficiently large
+constant number of disjoint copies. The restrictions of a uniform
+initial queue to the copies are independent. A move to a community in
+a different copy is strictly worse than moving to a fresh community,
+and merging across copies is inadmissible. Thus with probability at
+least $1-\delta/2$ some copy satisfies the sufficient queue event.
+For exponentially many iterations with a sufficiently small exponent
+in the total order, a union bound makes the probability of escaping
+any trapped copy at most $\delta/2$. A copy that has finished its
+levels can undergo no move in additional levels while the others
+finish. Its singleton parent blocks at that level have no profitable
+merge. Hence $\tau$ exceeds an exponential horizon with any prescribed
+constant confidence. Connectivity in Theorems~\ref{thm:main}
+and~\ref{thm:all} refers to the single-copy construction.

@@ -1,4 +1,8 @@
-import Leiden.Scale
+module
+
+public import Leiden.Scale
+
+@[expose] public section
 /-! Passing from a fixed, labelled graph to the experiment with uniformly
 assigned labels. The symmetry witness is an outcome bijection preserving
 the mass of each outcome and intertwining the two exposure tests. -/

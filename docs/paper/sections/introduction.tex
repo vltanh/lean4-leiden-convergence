@@ -1,0 +1,100 @@
+\section{How long can a profitable move remain hidden?}\label{sec:intro}
+A partition is \emph{subset optimal} when no subset of a single
+community can improve the objective by moving together to another
+community or to a new one. Traag, Waltman and van Eck~\cite{leiden}
+prove an asymptotic guarantee for iterated Leiden. Their argument
+explains how a refinement can expose an improving set. We ask how long that exposure takes. A strict
+change increases the score, but an unchanged outer iteration can
+conceal a large improvement. Even the example in
+Section~\ref{sec:seven} has expected waiting time above
+$1.48\cdot 10^{21}$ at temperature $0.01$.
+
+\begin{theorem}[General graphs]\label{thm:worst}
+Fix a CPM resolution $0<\gamma<1$ and set
+$\beta=(1-\gamma)/\theta$, taking $\beta=0$ for uniform refinement.
+For the mathematical Algorithm A.2 of~\cite{leiden} let $\tau$ be
+the number of completed outer iterations until subset optimality,
+starting from singleton vertices. For all sufficiently large $n$,
+uniformly over $0<\theta\le\infty$,
+\[
+ \sup_{|V(G)|=n}\E_G\tau =
+ \exp\!\left(\Theta_\gamma\big(n\log n+n\beta\big)\right).
+\]
+The supremum is over simple unweighted graphs. Restricting it to
+connected graphs gives the same order. The upper bound holds for
+every starting partition.
+
+For each fixed $0<\epsilon<1$, there are connected examples on
+which, with probability at least $1-\epsilon$, every output through
+$\lfloor e^{c n(\log n+\beta)}\rfloor$ iterations admits one move
+gaining at least $c'n^2$ in CPM quality. The constants $c,c'>0$
+depend only on $\gamma,\epsilon$. All these bounds hold for any
+rule breaking local maximization ties.
+\end{theorem}
+
+\noindent The statement concerns the worst case over general graphs.
+A clique or an edgeless graph can converge immediately. At fixed
+temperature a polynomial number of strict improvements is possible
+on unweighted graphs, yet the waiting time between improvements can
+be superexponential. The proof separates these two issues.
+
+The key example has many independent vertices inside one community.
+Escape requires most of them to remain singleton nodes of the first
+refinement. With many attractive targets, the probability they all stay
+is tiny. If the targets have become scarce, many earlier choices must
+already have selected a small collection of target vertices. Bounding
+both events closes the gap between exponential and factorial-scale
+waiting. The argument controls the entire hierarchy by its first level.
+
+The most pronounced difference between the objectives occurs in
+sparse graphs. At fixed positive temperature, applying
+Theorem~\ref{thm:local} and
+Theorems~\ref{thm:budget}--\ref{thm:hubs} gives the following
+comparison. Entries are worst-case expectations on connected
+graphs from singletons, with fixed CPM resolution in $(0,1)$.
+\[
+\begin{array}{lcc}
+\toprule
+\text{Graph family} &\text{CPM}&\text{Modularity}\\
+\midrule
+\text{Unrestricted}& n^{\Theta(n)}& n^{\Theta(n)}\\
+\text{Maximum degree at most a large fixed constant}
+   &n^{O(1)}&\exp(\Theta(n))\\
+\text{Vertex cover at most three} &n^{O(1)}&\exp(\Theta(n))\\
+\bottomrule
+\end{array}
+\]
+In particular, the large degrees in a star-shaped example can be
+removed while retaining an exponential lower bound on the expectation.
+The explicit cap
+$450\,000$ suffices for the expectation. Under a larger constant
+cap, Theorem~\ref{thm:typical} shows that the delay occurs with
+exponentially high probability, starting from singletons.
+Section~\ref{sec:cover} proves polynomial expected time for vertex cover
+at most two, so the cover threshold in the table is sharp.
+Theorem~\ref{thm:branch} rules out exponential delay at fixed
+temperature when the maximum degree is bounded and only $o(n)$
+vertices branch. For an input partition supplied to the algorithm,
+Theorem~\ref{thm:cubic} shows that degree three suffices.
+More surprisingly, Theorem~\ref{thm:singleton} reaches the degree
+threshold from singletons. Its tie rule reads only the binary
+vertex labels. Successively pairing adjacent groups of equal
+size produces units that straddle a profitable cut. Once the
+units grow into entire communities, finding the cut requires
+breaking many of the original pairings in the same refinement.
+The proof compares the probability of building the slow state
+with the much smaller probability of leaving it.
+
+Section~\ref{sec:seven} gives a small exact example. Section~\ref{sec:sharp}
+proves the lower bound mechanism. Sections~\ref{sec:cliques}--\ref{sec:rates}
+give a different obstruction based on symmetry. Sections~\ref{sec:upper}
+and~\ref{sec:extensions} prove the general upper bound and finish
+Theorem~\ref{thm:worst}. Section~\ref{sec:hard} concerns CPM recognition.
+Sections~\ref{sec:mod}--\ref{sec:constant} develop the modularity
+bounds. In particular, Theorem~\ref{thm:constant} gives the exact
+leading constant in the low-temperature limit. The number of
+iterations is a property of the sampling
+law specified below. It is distinct from elapsed time in software.
+
+
+\input{sections/prior}

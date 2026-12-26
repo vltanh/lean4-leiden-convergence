@@ -1,4 +1,8 @@
-import Leiden.Waiting
+module
+
+public import Leiden.Waiting
+
+@[expose] public section
 
 namespace Leiden.Modularity
 open Real

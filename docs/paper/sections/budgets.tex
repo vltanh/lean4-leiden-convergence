@@ -1,0 +1,208 @@
+\section{Matching the dependence on the degree budget}\label{sec:budget}
+The explicit construction already proves exponential waiting at a
+fixed maximum degree. To obtain the additional $\log D$ factor we
+increase the number of hub neighbors per tip. Even if most tips
+must stay, their choices could be cheap if the hubs have already
+coalesced. We bound the cost of that earlier coalescence within
+individual cells.
+
+\subsection{A graph at every scale}
+Take $d_0=10^9$, $\eta=1/(100d_0)$ and $p=1/8$.
+Let $k$ be a sufficiently large multiple of $10^{11}$, with
+$k\le n/(100d_0)$. Put $g=\lfloor n/(10d_0 k)\rfloor$.
+We can and do require $g$ above the threshold for $F$ by reducing
+the constant in the upper constraint on $k$ if necessary. Take
+\[
+ t=\eta gk,\qquad q=k,\qquad d=d_0 k.
+\]
+Each cell of $S$ has $\eta k$ tips, each adjacent to all its ordinary
+hubs. Write $H_0=1+\bar d_F/64\in[1,1.68]$ using the actual average
+degree of the heap graph. Per cell add $f=10(d_0-1)$ exterior cliques,
+each of order
+\[
+ u=\left\lfloor k\sqrt{\frac{4d_0H_0}{3f}}\right\rfloor
+ \quad\text{so}\quad k/4<u<k/2 .
+\]
+In each clique join the first $k/10$ vertices to all tips of the
+associated cell. The tip degrees are exactly $d$. Use the remaining
+vertices for a binary heap tree attached by one edge to one exterior
+clique. There is room since $n\ge10d_0gk$ and $u<k/2$.
+Treat each exterior clique, including its tree if present, as a separate
+exterior component. The resulting graph is connected, has diameter
+$O(\log n)$, and maximum degree at most $d_0 k$.
+
+For $0\le J\le r\lfloor 3k/d_0\rfloor$ choose the subsequent
+intercopy edges as in Section~\ref{sec:cell}. Uniformly in this range,
+with volumes normalized by $gk^2$,
+\begin{align*}
+ s/(gk^2)&=H_0-1/k+\eta+J/(gk^2)+10/(gk^2),\\
+ b/(gk^2)&=H_0-1/k+J/(gk^2)+10/(gk^2),\\
+ v/(gk^2)&=1/100,\\
+ M/(gk^2)&=\tfrac43 d_0H_0+O(1)+O(d_0/k).
+\end{align*}
+The seed contribution in either copy is ten, from five edges.
+For the last line the exact additional exterior terms, beyond
+$s+b+v$, are $gf u(u-1)+(d-k)t$ and twice the number of tree
+vertices. In particular the absolute error in the last line is at
+most $10+60d_0/k$. These estimates imply, with room to spare,
+\[
+ .7/d_0<F_A,F_B<.8/d_0,\qquad
+ d(s+b-v)/M>1.4k,\qquad M\le3d_0gk^2 .
+\]
+
+\subsection{Tuning the gain and checking the moves}
+At $J=0$, $\Phi<0$. At the other endpoint
+$J/(gk^2)\ge3/d_0-1/k$ while
+$qt/(gk^2)=\eta$ and $s(b-v)/(Mgk^2)<1.4/d_0$.
+When adding one edge, $s,b,M$ increase by $1,1,2$. Consequently
+\[
+ \Phi(J+1)-\Phi(J)
+ =1-\frac{(s+b-v+1)M-2s(b-v)}{M(M+2)}\in(0,1].
+\]
+Stop at the first crossing of $10^{-8}gk$. For all large $k$ this gives
+\begin{equation}\label{eq:fine}
+ 10^{-8}gk\le\Phi\le2\cdot10^{-8}gk .
+\end{equation}
+The resulting missed $Q$ gain is $\Omega(1/k)$. Tuning on this
+scale matters because one omitted hub can shelter $\eta k$ tips.
+
+Ordinary hub degrees are at most $7k$. For internal moves or a
+fresh destination the rounding errors before the two cuts are at
+most $(4/d_0+\eta+7\cdot6/d_0)kh+e/10\le kh/10^6+e/10$.
+By Lemma~\ref{lem:round} the actual gain is at most the rounded
+one minus $kh/30000+3e/2$ for large $k$.
+The results of Section~\ref{sec:cell} apply. In particular
+$G(t)\le\Phi-.4kt<0$. The only improvements involving just the
+two parents must satisfy
+\begin{equation}\label{eq:errors}
+ .4kx+kh/30000 < 2\cdot10^{-8}gk .
+\end{equation}
+
+Exterior activity cannot invalidate this conclusion. Every exterior
+vertex has nonpositive interaction with $A$ and with $B$. Indeed
+a clique vertex has degree at least $u-1$ and at most $\eta k$
+edges to $A$. A fresh destination therefore dominates entry into
+either parent. With strict decisions, different exterior components
+can never combine, since their interaction is negative.
+A piece of $B$ gains no edges externally. A piece of $A$ containing
+at least half the ordinary hubs has nonpositive interaction with
+each exterior vertex, since its volume is at least $gk(k-1)/2$,
+$M\le3d_0gk^2$ and $(u-1)(k-1)/(6d_0k)>\eta k$.
+With a minority of hubs, splitting off already loses at least
+$.2kx$ for $x$ moved tips by rounding to the tips alone. An exterior
+component offers at most $kx/10$ edges. These arguments hold for
+arbitrary unions within an exterior component and at every level.
+
+\subsection{Cost of entry}
+Require the exterior cliques to visit first, then the remaining tree
+vertices, then the two copies, and finally the tips. This costs at
+most $4^n$ in reciprocal probability. In the clique carrying the
+tree, put two ordinary vertices without contacts or the bridge
+first in its relative order. This has constant cost. In each clique
+the first visitor chooses internally, since the tip degree exceeds
+all clique degrees. A pair attracts every subsequent visitor, its
+members stay on ties, and adding to a block of size $l$ inside the
+clique offers at least $l(1-k^2/M)$, above one for $l\ge2$.
+The tree cannot reach the tips.
+
+Use the seed and depth order of Section~\ref{sec:cell}. Only the
+first two neighbors need be specified in either root, followed by
+the rest of both root cells in arbitrary order. The two seeds
+have degree three. A root visitor sees no intercopy rival in a
+nontrivial block and has at least two neighbors in the root block
+after its first two connectors have joined. At size $l\ge4$ the
+score is at least $l-2-49k^2l/M>1$. Elsewhere an ordinary hub
+obtains at least $k/8-7k(3/d_0)>4k/d_0+1$ against its own block.
+The initial seed and root scheduling can be imposed at cost
+$\exp(O(n))$, for instance by requiring the two root cells first
+among the hubs, which costs at most $2^{2r+4}$ apart from a
+polynomial factor for the distinguished vertices. The same
+exponential bound holds for the depth order. A tip then scores
+at least $.2k$ against $A$ and at most $k/10$ elsewhere.
+Revisits preserve these two parents by the move checks. Hence
+entry probability is at least $\exp(-C n)$ with $C$ absolute.
+
+\subsection{The probability of a successful refinement}
+Fix the first refinement order of $A$. Equations~\eqref{eq:charge}
+and~\eqref{eq:errors} imply that the number of nonsingleton tips
+is at most $x+\eta k h<.01t$ for all sufficiently large $k$.
+At least half the cells have at least $\eta k/2$ final singleton
+tips. Consider one such cell. For a current block $U$ let $a_U,b_U$
+count its ordinary hubs and tips \emph{of this cell only}, and put
+\[
+ l_U=d\vol(U)/M,\qquad z_U=a_U-l_U .
+\]
+Call it useful in this cell if $a_U\ge1$, $b_U\le a_U$ and
+$l_U\le15a_U/16$. Then $z_U\ge a_U/16$. Since
+$\sum l_U\le.8k$ and $\sum b_U=\eta k$, useful blocks contain at
+least $k-\eta k-(16/15)(.8k)>.14k$ of this cell's hubs.
+At a singleton tip visit all these blocks are eligible and offer $z_U$.
+
+Let $Z=\sum_{\rm useful}\exp(\lambda z_U)$,
+$h_0=\max((\log k)/128,\lambda/16)$, and $c_0=(\log k+\lambda)/256$.
+If all visits of this cell's surviving tips have $Z\ge e^{h_0}$,
+each stay has conditional probability at most $e^{-h_0}\le e^{-c_0}$.
+
+Otherwise consider a visit with $Z<e^{h_0}$. Then
+$\lambda/16<(\log k)/128$ and $Z<k^{1/128}$.
+The useful blocks have fewer than $k^{1/128}$ distinct roots.
+Since only $k/8$ hubs are connectors, more than $.01k$ earlier
+nonconnector visitors from this cell must have joined these roots.
+A nonconnector has no neighbors in $A$ outside its own cell's hubs
+and tips. Its earlier score to a block with such a root is therefore
+at most $a_U+b_U\le32z_U$ for the later useful block $U$.
+Thus the total weight to those roots was at most $Z^{32}<k^{1/4}$.
+Its denominator was at least $\eta k/2$ from the permanently singleton
+tips of this cell, each offering a nonnegative score.
+The conditional probability of hitting the indicated roots in these
+circumstances is at most $2k^{-3/4}/\eta\le k^{-1/2}\le e^{-c_0}$
+for all large $k$.
+
+\smallskip\noindent\textbf{Counting the guesses across cells.}
+A separate arbitrary subset of global roots per cell would introduce
+an unwanted factor depending on $g$. Instead guess, for each useful
+block at the low-$Z$ visit, one of the first local hubs to belong
+to it while it was nonsingleton. Ignore the first step at which it
+became nonsingleton with a local hub, losing at most two local hubs
+per useful block, including any passive partner. More than $.01k$
+nonconnector arrivals still qualify for large $k$. At each such
+earlier step use the test of hitting a \emph{currently nonsingleton}
+target containing a guessed local hub. Any such target is a subset
+of its later useful block, and two such targets cannot correspond to
+the same later block because only singletons move. Hence their total
+weight satisfies exactly the bound above. This test needs no knowledge
+of the eventual block or the time of the low-$Z$ visit.
+
+Guess a case per cell (including unused), the local representatives
+and $\lfloor\eta k/2\rfloor$ marked visitors per used cell. There
+are $\exp(O(gk))$ guesses since local vertex sets are disjoint.
+For marked tips require the current large-$Z$ test and a stay.
+For marked nonconnectors require the temperature inequality, current
+weight and denominator bounds, and a hit as specified. A skipped
+mark fails. Every escaping history passes one guess with at least
+$\eta gk/8$ marks. Conditioning in global visit order and summing over
+guesses bounds the per-iteration probability of any first change in
+the two parents by
+\[
+ \exp\{O(gk)-(\eta gk/8)c_0\} .
+\]
+The estimate holds through all subsequent levels and regardless of
+the tree's activity.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:budget}]
+Take $k$ the largest multiple of $10^{11}$ at most $D/C_*$,
+where $C_*$ is a sufficiently large absolute constant ensuring the
+heap size condition. Then $gk\ge n/(11d_0)$ and the maximum degree
+is at most $D$. By increasing the absolute $D_0$, the exponent saved
+in the escape estimate dominates both the guesses and the
+$\exp(Cn)$ reciprocal entry price. Geometric survival after entry
+gives $\log\E\tau=\Omega(n(\log D+\lambda))$. The move of gain
+$\Phi$ is available throughout survival, including the first output
+if no escape occurs.
+
+For normalized temperature this supplies the $n\log D$ term.
+Separately use Theorem~\ref{thm:finite}, increasing $D_0$ if needed,
+to obtain $\Omega(1/\theta_Q)$. Taking the larger lower bound
+gives the claimed sum up to a factor two. All lower examples meet
+the maximum-degree bound, hence also the average-degree bound.
+\end{proof}

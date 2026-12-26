@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "enable_nanoda": true,
+  "theorem_names": [
+    "LeidenBounds.seedGrowth",
+    "LeidenBounds.cycleRank",
+    "LeidenBounds.renewal",
+    "LeidenBounds.hiddenSets",
+    "LeidenBounds.padding",
+    "LeidenBounds.modularityGain",
+    "LeidenBounds.coverSplit",
+    "LeidenBounds.constrainedExpansion",
+    "LeidenBounds.finiteDelay"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

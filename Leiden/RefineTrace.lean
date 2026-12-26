@@ -1,4 +1,8 @@
-import Leiden.Mask
+module
+
+public import Leiden.Mask
+
+@[expose] public section
 /-! The local-ball coupling for cubic refinement. A joining singleton
 points to a representative neighbor in the target. Moves outside
 the ball cannot destroy a singleton in its interior. -/

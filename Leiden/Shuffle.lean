@@ -1,4 +1,8 @@
-import Leiden.SwitchingLaw
+module
+
+public import Leiden.SwitchingLaw
+
+@[expose] public section
 
 /-! The rank/quarter experiment derived from a *single* uniformly
 shuffled padded population. There is no independence premise on the

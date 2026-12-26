@@ -1,4 +1,8 @@
-import Leiden.PortGeometry
+module
+
+public import Leiden.PortGeometry
+
+@[expose] public section
 
 /-! The finite cubic theorem on a common probability space. An
 unobserved residual seed may supply all within-interval priorities,

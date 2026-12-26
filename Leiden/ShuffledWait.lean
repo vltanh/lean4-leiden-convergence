@@ -1,4 +1,8 @@
-import Leiden.ActualScan
+module
+
+public import Leiden.ActualScan
+
+@[expose] public section
 
 /-! Direct truncated waiting times. A failed branch can end the
 experiment at the first strict move. The sampler draws one padded
@@ -29,7 +33,7 @@ theorem obstruction_of_exit (p : Ports G N) {r : Input G m} (h : Exit pad r) :
     exact cover (geometry p) (BallTrace.convertFirst
       ⟨_,hi,roundOf (geometry p) big hi rec,layers,label,_,hy,gain⟩)
 
-def hazardBound (G : Ring) := exp (-(405*G.n/10^26))
+def hazardBound (G : Ring) := exp (-(153*G.n/10^18))
 
 theorem sharper (p : Ports G N) : hazard G ≤ hazardBound G := by
   have c : (G.cores.card:ℝ) ≤ exp (G.n/10^27) := by
@@ -104,14 +108,14 @@ theorem wait (p : Ports G N) {t : ℕ} {v : ℝ} (h : Stage pad t v) : budget G 
     field_simp
 
 theorem horizon (G : Ring) :
-    ∃ t, exp (4*G.n/10^24) < exp (-G.n/10^26) * budget G t := by
+    ∃ t, exp (13*G.n/10^17) < exp (-(2*G.n/10^17)) * budget G t := by
   have hz : hazardBound G ≤ 1 := exp_le_one_iff.mpr (by linarith [G.np])
   have h := hasSum_geometric_of_lt_one (sub_nonneg.mpr hz)
     (sub_lt_self (1:ℝ) (show 0 < hazardBound G from exp_pos _))
-  have e : exp (4*G.n/10^24) < exp (-G.n/10^26)*(1-(1-hazardBound G))⁻¹ := by
+  have e : exp (13*G.n/10^17) < exp (-(2*G.n/10^17))*(1-(1-hazardBound G))⁻¹ := by
     rw [sub_sub_cancel,← div_eq_mul_inv,hazardBound,← exp_sub,exp_lt_exp]
     linarith [G.np]
-  obtain ⟨t,ht⟩ := ((h.mul_left (exp (-G.n/10^26))).tendsto_sum_nat.eventually_const_lt e).exists
+  obtain ⟨t,ht⟩ := ((h.mul_left (exp (-(2*G.n/10^17)))).tendsto_sum_nat.eventually_const_lt e).exists
   refine ⟨t,lt_of_lt_of_le ht ?_⟩
   rw [budget,sum_range_succ,← mul_sum]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right

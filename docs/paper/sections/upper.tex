@@ -1,0 +1,172 @@
+\section{A general upper bound with repeated levels}\label{sec:upper}
+Let $N=\binom n2$ and $m=|E|$. The following bound uses only the
+first two local phases to witness progress. It improves the quadratic
+temperature term one gets by bounding every log sampling weight by
+the largest conceivable gain.
+\begin{theorem}\label{thm:upper}
+On every simple unweighted graph with $n\ge2$, let
+\[
+ L=(m+1)(N-m+1)-1,\qquad
+ \eta=\frac{\exp(-n\beta)}{n!\,n^n}.
+\]
+For rational $\gamma=p/q$ one may replace $L$ by the minimum of this
+quantity and $(q-p)m+p(N-m)$. Across any run at most $L$ strict local
+moves occur. Each iteration terminates almost surely and has expected
+number of levels at most $L+2(n-1)+1$. From any partition that is
+not subset optimal the next iteration changes it with probability at
+least $\eta$. Thus from any initial partition
+\[
+ \E\tau\le L/\eta
+ \le \exp\big(O(n\log n+n(1-\gamma)/\theta)\big).
+\]
+Here time zero counts if the initial partition already qualifies.
+\end{theorem}
+\begin{proof}
+Every strict local move increases the flat objective. Refinement and
+aggregation alone leave that objective unchanged. The two counts of
+internal edges and internal nonedges take at most $(m+1)(N-m+1)$
+joint values. For rational resolution $qH$ is integral in the range
+$[-p(N-m),(q-p)m]$. These facts prove the two move budgets and imply
+that queues drain.
+
+At a nonterminal level with no strict move, every current node is
+eligible inside its parent, since moving to the empty community
+would otherwise help. Select a parent with at least two current nodes.
+For its first visitor the sum of interactions with the other nodes of
+the parent is nonnegative. Some other singleton target therefore has
+nonnegative interaction and weight at least that of staying.
+The probability of a contraction is at least $1/2$. There are at most
+$n-1$ levels with a contraction and at most $L$ levels with a strict
+move. To justify the expectation even before termination is known,
+truncate at any depth. The expected number of nonterminal no-move
+levels is at most twice the expected number of contractions, by
+conditional expectation. Letting the depth increase proves the claim.
+
+If the first local phase changes the partition we are done. Otherwise
+take an inclusion-minimal profitable set $X\subseteq A$ with destination
+$B$, possibly empty, writing $g=\Delta(X\to B)>0$. For every
+nontrivial split $X=Y\sqcup Z$, minimality gives
+\[
+ 0\ge\Delta(Y\to B)+\Delta(Z\to B)=g-2w(Y,Z).
+\]
+Consequently, from any nonempty proper $Y\subset X$, some vertex
+$u\in X\setminus Y$ has
+\begin{equation}\label{eq:next-score}
+ w(u,Y)\ge \frac{g}{2|X\setminus Y|}>0.
+\end{equation}
+This follows by averaging the interaction across the cut.
+Every proper nonempty subset $U$ of $X$ also has
+$w(U,A\setminus U)\ge0$ by minimality against the empty destination.
+An improving singleton would already have moved.
+
+In the refinement of $A$, visit all outsiders $A\setminus X$ first
+and have each stay put. Then visit a seed of $X$ which also stays.
+Grow this seed block by adding, one at a time, a remaining vertex of
+$X$ with positive interaction with the current block. Such a vertex
+exists by the internal cut inequality. Fix any one such order in advance.
+At every addition the growing block is eligible because it is still
+a proper subset of $X$. After the last addition no outsider remains
+to contaminate it. Every seed works by~\eqref{eq:next-score}. Fix a completion
+for each seed. In a parent of size $a$, writing $r_0=|X|$, these
+orders have total probability at least $r_0(a-r_0)!/a!\ge 1/n!$.
+Every alternative to a prescribed choice is a singleton with log weight
+at most $\beta$, and the prescribed choice has log weight at least
+zero. Thus the conditional probability of each choice is at least
+$e^{-\beta}/n$, even when the growing target itself is very attractive.
+The next level must make a strict move. Either it does so earlier,
+or it visits the still-profitable node $X$. Thus a phase with no local move gives the conditional lower bound
+\[
+ \frac{r_0(a-r_0)!}{a!}\left(\frac{e^{-\beta}}a\right)^a
+ \ge \eta
+\]
+for a change in the same outer iteration.
+
+Before absorption the expected wait for a change is at most $1/\eta$
+by geometric domination, and there are at most $L$ changes. Summing
+these waits proves the theorem. This is a bound on iterations of the
+ideal sampling algorithm. It makes no assumption about a machine's
+ability to sample arbitrary real numbers exactly.
+\end{proof}
+
+
+\subsection{Upper bounds using the input graph}\label{sec:structural}
+We record two refinements of Theorem~\ref{thm:upper}. For a graph $G$
+write $d_*(G)$ for its degeneracy, the largest minimum degree of an
+induced subgraph, and $b=m-n+\kappa$ for its cycle rank, where $\kappa$
+counts connected components including isolated vertices.
+
+\begin{theorem}\label{thm:local}
+On any simple graph set
+\[
+ K=\min\left\{n,\left\lfloor1+\frac{d_*(G)}{\gamma}\right\rfloor,
+ \left\lfloor\frac{\gamma+2+\sqrt{(2-\gamma)^2+8\gamma b}}{2\gamma}
+ \right\rfloor\right\},\qquad
+ \eta_K=\frac{e^{-K\beta}}{K!\,K^K}.
+\]
+The change probability at every non-subset-optimal input is at least
+$\eta_K$. The expectation bound improves to $L/\eta_K$. For
+$0<\epsilon<1$ and $L\ge1$ we also have
+\[
+ \Prb\left(\tau>L\left\lceil\eta_K^{-1}\log(L/\epsilon)
+ \right\rceil\right)\le\epsilon.
+\]
+In particular, bounded degeneracy gives a polynomial bound at fixed
+resolution and temperature, even if maximum degree grows.
+\end{theorem}
+\begin{proof}
+If the first local phase makes no move, every vertex in a parent of
+size $k$ has internal degree at least $\gamma(k-1)$, by comparison
+with splitting off. Hence $\gamma(k-1)\le d_*(G)$. Also an induced
+subgraph has cycle rank at most $b$, as its spanning forest extends
+to one of the ambient graph. It has at most $b+k-1$ edges. Thus
+\[
+ \gamma k(k-1)\le2(b+k-1).
+\]
+Equivalently, $(2\gamma k-\gamma-2)^2\le (2-\gamma)^2+8\gamma b$. Hence
+$k\le K$. The prescribed witness in Theorem~\ref{thm:upper} requires
+choices in only one parent. Its order and each denominator can be
+bounded using $K$ in place of $n$. For the tail, each of at most $L$
+successive waits lasts more than $j$ attempts with conditional
+probability at most $(1-\eta_K)^j\le e^{-j\eta_K}$. Sum these bounds.
+\end{proof}
+
+\subsection{General symmetric pair scores}
+The proof of Theorem~\ref{thm:upper} also applies to a finite set with
+arbitrary symmetric real pair rewards $w_{ij}\le B$, $B\ge0$, when
+quality sums within-block rewards and eligibility and aggregation use
+the corresponding additive interactions. Use all destinations, permit
+a fresh block, and use a local queue that initially visits all nodes
+and adds only finitely many entries per strict change. In this model
+take $\beta=B/\theta$, $K=n$ and $L$ equal to the number of set
+partitions minus one, at most $n^n$. Negative scores need no lower
+bound. The two-piece identity and the order of the witness use symmetry
+and additivity only. Singletons competing against that witness have
+reward at most $B$. This proves the general upper bound
+$\exp(O(n\log n+nB/\theta))$, including nonnegative weighted CPM with
+bounded positive excess. It also gives an upper bound for the
+corresponding additive modularity scores in the units used for
+sampling. The interaction bound~\eqref{eq:next-score} uses no lower bound on the rewards.
+
+
+\subsection{Individual moves at real resolutions}\label{sec:individual}
+\begin{proposition}[Individual improvements]\label{prop:individual}
+A sequence of strict single-vertex CPM improvements has length at
+most $2n\binom n2$ for \emph{every} $0<\gamma<1$, including irrational
+resolutions.
+\end{proposition}
+This answers the convergence question in~\cite[footnote 4]{hedonic}
+for individual better responses.
+
+\begin{proof}
+Each gain is $a-\gamma b$ for integers $a,b$ with
+$|b|\le n-1$. In the ordered list of reduced fractions in $[0,1]$
+of denominator at most $n$, keep $\gamma$ if it occurs. Otherwise
+take the mediant of its neighbors. This gives a rational $p/q$
+with $q\le 2n$ preserving the sign of every possible individual
+gain, since all breakpoints in $[0,1]$ occur in the list.
+Along the original sequence the integer potential $qH_{p/q}$
+increases by at least one per step. Its range has length at most
+$q\binom n2$. This comparison concerns strict single-vertex moves.
+The refinement law still uses the specified resolution, and the
+bound for aggregate moves is that of Theorem~\ref{thm:upper}.
+\end{proof}

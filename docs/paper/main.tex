@@ -1,0 +1,86 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp convergence bounds for Leiden under CPM and modularity},
+  pdfauthor={The-Anh Vu-Le},bookmarksnumbered=true}
+\allowdisplaybreaks[1]
+\setlength{\textwidth}{6.21in}
+\setlength{\textheight}{8.77in}
+\calclayout
+\setlength{\parindent}{14pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Qq}{\mathcal Q}
+\newcommand{\B}{\binom{2k}{k}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\prob}{p_{k,h}}
+
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\gain}{\Delta}
+\newcommand{\vc}{\operatorname{vc}}
+\newcommand{\pr}{\mathbb P}
+\title[Sharp convergence bounds for Leiden]{Sharp convergence bounds for Leiden\\ under CPM and modularity}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C85, 68W20. Secondary 05C70, 68Q17}
+\keywords{Leiden algorithm, community detection, modularity, Constant Potts Model,
+hitting time, graph partitioning, Seidel switching}
+\date{}
+\begin{document}
+\begin{abstract}
+We study the number of outer Leiden iterations until no subset of a
+community can improve quality by moving together. On simple graphs
+with $n$ vertices and $m$ edges, the worst expected time from
+singletons is $n^{\Theta(n)}$ at fixed positive temperature for
+modularity and for the Constant Potts Model (CPM) with fixed
+$0<\gamma<1$. Bounded degree gives polynomial time for CPM. For
+modularity, connected cubic graphs give exponential expected time
+under a fixed tie rule at inverse temperature at least $20$ in $mQ$
+units. At a larger fixed degree cap the delay holds with exponentially
+high probability for every tie rule and temperature. The minimum
+vertex cover size allowing exponential delay is three at fixed
+temperature. Recognizing CPM subset optimality is coNP-complete at
+each fixed rational resolution in $(0,1)$. The reduction gives a
+sharp linear degree threshold for Seidel switching.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+{\renewcommand{\baselinestretch}{0.94}\small\tableofcontents}
+\clearpage
+
+\input{sections/introduction}
+\input{sections/model}
+\input{sections/seven}
+\input{sections/split}
+\input{sections/symmetry}
+\input{sections/shadow}
+\input{sections/entry}
+\input{sections/temperature}
+\input{sections/upper}
+\input{sections/attachment}
+\input{sections/recognition}
+\input{sections/modularity}
+\input{sections/hubs}
+\input{sections/cells}
+\input{sections/fixed}
+\input{sections/budgets}
+\input{sections/dense}
+\input{sections/typical}
+\input{sections/branching}
+\input{sections/cubic}
+\input{sections/constant}
+\input{sections/verification}
+
+\input{references}
+\end{document}

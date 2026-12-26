@@ -1,0 +1,46 @@
+\section{Model and elementary facts}\label{sec:model}
+For disjoint sets let $w(A,B)=E(A,B)-\gamma |A||B|$, where $E(A,B)$
+counts edges between them. Each original vertex has unit mass. A node
+at a higher level represents a set of original vertices, with mass its
+cardinality. All gains are computed on the original graph. Thus
+\[
+ H(\Pp)=\sum_{A\in\Pp}\left(e(A)-\gamma\binom{|A|}{2}\right),
+ \quad
+ \Delta(X\to B)= w(X,B)-w(X,A\setminus X),\quad X\subseteq A,
+\]
+where $e(A)$ counts internal edges once. A new destination is written
+$B=\varnothing$. Internal edges of an aggregate contribute constants.
+
+\subsection*{Iteration convention}
+We use the supplementary pseudocode of~\cite{leiden}, Algorithm A.2,
+with fresh, uniform random orders. At each level a FIFO queue initially
+contains every current node once. The visiting node takes a best
+destination only for a strictly positive gain. The queue appends absent
+neighbors outside its new block after a move. If the partition has as
+many communities as current nodes, the iteration returns its flat form.
+
+Otherwise refinement starts with singleton current nodes inside each
+parent $A$. It visits in random order the nodes $v$ with
+$w(v,A\setminus v)\ge0$, skipping a node already merged. An eligible
+target block $B$ must satisfy $w(B,A\setminus B)\ge0$. Among these
+targets with nonnegative gain, it samples proportionally to
+$\exp(\Delta/\theta)$. Staying in the current singleton has gain zero
+and is allowed, as in the proof of Lemma 10 of~\cite{leiden}. At
+$\theta=\infty$ all admissible targets have the same weight. Refined
+blocks become indivisible nodes at the next level, \emph{retaining the
+parent partition} for local moving. An outer iteration restarts on
+original vertices with the previous flat output. Repeated levels are
+allowed. Almost sure termination of each iteration follows independently
+in Section~\ref{sec:upper}.
+
+A subset optimal partition survives every iteration. The first strict
+change, at any level, would be a profitable subset move. Conversely, a
+single unchanged iteration supplies no such certificate. Throughout,
+$\tau$ refers to subset optimality, not to the first unchanged output.
+
+\subsection*{Rescaled gains}
+Divide gains by $1-\gamma$ and put $r=\gamma/(1-\gamma)$. An edge
+contributes $1$ and a nonedge contributes $-r$. Write
+$\beta=(1-\gamma)/\theta$, with $\beta=0$ for uniform refinement.
+Two disjoint nodes of masses $x,y$ inside a clique merge with sampling
+weight $\exp(\beta xy)$.

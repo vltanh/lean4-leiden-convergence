@@ -1,0 +1,193 @@
+\section{A dense example with constant entry probability}\label{sec:moddense}
+Here is a dense construction that supplies the $n\log n$ term.
+Its additional difficulty is that a visitor can have linearly many
+attractive choices. It adapts the independent-set argument of Section~\ref{sec:sharp}
+to degree-dependent interactions.
+
+Use five classes $E,T,S,P,R$ in this order with sizes
+$(8,1,22,21,1)k$. Put every edge between consecutive classes,
+no other cross edges, and make each class except $T$ a clique.
+The intended parents are $E$, $A=T\cup S$ and $B=P\cup R$.
+The degree vector is $(9k-1,30k,44k-1,44k-1,22k-1)$ and
+$2m=2016k^2-52k$. Put $s_k=2m/k^2$. In units of $1/s_k$,
+the pair interactions have the following limits.
+\[
+\begin{array}{c|rrrrr}
+ &E&T&S&P&R\\
+\hline
+E&1935&1746&-396&-396&-198\\
+T&1746&-900&696&-1320&-660\\
+S&-396&696&80&80&-968\\
+P&-396&-1320&80&80&1048\\
+R&-198&-660&-968&1048&1532
+\end{array}
+\]
+Diagonal entries refer to distinct vertices of the same class.
+All nontrivial parent cuts are positive. For $A$ the limiting cut
+polynomial for counts $(uk,xk)$ from $(S,T)$ is
+\[
+ 80u(22-u)+696[u(1-x)+(22-u)x]-900x(1-x).
+\]
+It is concave in $u$ with nonnegative endpoints, strictly positive
+away from trivial cuts. The endpoint factors retain strict margins
+after perturbing the coefficients by $O(1/k)$.
+
+\smallskip\noindent
+\textbf{Move check.}
+Measure gains in units of $k^2/s_k$. For $A\to B$ the limiting gain is
+\[
+ u[16-80(22-u)]+x[1392(u-22)-12168-900x].
+\]
+Taking $S$ alone increases $Q$ by an amount tending to
+$704/2016^2=11/63504$. Every improving move has $u>21.79$ and
+$x<0.04$ for large $k$. Indeed the coefficient of $x$ is uniformly
+negative and the coefficient of $u$ has its zero at $21.8$ in the
+limit. Then $x\le(22\cdot16+o(1))/(12168-o(1))$.
+
+For $A\to E$ the gain is convex in $u$. At zero it is
+$x(-444-900x)$, and at $22$ it increases in $x$ to a negative value.
+For $B\to A$ the polynomial is convex separately in both counts.
+Moving $P$ alone gives $-608\cdot21$, moving $R$ alone is negative,
+and moving both gives $-12716$. A piece of $E$ has negative
+interaction with $A$ ($-6966$ per scaled vertex), and $E,B$ have
+no cross edges. These tests persist for large $k$, since the zero
+at an empty move is exact and the remaining comparisons are strict.
+
+\subsection*{Entry from singletons}
+Require the first visits to have types $S^{4L}R^L E^L$, with $L$
+a sufficiently large fixed integer. This costs constant probability.
+The first $S$ prefers a singleton $T$, then all visited $S$ join
+that pair. The $R$ visitors seed their own block since $1532>1048$,
+and $E$ does likewise since $1935>1746$. A passive partner stays on
+a tie. There is at most one extra unvisited partner per block.
+
+For a subsequent visitor compare its score against its intended block
+with zero and each rival block. Use the interaction table times the
+visited counts, with bounded corrections for passive partners and
+the visitor itself. The smallest ideal margins after the prefix,
+divided by $L$, and after the full pass, divided by $k$, are
+\[
+\begin{array}{c|rrrrr}
+\text{Visitor}&E&T&S&P&R\\
+\hline
+\text{Prefix}&1935&1038&320&728&1532\\
+\text{Full pass}&15480&444&1744&2288&23540
+\end{array}
+\]
+The full score for $R$ is $21\cdot1048+1532=23540$.
+The finite coefficient errors change these entries by $o(1)$.
+Every comparison has bounded increments and positive mean on the
+remaining population. For a suffix prefix of length $j$ the probability
+that its margin falls below any fixed threshold is at most
+$\exp[-c(L+j)^2/j]$ by the without-replacement Hoeffding bound.
+Indeed its expected margin is at least $c_1(L+j)$ and the range
+of a single increment is bounded absolutely. Summing over $j$ and
+the finite comparisons leaves probability at least $1/2$ of success
+for large $L$. Choose the threshold to absorb the bounded errors and
+all singleton alternatives. Induction forces the intended blocks.
+The move check makes requeued visits inert.
+
+\subsection*{How many visitors must stay?}
+Any escape first moves a union of first-refinement blocks from $A$
+to $B$. Call it $X$. A nonsingleton block with $a$ vertices of $S$
+and $b$ of $T$ satisfies $b\le a$. In fact two $T$ vertices cannot
+pair, and another $T$ can join only when $b<a$ since $696<900$.
+An $S$ addition preserves the inequality. Thus fewer than $0.04k$
+nonsingleton $T$ vertices can be inside $X$ and fewer than
+$(22-21.79)k$ outside. At least $3k/4$ vertices of $T$ must remain
+singletons throughout. This necessary condition applies regardless
+of how many subsequent levels are used.
+
+Call a current block useful when $a\ge1$ and $3b\le a$.
+Each block failing the test has $a\le 3b$, with $a=0$ for an isolated
+$T$ singleton. Hence useful blocks contain at least
+$21k$ vertices of $S$ throughout a successful refinement.
+
+\subsection*{Bounding the probability without conditioning on success}
+Fix the order of the first refinement of $A$. For a useful block $F$
+let $g_F$ be its interaction in $H$ units with an outside vertex of
+$T$. For large $k$,
+\[
+ g_F\ge a/6,\qquad
+ Z=\sum_{F\ {\rm useful}}e^{\lambda g_F},\qquad
+ h_0=\max\{(\log k)/4,\lambda/6\}.
+\]
+The inequality follows from $(696-900/3)/2016>1/6$. All these
+blocks are eligible. Two possibilities cover success.
+
+\smallskip\noindent
+\textbf{Many attractive targets.}
+If $Z\ge e^{h_0}$ at each visit of a final $T$ singleton, each such
+visit requires a stay whose conditional probability, given the past,
+is at most $e^{-h_0}$.
+
+\smallskip\noindent
+\textbf{Few attractive targets.}
+Otherwise at some such visit $Z< k^{1/4}$ and $\lambda/6<(\log k)/4$,
+since $Z\ge e^{\lambda/6}$ on a successful history. The useful blocks
+then have fewer than $k^{1/4}$ roots, where the root is the original
+singleton to which later visitors were added. Let $J$ be this root
+set. More than $k$ earlier $S$ visitors must have joined these roots.
+
+At each such earlier visit the interaction with a target rooted in
+$J$ was at most twice the corresponding $g_F$. Indeed that target
+was contained in its later block $F$ and both interactions of an $S$
+visitor inside $A$ are positive. Its score is at most
+$(80a+696b+o(a))/s_k$, whereas $g_F\ge a/6$.
+Thus the earlier total weight toward $J$ was at most
+$\sum_F e^{2\lambda g_F}\le Z^2<\sqrt{k}$. The denominator was at
+least $3k/4$ since all surviving $T$ singletons were available.
+The required choices therefore had probabilities at most
+$4/(3\sqrt{k})\le k^{-1/4}$ for large $k$.
+
+\smallskip\noindent
+\textbf{Counting histories.}
+Guess the case, the set $J$ and $\lfloor k/2\rfloor$ marked
+visitors in advance. Require the indicated current tests at every
+mark and the indicated action. A skipped mark fails. In the second
+case the tests are the temperature bound, the current weight and
+denominator bounds, with the action of joining a guessed root.
+All tests use only past information and the guess. For either case
+successive conditioning costs at most
+$\exp[-c(\log k+\lambda)]$ per mark. There are at most $2\cdot4^{23k}$
+guesses, so escape per iteration is at most
+$\exp[-\Omega(k(\log k+\lambda))]$.
+
+Combining this with constant entry probability proves the dense
+lower bound by a union bound over iterations. Adding fewer than
+$53$ vertices to $E$ covers all orders with the same limiting tests.
+For normalized sampling take the larger of the dense and sparse
+lower bounds, using $\max(u,v)\ge(u+v)/2$. This completes the proof.
+\hfill$\square$
+
+
+\subsection*{Sparsity and the objective}
+The role of sparsity depends on the objective. In the CPM analysis
+of Theorem~\ref{thm:local}, a fixed positive resolution forces a locally stable
+parent of size $s$ to have internal minimum degree at least
+$\gamma(s-1)$. The three-hub construction has degeneracy two,
+yet it supports parents of size proportional to $n$. Under modularity,
+the penalty for pairing a low-degree vertex with a hub depends on
+their degrees and on the total graph volume. A shared vertex can
+prefer its present hub and still have a substantial incentive to join
+its block during refinement. The rare event is that enough of these
+vertices all decline that incentive in one refinement.
+
+\subsection*{A finite example}
+For $k=20$ the three-hub family of Section~\ref{sec:three} has $623$ vertices and $800$ edges.
+Once the designated partition is reached, any improving move needs
+strictly more than $30$ of the $40$ vertices in $T$ left behind.
+Even at uniform refinement the per-iteration probability of any
+improvement is at most
+\[
+ 2^{-40}\sum_{i=31}^{40}\binom{40}{i}
+ =\frac{373585604}{1099511627776}.
+\]
+The bound uses the first refinement only, so it continues to hold
+if the iteration runs through many levels. It is conditional on the
+specified partition. The asymptotic entry proof does not assign a
+numerical entry probability to this finite graph. An independent
+integer calculation checks the move identities for all counts and
+destinations at
+$k=1,2,5,10,20,40$ in the three-hub family and $k=2,5,10,20,40$
+in the dense family.

@@ -1,4 +1,8 @@
-import Leiden.ShuffledWait
+module
+
+public import Leiden.ShuffledWait
+
+@[expose] public section
 
 /-! Charge the entry event one elementary draw at a time. The
 continuations after a first-visit and a second-visit merger can be
@@ -30,18 +34,18 @@ inductive Run (pad : Padding G m) (U : Units G) (β : ℝ) (t : ℕ) : ℕ → �
         ((1-stay β (pen G j))*u+stay β (pen G j)*
           ((1-stay β (pen G j))*v+stay β (pen G j)*w))
 
-def price (a b : ℕ) := exp (-(a:ℝ)*(2/10^27)-(b:ℝ))
+def price (a b : ℕ) := exp (-(a:ℝ)*(15/10^18)-(b:ℝ))
 
-theorem pair_step {β x z u v w : ℝ} (hx : x ≤ 1/2) (hc : 64 ≤ β)
+theorem pair_step {β x z u v w : ℝ} (hx : x ≤ 1/128) (hc : 20 ≤ β)
     (hz : 0 ≤ z) (hu : z ≤ u) (hv : z ≤ v) (hw : 0 ≤ w) :
-    exp (-(2/10^27))*z ≤
+    exp (-(15/10^18))*z ≤
       (1-stay β x)*u+stay β x*((1-stay β x)*v+stay β x*w) := by
   have hp : 0 ≤ stay β x := by unfold stay; positivity
   have hs : 0 ≤ 1-stay β x := by
     unfold stay
     rw [sub_nonneg,div_le_iff₀ (by positivity)]
     linarith [exp_pos (β*(1-x))]
-  apply (mul_le_mul_of_nonneg_right (Dyadic.two_visits hx hc) hz).trans
+  apply (mul_le_mul_of_nonneg_right (Dyadic.pair_contraction (p := x) (β := β) (by nlinarith [mul_nonneg (sub_nonneg.mpr hc) (sub_nonneg.mpr hx)])) hz).trans
   change (1-stay β x^2)*z ≤ _
   rw [show (1-stay β x^2)*z =
     (1-stay β x)*z + stay β x*((1-stay β x)*z+stay β x*0) by ring]
@@ -49,7 +53,7 @@ theorem pair_step {β x z u v w : ℝ} (hx : x ≤ 1/2) (hc : 64 ≤ β)
     (mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hv hs)
       (mul_le_mul_of_nonneg_left hw hp)) hp)
 
-theorem value (p : Ports G N) (large : 6*(2:ℝ)^220 ≤ G.n) {β : ℝ} (cold : 64 ≤ β)
+theorem value (p : Ports G N) (large : 384*(2:ℝ)^220 ≤ G.n) {β : ℝ} (cold : 20 ≤ β)
     {a b t : ℕ} {v : ℝ} (h : Run pad U β t a b v) : price a b * budget G t ≤ v := by
   have hz : hazardBound G ≤ 1 := exp_le_one_iff.mpr (by linarith [G.np])
   have nn : 0 ≤ budget G t := sum_nonneg fun _ _ => pow_nonneg (sub_nonneg.mpr hz) _
@@ -75,22 +79,22 @@ theorem value (p : Ports G N) (large : 6*(2:ℝ)^220 ≤ G.n) {β : ℝ} (cold :
     unfold price at ih
     linarith
   | @pair a b u v w j level _ _ hw ih1 ih2 =>
-    have hi : pen G j ≤ 1/2 := by
+    have hi : pen G j ≤ 1/128 := by
       unfold pen
       rw [div_le_iff₀ G.np,mul_assoc,← pow_add]
       have z : (2:ℝ)^(j+j) ≤ 2^220 :=
         pow_le_pow_right₀ (by norm_num) (by omega)
       linarith
-    have e : price (a+1) b = exp (-(2/10^27))*price a b := by
+    have e : price (a+1) b = exp (-(15/10^18))*price a b := by
       unfold price; rw [← exp_add]; push_cast; ring_nf
     rw [e,mul_assoc]
     exact pair_step hi cold (mul_nonneg (exp_pos _).le nn) ih1 ih2 hw
 
-theorem shuffled_cubic (p : Ports G N) (large : 6*(2:ℝ)^220 ≤ G.n) :
+theorem shuffled_cubic (p : Ports G N) (large : 384*(2:ℝ)^220 ≤ G.n) :
     (∃ i ∈ G.cores, ∃ X ⊆ G.core i, 0 < delta G.w (G.core i) ∅ X) ∧
     ∃ t, ∀ {m} {pad : Padding G m} {U : Units G} {β : ℝ} {a b : ℕ} {v : ℝ},
-      64 ≤ β → (a:ℝ) ≤ G.n → (b:ℝ) ≤ G.n/10^29 →
-      Run pad U β t a b v → exp (4*G.n/10^24) < v := by
+      20 ≤ β → (a:ℝ) ≤ G.n → (b:ℝ) ≤ G.n/10^29 →
+      Run pad U β t a b v → exp (13*G.n/10^17) < v := by
   obtain ⟨t,ht⟩ := horizon G
   refine ⟨missed (geometry p), t, ?_⟩
   intro m pad U β a b v cold ha hb run

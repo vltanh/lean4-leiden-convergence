@@ -1,5 +1,9 @@
-import Leiden.Split
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Leiden.Split
+public import Mathlib.Analysis.Complex.ExponentialBounds
+
+@[expose] public section
 
 /-! A seven-vertex example with s=2, t=1, p=3, q=1.
 The source is a 3-clique. Here x = exp((1-γ)/θ). -/
@@ -53,7 +57,7 @@ theorem queue_prefix : (10:ℝ) * 2 * 6 / 5040 = 1/42 := by norm_num
 theorem cold_example : (148:ℝ)*10^19 < (1/42)*(1/rate (exp 50)) := by
   have h : (2.71828:ℝ)^50 ≤ exp 50 := by
     have hn : (2.71828:ℝ) ≤ exp 1 := by linarith [exp_one_gt_d9]
-    simpa [← exp_nat_mul] using pow_le_pow_left₀ (by norm_num) hn 50
+    simpa [← exp_natCast_mul] using pow_le_pow_left₀ (by norm_num) hn 50
   have hc := reciprocal_bound (exp_pos 50)
   have hlo : (148:ℝ)*10^19 < (1/42)*(12*(2.71828:ℝ)^50-48) := by norm_num
   linarith

@@ -1,4 +1,8 @@
-import Leiden.Modularity
+module
+
+public import Leiden.Modularity
+
+@[expose] public section
 
 /-! Project the initial queue onto one clique. The nonsingleton pile
 is empty until the first pair. The requeue condition explicitly

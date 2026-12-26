@@ -1,4 +1,8 @@
-import Leiden.Landscape
+module
+
+public import Leiden.Landscape
+
+@[expose] public section
 
 /-! Compute the cut deficit against two reference communities from
 finite vertex sets, without assuming a cut accounting identity. -/

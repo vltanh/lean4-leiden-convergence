@@ -1,4 +1,8 @@
-import Leiden.Delay
+module
+
+public import Leiden.Delay
+
+@[expose] public section
 namespace Leiden.Constant
 open Real Finset
 noncomputable section
@@ -54,7 +58,7 @@ theorem all_stay {p : ℝ} {n : ℕ} (t : Leiden.Modularity.Trials p n)
     | zero => omega
     | succ k =>
       have h1 := a (k+1) (by omega)
-      rw [if_neg (by omega : n ≠ k+1)] at h1
+      rw [ite_eq_right (by omega : n ≠ k+1)] at h1
       have h2 := b k (by omega)
       have h3 := add_le_add (mul_le_mul_of_nonneg_left h1 (sub_nonneg.mpr hi))
         (mul_le_mul_of_nonneg_left h2 lo)

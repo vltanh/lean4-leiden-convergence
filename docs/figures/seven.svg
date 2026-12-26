@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 260" role="img" aria-labelledby="title desc">
+  <title id="title">The only improving move sends S from C to D</title>
+  <desc id="desc">A triangle and a complete graph on four vertices. The two orange vertices of the triangle connect to each teal vertex of a triangle in D.</desc>
+  <rect width="850" height="260" rx="12" fill="#f9faf9"/>
+  <g fill="none" stroke-width="1.6" stroke-dasharray="6 5">
+    <rect x="55" y="57" width="280" height="158" rx="24" stroke="#587395"/>
+    <rect x="451" y="57" width="342" height="158" rx="24" stroke="#24716b"/>
+  </g>
+  <g font-family="Georgia,serif" font-size="22" text-anchor="middle" font-style="italic">
+    <text x="119" y="39" fill="#274368">T</text>
+    <text x="267" y="39" fill="#ae4916">S</text>
+    <text x="565" y="39" fill="#116960">D<tspan dy="5" font-size="16">+</tspan></text>
+    <text x="731" y="39" fill="#116960">D<tspan dy="5" font-size="16">−</tspan></text>
+    <text x="195" y="244" fill="#274368">C</text>
+    <text x="622" y="244" fill="#116960">D</text>
+  </g>
+  <g fill="none" stroke-linejoin="round">
+    <path d="M300 34H470m-10 -6 10 6 -10 6" stroke="#ae4916" stroke-width="2"/>
+    <path d="M267 91 515 86M267 91 595 136M267 91 515 186M267 181 515 86M267 181 595 136M267 181 515 186" stroke="#98a9b2" stroke-width="1.8"/>
+    <path d="M119 136 267 91 267 181Z" stroke="#274368" stroke-width="3"/>
+    <path d="M267 91V181" stroke="#c35b20" stroke-width="4"/>
+    <path d="M515 86 595 136 515 186Z M515 86 731 136 515 186M595 136H731" stroke="#217a72" stroke-width="3"/>
+  </g>
+  <g stroke="#f9faf9" stroke-width="3">
+    <circle cx="119" cy="136" r="11" fill="#274368"/>
+    <g fill="#c35b20"><circle cx="267" cy="91" r="12"/><circle cx="267" cy="181" r="12"/></g>
+    <g fill="#116960">
+      <circle cx="515" cy="86" r="11"/><circle cx="515" cy="186" r="11"/>
+      <circle cx="595" cy="136" r="11"/><circle cx="731" cy="136" r="11"/>
+    </g>
+  </g>
+</svg>

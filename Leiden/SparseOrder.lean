@@ -1,5 +1,9 @@
-import Leiden.General
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Leiden.General
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 namespace Leiden.Modularity
 open Finset

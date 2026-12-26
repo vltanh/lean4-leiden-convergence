@@ -1,4 +1,8 @@
-import Leiden.Typical
+module
+
+public import Leiden.Typical
+
+@[expose] public section
 
 /-! Singleton attachments on red/blue block counts, followed by
 arbitrary relabellings and unions of the resulting blocks. -/

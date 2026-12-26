@@ -1,4 +1,8 @@
-import Leiden.Entry
+module
+
+public import Leiden.Entry
+
+@[expose] public section
 
 /-! Deterministic verification of the suffix of the first queue.
 A visit consumes one of the not-yet-seen vertices. The bounds on the

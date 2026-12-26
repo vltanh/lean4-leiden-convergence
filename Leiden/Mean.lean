@@ -1,4 +1,8 @@
-import Leiden.Labels
+module
+
+public import Leiden.Labels
+
+@[expose] public section
 
 namespace Leiden
 noncomputable section

@@ -1,0 +1,105 @@
+\section{An explicit absolute maximum degree}\label{sec:fixed}
+We first prove Theorem~\ref{thm:finite}. These intentionally generous
+constants separate the price of entry from the waiting time. Use
+\[
+ L=120,\quad d=500,\quad k=20000,\quad p=1,\quad
+ t=Lr,\quad q=4,\quad J=jr,\qquad j=2250 .
+\]
+For each of $L$ rounds introduce one tip at each cyclic index, joined
+to the four consecutive ordinary hubs of $S$ beginning there. Each
+hub then has $\ell=4L$ tip neighbors. Give each tip $d-4$ private
+exterior cliques with one edge to one vertex of each clique. The
+cliques will have between $35$ and $42$ vertices.
+
+\subsection*{Choosing the volume}
+Put $\sigma=21k-1+j+4L$ and $\rho=21k-1+j$. Then $s/r\to\sigma$
+and $b/r\to\rho$ by the average degree of $F$. Choose $M/r$ tending to
+\[
+ \mu=\frac{\sigma(\rho-dL)}{j-4.01L}.
+\]
+This gives $\Phi/t\to0.01$. To realize the limit, the average
+exterior contribution $u(u-1)+1$ per clique of size $u$ must tend to
+\[
+ \frac{\mu-\sigma-\rho-dL}{(d-4)L}.
+\]
+It lies strictly between $1439$ and $1440$. Mix the
+two consecutive sizes $38,39$ bracketing it in the required proportions.
+All sufficiently large orders occur. If $\bar u$ is the resulting
+mean size, choose $g$ by rounding down
+$(n-4)/(k(2+L+(d-4)L\bar u))$. Start with the required proportions
+rounded to integer counts and distribute the bounded remaining
+discrepancy by unit changes in distinct clique sizes. The discrepancy
+is bounded independently of $g$, so the limiting volume is unchanged.
+
+Direct substitution, with strict slack at the limit, gives for all
+large $g$
+\[
+ .005t\le\Phi\le .02t,\quad
+ 2.4<dF_A,dF_B<2.8,\qquad d(s+b-v)/M>4.5 .
+\]
+The maximum degree is at most $22k-1+j+4L<450\,000$.
+The root cell has at most twenty adjacent cells since the heap root has
+two children, leaving room for the two seed edges. In the rounding comparison
+the errors before subtracting the two cuts cost at most
+$(2250+480+450000\cdot6/d)h+e/10\le8200h+e/10$.
+Consequently the actual gain is at most the rounded one minus
+$1700h+3e/2$. In particular every nontrivial internal cut of
+either parent costs more than one. A clique has at most one edge
+to either parent, and its whole interaction with each is negative by
+its volume. Proper clique cuts cost more than one as $g$ grows.
+Different cliques have no edges between them. Thus no exterior move
+is profitable. The only improvements have
+\begin{equation}\label{eq:finitecheck}
+ 0<.02t-.5x-1700h .
+\end{equation}
+The missed move $S\to B$ has $Q$ gain $2\Phi/M$ bounded away from
+zero. Its limit is $2.4/\mu$, about $2.77\cdot10^{-8}$.
+
+\subsection*{Paying for entry}
+Allow the exterior cliques to be visited in any order. A clique
+seeds internally since ordinary clique vertices have lower degree
+than a tip, and the contact vertex has only one external edge.
+Once a pair has formed, every new member sees at least two edges
+to it with vanishing penalty. A passive partner stays. Hence each
+clique forms independently of the interleaving.
+
+In the relative core order require all ordinary hubs and seeds
+before all tips, and use the depth schedule of Section~\ref{sec:cell}.
+For a nonroot hub the intended score is at least $k-450000(3/d)$,
+whereas the rival offers at most $j$ and singletons at most one.
+The two roots have no edges between them. Their fixed orders,
+including the initial seed choices, cost $\exp(o(r))$ since $k$
+is fixed. A tip then gets at least $4-2.8>1$ at $A$, and at most
+one elsewhere. No requeued node can change this partition.
+The reciprocal price of putting hubs and seeds before tips is
+$\binom{2r+4+t}{2r+4}\le\exp(10.4r)$ for large $r$, by
+$\binom ab\le(ea/b)^b$. Together with the depth bound and the
+fixed prefix, entry has probability at least $\exp(-15r)$.
+
+\subsection*{A larger price for escape}
+By~\eqref{eq:charge} and~\eqref{eq:finitecheck} over $90\%$ of
+tips must stay. At each singleton tip's visit the total interaction
+with its parent is at least $4-2.8$, and at most four blocks have
+an edge to it. All are eligible, so one offers at least $1/4$.
+A skipped visit counts as a failure. Put $w=e^{\lambda/8}$.
+The conditional probability of a stay is at most $(1+w^2)^{-1}$.
+If $Z$ counts stays over the $t$ visits, repeated conditioning yields
+\[
+ \E(3w)^Z\le (11/5)^t,\qquad
+ 1+\frac{3w-1}{1+w^2}\le 11/5 ,
+\]
+the latter by completing the square. With $t=10a$, $a=12r$, the
+escape probability per iteration is at most
+\[
+ \left(\frac{(11/5)^{10}}{(3w)^9}\right)^a
+ \le \exp[-a(3/2+\lambda)] .
+\]
+For the last inequality use $(11/5)^{10}/3^9\le(7/10)^5
+\le e^{-3/2}$ and $w^9\ge e^\lambda$.
+This includes the first refinement on entry. Summing the geometric
+lower bound on survival and paying for entry gives
+$\E\tau\ge\exp[r(3+12\lambda)]$. Here $r=\Theta(n)$ and
+$m=\Theta(n)$. This proves Theorem~\ref{thm:finite}. Its expectation
+bound also holds in the sense of an infinite wait if one forbids
+staying whenever another target is available, since then the
+necessary stays are impossible.

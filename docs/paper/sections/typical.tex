@@ -1,0 +1,302 @@
+\section{A typical exponential delay at fixed maximum degree}\label{sec:typical}
+The exponential price of entering the example in Section~\ref{sec:fixed}
+raises a different question. Can a fixed degree cap give an exponential
+wait on almost every run? We answer this by forcing the first local
+phase and studying a gap in the set of possible modularity scores.
+
+\begin{theorem}[Singleton start with high probability]\label{thm:typical}
+There is a sequence of connected simple graphs of maximum degree at
+most $3\cdot10^{30}$ and a constant $c>0$ such that
+\[
+ \Prb(\tau>\lfloor e^{cn}\rfloor)\ge 1-e^{-cn}.
+\]
+On this event every one of those outputs is below a fixed explicit
+benchmark partition by at least $1/(40\cdot10^9)$ in $Q$.
+The estimate holds for every local tie rule, for either modularity
+scale and uniformly over all positive temperatures including infinity.
+Even $\lfloor e^{c'n}\rfloor$ restarts can all fail with exponentially
+high probability for a smaller $c'>0$.
+\end{theorem}
+
+\subsection{Two colors inside each clique}
+Fix the constants
+\[
+ \ell=10^{30},\qquad \epsilon=10^{-9},\qquad
+ R=(1+\epsilon)\ell,\qquad \nu=10^{-6}.
+\]
+A core consists of an even number $g$ of cells. A cell is a clique
+on $\ell+2$ vertices. Of the $\ell$ ordinary vertices half are red and
+half blue. The two remaining vertices are called anchors. Write $N=g\ell$. On each color separately add
+an $R$-regular graph joining different cells. Require at most one
+external edge between each pair of cells, counting both colors.
+For each fixed radius the graph on cells is a tree locally except
+at $o(g)$ cells. We only need one sufficiently large fixed radius.
+In either color class of size $m_0=N/2$ require for every set of $u$
+vertices at least
+\begin{equation}\label{eq:colorcut}
+ (R-\epsilon\ell/10)u(1-u/m_0)
+\end{equation}
+edges to its complement in that class. Take two such cores and join
+them by a single edge between anchors in distinct cores. In particular
+the cores are connected. Set $d=R+\ell+1$, the ordinary degree, and
+$D=d+2(\ell+1)/\ell+1/N$. Each core has volume $DN$ and $M=2DN$.
+
+\smallskip\noindent\textbf{Existence of the layers.}
+Split the cells into two equal sides. In each color take $R$ independent
+uniform perfect matchings between the sides. For a fixed set of
+$u\le m_0/2$ vertices let $X$ count its internal edges with
+multiplicity. If its two side counts are $a,b$, then
+$\mu=\E X=2Rab/m_0\le Ru^2/(2m_0)$. For any $t\ge0$,
+$\E e^{tX}\le\exp(\mu(e^t-1))$. Indeed for a single matching the
+success indicators of prescribed distinct left vertices have joint
+success probability at most $(2b/m_0)^j$ for $j$ indicators. Expand
+the product of $1+(e^t-1)$ times the indicator, then multiply over
+matchings. Write $\xi=\epsilon/100$.
+The probability of $X>\mu+\xi Ru$ is at most
+$\exp(-\xi^2 Ru/2)$ by taking $t=\xi$, using $e^t-1\le t+t^2$
+and $\mu\le Ru/4$. For $u\ge\xi^2m_0$ sum this against
+$(em_0/u)^u$. For $u<\xi^2m_0$ use the same moment bound with
+$t=\log(\xi Ru/\mu)$ for $\mu>0$, giving
+$(eu/(2\xi m_0))^{\xi Ru}$ for $X\ge\xi Ru$.
+After multiplication by $(em_0/u)^u$ these terms sum to $o(1)$
+by geometric domination. Thus $Ru-2X$ satisfies~\eqref{eq:colorcut}
+with slack at least $u$ for all such sets, and by symmetry with
+slack at least $\min(u,m_0-u)$ for all sets.
+
+For clarity, repeated edges between cells can be removed without
+changing degrees. For any fixed pattern with $v$ cells and $e$ distinct
+edge occurrences, the expected number of embeddings is $O(g^{v-e})$.
+There are $O(g^v)$ choices of cells, a bounded number of endpoint
+and matching choices, and probability $O(g^{-e})$ for consistent
+prescriptions. Thus short cycles and parallel pairs have bounded
+expected counts, and with high probability there is neither a triple
+edge nor a cell incident to two parallel pairs. Require at most
+$\sqrt g$ parallel pairs and short cycles up to twice the required
+radius plus two. In each parallel pair switch one occurrence with a
+fresh edge of its color, interchanging right endpoints. Choose the
+fresh cells disjoint from all affected cells and earlier fresh cells,
+and avoid already adjacent cross pairs. This is possible since only
+$o(g)$ cells are excluded and cell degrees are bounded independently
+of $g$. Each vertex loses at most one old edge, so the slack suffices.
+Only $o(g)$ fixed-radius neighborhoods are affected. This proves
+existence.
+
+\subsection{An interval that a run cannot occupy}
+The first local phase produces exactly the cells. A first visitor
+prefers a local anchor because its degree is smaller than any outside
+ordinary degree. The bridge anchor prefers its own other anchor.
+After a pair forms, a fresh visitor sees at least two local edges
+and at most one to any other block. Penalties for these bounded blocks
+vanish as $g$ increases. A passive anchor can switch from a single
+ordinary partner to the other anchor. The displaced partner is
+requeued and returns. A passive bridge anchor paired with its own
+anchor cannot prefer the other core. Induction proves the claim for
+every order. Let $H_0$ be this initial score and $H_*$ the score of
+the two entire cores. Then
+\[
+ H_*-H_0=RN-DN/2+O(1)\le\epsilon\ell N
+\]
+for large $g$. The bounded term is the sum of cell penalties.
+
+For a community's intersection $U$ with a core put
+$z=|U_{\rm ordinary}|/N$ and
+$y=|\#\mathrm{red}(U)-\#\mathrm{blue}(U)|/N$.
+Write $W(U)=w(U,\mathrm{core}\setminus U)$, $P$ for the ordinary
+clique edges cut, $C$ for the ordinary-to-anchor edges cut, and
+$i$ for the indicator that the bridge endpoint belongs to $U$.
+The layer expansion and degree formula imply
+\begin{equation}\label{eq:landscape}
+ W(U)\ \ge\
+ P+.49 C + .3\epsilon\ell N z(1-z)-RN y^2-(i+z)/2,\qquad
+ P\ge\ell Ny/2 .
+\end{equation}
+Indeed the two external layer cuts total at least
+$(R-\epsilon\ell/10)N[z(1-z)-y^2]$. If a cell contributes $u$
+ordinary vertices and $s$ anchors, its anchor cut is at least
+$\ell|s-2u/\ell|$. Thus $|\vol(U)-DNz|\le
+(1+1/\ell)C+i+z$. The null penalty $x(DN-x)/M$ has derivative
+bounded by $1/2$ in magnitude. Finally the ordinary cut in this cell
+is $u(\ell-u)\ge(\ell/2)\min(u,\ell-u)$ and the color difference
+is at most that minimum. These give~\eqref{eq:landscape}.
+
+For any partition $\Pp$, let $U_A,V_A$ be the two restrictions of
+a community $A$. The exact accounting identity is
+\[
+ H_*-H(\Pp)=\tfrac12\sum_A[W(U_A)+W(V_A)]
+       +\sum_A\vol(U_A)\vol(V_A)/M-I ,
+\]
+where $I$ indicates an internal bridge. The error terms $(i+z)/2$
+sum to at most two. Call a state high if some $y>1/2-\nu$ and low
+if all $y<\nu$. If no restriction is high, every ordinary cut
+contribution $P-RNy^2$ is nonnegative. For
+$\nu\le y\le1/2-\nu$ it is at least $\ell N\nu/3$ by concavity
+and the endpoints. This exceeds twice the available score loss
+including errors. Hence every state of score at least $H_0$ is low
+or high. Single-vertex moves cannot pass directly from low to high.
+
+In a low state, $P-RNy^2\ge .99P$. Consequently
+\begin{equation}\label{eq:deficit}
+ \sum P\le 3\epsilon\ell N,\qquad
+ \sum_A\vol(U_A)\vol(V_A)/M\le2\epsilon\ell N .
+\end{equation}
+In each core at most $3\epsilon N$ ordinary vertices are outside
+their cell's largest community, since the sum of the ordinary cuts
+in a cell is at least $\ell$ times this exception count.
+
+\smallskip\noindent\textbf{A low state cannot be subset optimal.}
+A subset-optimal community is connected, since a disconnected
+component could leave. There is therefore at most one mixed community.
+Its two volumes have product at most $M$, since otherwise splitting
+them beats the single bridge. Choose the core with the larger share of the mixed community,
+choosing either core if there is none. The share in the opposite
+core has volume $O(\sqrt M)$. For a pure community $U$ in the
+chosen core, subset optimality precludes a
+profitable whole merge with any other community. Summing gives
+$W(U)\le\vol(U)O(1/\sqrt M)$, since only the mixed community charges
+an extra null penalty.
+
+If $z\le1/2$ this is impossible. Indeed~\eqref{eq:landscape} in
+the low case bounds $W(U)$ below by a fixed positive multiple of
+$\vol(U)$ for large $g$. To see this, put $u=Nz$.
+The lower bound includes $.49C+.15\epsilon\ell u-1$ and
+$\vol(U)\le Du+(1+1/\ell)C+2$. When $u=0$, nonempty $U$ has
+$C\ge\ell$. Hence at most one pure community occurs in the chosen core. If it
+occurs, its complement within the core has $z<1/2$ and the same cut
+interaction. The preceding lower bound applies to this complement
+too, since the full core is balanced. Its volume is $O(\sqrt M)$.
+Thus one community, possibly the mixed one, differs from the core
+by $o(N)$ vertices. It admits a profitable red-blue split. For the full core put both anchors on the red side
+in every cell. The edge cut is $\ell N/4+N$ while the null term is
+$DN/8-O(N/\ell)$, strictly larger by $\Omega(\epsilon\ell N)$.
+Adding or removing $o(N)$ vertices changes the comparison by $o(N)$ for fixed
+$\ell$. This proves the claim.
+
+\smallskip\noindent\textbf{A constant deficit in normalized modularity.}
+Use the four blocks obtained by splitting each full core by color as
+above. The total improvement over $H_*$ is at least
+$\epsilon\ell N/5$ for large $g$ by the same comparison.
+For every low state of score at least $H_0$, the accounting
+identity and~\eqref{eq:landscape} give $H\le H_*+2$.
+Since $m=DN\le3\ell N$, division by $m$ gives the stated gap.
+This comparison concerns the score of a fixed partition. The argument
+that there is an improving subset move was separate.
+
+\subsection{A refinement that prevents a change of regime}
+At the start of an iteration in a low state, the original-vertex
+queue stays low. The same holds for the first queue from singletons
+once it has finished, by the cell argument. We show that the first
+refinement then prevents every later level from reaching a high
+state, except with probability exponentially small in $n$.
+
+For the following count only, give each anchor the color red.
+In each core separately sum over the current refined blocks the
+quantity
+\[
+ f(a,b)=\min(a,b)+\tfrac12\one_{\{ab>0,\ a\ne b\}},
+\]
+using their red and blue counts within that core. This sum starts
+at zero. Adding a vertex never decreases it. For any nonempty
+colored target there is a color of visitor increasing it by at
+least $1/2$. Use the less numerous color, or either in a tie.
+If a later community witnesses a high state in this core, put
+its more numerous ordinary color on the inside and the other
+color on the outside. At most $\nu N+2g$ vertices disagree with
+this assignment. Every later community is a union of entire
+first-refinement blocks. Thus their total minority count is at
+most $\nu N+2g$ and the final sum of $f$ is at most
+$3(\nu N+2g)/2$. This implication allows arbitrary later splits
+of parents along block boundaries.
+
+\smallskip\noindent\textbf{Supply of visitors.}
+In each core at least $.85N$ ordinary vertices are eligible and
+belong to their cell's largest community. Discard the exceptions
+in~\eqref{eq:deficit} and cells with largest count below $.98\ell$,
+losing at most $(3\epsilon+3\epsilon/.02)N$. Discard parents with
+opposite-core volume above $.01M$, losing at most
+$2\epsilon\ell N/(.01d)$. For remaining parents with same-core
+volume at most $.46M$, the internal degree is at least
+$.98\ell-1>.47d$. At most one parent has larger same-core volume.
+It misses fewer than $.09N$ ordinary vertices in this core because
+$D/d<1.001$. Fewer than $.1N$ of its members here can have fewer
+than $.05\ell$ external layer neighbors inside, by counting edges
+to the missing vertices. The others have at least
+$1.03\ell-1>.51d$ internal neighbors. This proves the assertion.
+
+Interleave all eligible orders uniformly, which preserves the law
+of each parent's independent refinement. During the first
+$J=\lfloor N/100\rfloor$ visits including skips, at least $.83N$
+of these vertices per core remain unvisited singletons. A visit
+can remove at most two. Hence at least $(1-.17/.35)g$ cells have
+at least $.15\ell$ such available vertices of each color.
+
+\smallskip\noindent\textbf{Locality.}
+Give all vertices independent continuous uniform priorities, ignoring
+ineligible vertices. Each refined block has a tree rooted at its
+initial target. Attach each joining singleton by one actual edge,
+which exists since degrees are positive. Priorities along any
+downward path increase strictly after omitting its first vertex.
+At each step discard cells where some current block meeting the
+cell or a neighbor of it has tree depth at least $L$, a sufficiently
+large fixed integer. Here a neighbor means an adjacent vertex.
+Such a block forces a simple path of length $L$ with the last $L$
+priorities increasing within distance $3L+3$ of the cell. Indeed,
+take $L$ ancestors of a contact vertex if possible. Otherwise its
+root is near the cell and one can start there.
+
+The probability of such a path for a given cell is at most
+$(\ell+2)(3\ell)^{5L+8}/L!<.001$ for sufficiently large $L$, by
+counting walks. With probability $1-\exp(-\Omega(g))$ at most
+$.01g$ cells per core have this path property. To see this, color
+the cells with a bounded number of colors so that the indicated
+neighborhoods within each class are disjoint. The indicators in
+each class are independent. An excess of $.009g$ forces a class
+with a linear excess. The exponential Markov bound for independent
+indicators gives the assertion (with constants depending on $L,\ell$).
+Also discard the $o(g)$ cells whose radius $5L+10$ in the graph
+on cells meets the bridge or fails to be a tree.
+Thus at least $.4g$ cells per core pass all current tests, except
+on an event of probability $\exp(-\Omega(n))$.
+
+\smallskip\noindent\textbf{Common weights.}
+In a passing cell, fix the majority parent. A target in it meeting
+the cell offers any available visitor there, apart from its own
+singleton, the common score
+\[
+ \#\{\text{target vertices in the cell}\}-d\vol(\text{target})/M .
+\]
+Indeed the target is connected with diameter at most $2L$. An extra
+edge from the visitor to it outside the cell would close a cycle
+in the local tree, or repeat an edge between cells. For the same
+reason a target outside the cell receives at most one edge from
+the visitor. If it receives one it contains an ordinary vertex.
+Thus its weight is at most $w_0=\exp(\lambda(1-d^2/M))$, also
+an upper bound for staying.
+
+Let $W$ sum the weights of all eligible targets meeting this cell
+in the parent with nonnegative common score, using the displayed
+formula even for a visitor's own singleton. Then
+$W\ge .3\ell w_0$ by availability, and each denominator is at most
+$W+R w_0$. For every target in this sum at least $.15\ell$ available
+visitors increase $f$ by at least $1/2$. The own singleton is never
+needed for this count, since for a singleton we use the opposite
+color. Summing over cells and using uniformity of the next visitor,
+the conditional probability of this increase in the specified core
+is at least
+\[
+ \frac{.4g\cdot.15\ell}{2(N+2g)}
+ \frac{.3\ell}{.3\ell+R}>.005 .
+\]
+Only tests on the current history enter this conditional bound.
+If too few cells pass, count an artificial success. For the
+resulting number $Z$ of successes in $J$ visits, successive
+conditioning gives $\E 2^{-Z}\le(1-.005/2)^J$. Therefore
+\[
+ \Prb\{Z\le3(\nu N+2g)\}
+ \le 2^{3(\nu N+2g)}(1-.005/2)^J\le e^{-10^{-5}N}
+\]
+for large $N$. Adding the exceptional probability for the path
+test and summing over both cores proves the required one-iteration
+bound. The concentration in~\eqref{eq:deficit} precludes return
+with all singleton parents at the first level. Low outputs always
+fail subset optimality. A union bound over iterations and restarts
+finishes Theorem~\ref{thm:typical}.

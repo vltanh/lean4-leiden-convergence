@@ -1,0 +1,139 @@
+\section{The leading constant in the modularity exponent}\label{sec:constant}
+Let $T_n(\lambda)$ denote the supremum of the expected wait on
+connected simple graphs from singletons with sampling weight
+$\exp(\lambda\Delta H)$. We let the degree grow here and measure
+temperature in $H$ units. Put $L=\lfloor\log n\rfloor$.
+
+\begin{theorem}\label{thm:constant}
+For each $\lambda_0>0$, uniformly for $\lambda\ge\lambda_0$,
+\begin{align*}
+ (1-o(1))n(\log n+\lambda)&\le\log T_n(\lambda)\\
+ &\le n\lambda+2n\log n+O(\log n).
+\end{align*}
+In particular if $\lambda/\log n\to\infty$ then
+$\log T_n(\lambda)\sim n\lambda$. There is also a sharp fixed-temperature
+statement for a single iteration. Over nonoptimal input partitions
+admitting an improving set of size at most $n/L$, let $p_n$ be the
+infimum probability of a strict improvement during one iteration.
+Then $-\log p_n\sim n(\log n+\lambda)$ uniformly for $\lambda\ge\lambda_0$.
+\end{theorem}
+
+\begin{proof}
+For a minimal witness of size $r$, order the outsiders in its
+parent first in arbitrary order, then the witness in the prescribed
+order. Specifying just the final $r$ positions costs at most $n^r$.
+Have the outsiders stay before the witness grows. As in Section~\ref{sec:mod} the
+action cost is at most $n^n e^{n\lambda}$. If there is an initial
+local move, no prescription is needed. The move budget proves the
+upper bounds with $r\le n$ or $r\le n/L$, respectively.
+
+\smallskip\noindent\textbf{An independent set occupying almost all vertices.}
+Use one clique of size $k=\lfloor n/L^2\rfloor$, eleven of size
+$b=\lfloor n/L\rfloor$, and two seeds for each clique. Connect
+each pair of seeds to each other and to the same two designated
+ordinary vertices of their own clique. Call these augmented cliques
+$S,B,E_1,\ldots,E_{10}$ with $S$ the small one. Put all
+$t=n-k-11b-24$ remaining vertices in an independent set $T$.
+Set $q=10\lfloor n/(10 L^6)\rfloor$. Each tip in $T$ has $q$
+neighbors in the ordinary part of $S$, and $19q/10$ in each
+ordinary part of $E_j$. Use consecutive cyclic positions,
+continuing from one tip to the next, so all loads differ by at
+most one in each clique. Write $d=20q$ and $v=dt$.
+
+Add $J$ edges between ordinary vertices of $S$ and $B$, avoiding
+an initial band of $\lceil b/4\rceil$ vertices in $B$ containing
+the two designated vertices. Take the edges round by round, each
+round matching all of $S$'s ordinary vertices into the available
+band complement by a different cyclic shift. This works until
+$J=\lfloor k^2/5\rfloor$, with maximum load at most $k/5+1$ on
+each side. Denote the volumes of $S,B,E_j$ by $s,u,e_j$.
+Uniformly along the list,
+\[
+ s=k^2+J+o(k^2),\quad u,e_j\sim b^2,\quad M\sim11b^2,\quad
+ v=o(k^2).
+\]
+Consider the partition with $A=S\cup T$ and each other augmented
+clique separate. The move $S\to B$ has gain
+\[
+ \Phi=J-qt+s(v-u)/M .
+\]
+It starts negative and ends positive since $1/5-(1+1/5)/11>0$.
+At each edge $s,u$ grow by one and $M$ by two. The subtracted
+quantity $s(u-v)/M$ increases, since $M>2s$ and $u>v$.
+Stop at the first positive value. Then $0<\Phi\le1$.
+
+\smallskip\noindent\textbf{Every tip must stay.}
+First consider moves taking an augmented clique intact or leaving
+it intact. Between $B$ and the $E_j$ there are no edges, nor
+between distinct $E_j$. A whole move between $A$ and $E_j$ loses
+since $19qt/10=o(s)$ and $e_j/M\to1/11$. A whole move between
+$A$ and $B$ has gain
+$\Phi+qt-v(s+u)/M<0$. Pure tip moves have negative gain because
+the current attachment per tip is at least $q-d(s+v)/M\sim q$,
+whereas $19q/10-de_j/M<q/5$ for large $n$. Moving $S$ with $x$
+tips to $E_j$ also loses, since the destination interaction is at
+most $19qt/10-se_j/M<0$ and the attachment to the remaining tips
+is nonnegative. A fresh split cannot help. The remaining comparison
+is
+\[
+ \Delta(S\cup X\to B)
+ =\Phi+x(q-d(s+u-v)/M)-d^2x^2/M
+ \le\Phi-qx/2,\qquad X\subseteq T,\quad |X|=x .
+\]
+
+To justify this reduction, round the ordinary moving vertices of
+the source clique of size $a\in\{k,b\}$ to all or none by majority.
+Round both seeds the same way, keeping the tip decision fixed.
+For $h$ ordinary exceptions and $j$ seed exceptions the unrounded
+gain loses at least $ah/2$ on clique edges and $2j-2h$ on seed
+attachments. Other incident edges can help by at most $.21ah$,
+by the load bounds and $tq/k=o(k)$. Each ordinary degree is at most
+$1.22a$, and the sum of source and destination volumes is at most
+$.19M$ for large $n$. The null term can therefore help by at most
+$.19(1.22ah+3j)$ by the volume perturbation bound. The total loss
+is at least $.04ah+1.4j$ for large $n$. Consequently the only strict
+improvement is $S\to B$. This also proves eligibility of every
+refined block within $A$, by the absence of profitable splits.
+
+\smallskip\noindent\textbf{Entry and exposure.}
+Prescribe first the visits of the seed pairs, then those of the
+ordinary cliques in order $S,B,E_1,\ldots,E_{10}$, with designated
+vertices first in each and the initial band first in $B$. Each seed
+prefers its partner to ordinary vertices of larger degree. The two
+designated vertices see both seeds. Each subsequent ordinary visitor
+has at least two edges into the growing clique and at most one
+into any singleton. More explicitly, after $i\ge2$ ordinary entries
+the penalty is at most $1.22a(1.22ai+6)/M<i/4$.
+The band in $B$ reaches size at least $b/4$ before any visitor
+has a competing offer from $S$, which is at most $k/5+1=o(b)$.
+Finally all tips join $A$ by the strict margins above, in any order.
+Unvisited nodes are already queued and visited neighbors
+outside the new community are appended behind the original queue.
+At the completed partition no individual can improve. The prescription
+costs at most $n^{n-t}=\exp(O(n))$.
+
+A first strict change at any level requires all tips to be singleton
+blocks of the first refinement. Indeed none may be tied to $S$ and
+tips cannot join one another. At a tip visit on a viable history,
+sum its scores over the other blocks. The sum is at least
+$aq$ with $a=1-d(s+v)/(qM)=1-o(1)$. There are at most $q$ positive
+targets because each uses an edge. If their number is $j$, convexity
+bounds their total weight below by
+\[
+ j\exp(\lambda aq/j)\ \ge\ c_{\lambda_0}q\exp(\lambda a).
+\]
+For example put $z=q/j\ge1$ and use
+$e^{\lambda a(z-1)}\ge 1+(\lambda_0/2)(z-1)$.
+A skipped tip already prevents success. Multiplying the conditional
+bounds gives probability at most
+$(c_{\lambda_0}q\exp(\lambda a))^{-t}$ per attempt.
+The gain is positive, $|S|=k+2\le n/L$, and on failure the same
+partition returns. Geometric domination including the first
+refinement and the entry probability gives
+\[
+ \log T_n(\lambda)\ge
+ t(\log q+\lambda a+\log c_{\lambda_0})-O(n).
+\]
+Since $t\sim n$ and $\log q=\log n-O(\log\log n)$ this proves both
+claims.
+\end{proof}

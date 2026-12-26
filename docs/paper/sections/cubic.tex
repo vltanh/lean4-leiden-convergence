@@ -1,0 +1,401 @@
+\section{Cubic graphs from singletons}\label{sec:singleton}
+A tie rule can steer the first iteration into a partition from
+which escape takes exponentially many attempts in expectation. Number the vertices starting at zero in
+binary. In a tie between best improving destinations prefer the
+one whose least label has smallest bitwise exclusive-or with the
+least label of the visiting node. Put a fresh destination last
+in a tie. This is one fixed deterministic rule. It gives priority
+to a sibling in a partition into aligned dyadic intervals.
+
+\begin{theorem}[Degree three from singleton vertices]\label{thm:singleton}
+There is a sequence of connected simple cubic graphs, with this
+label rule, such that from singletons
+\[
+ \log \E\tau\ \ge\ 1.3\cdot10^{-16}n
+ \qquad(\lambda\ge20)
+\]
+for all sufficiently large members of the sequence.
+Consequently three is the smallest maximum degree allowing
+exponential worst-case expected waiting for a fixed positive
+temperature in $H=mQ$ units, when deterministic tie rules are
+allowed. For each fixed $\lambda\ge20$ the order is
+$\exp(\Theta(n))$ along the sequence.
+\end{theorem}
+
+For example, $\theta_H=0.01$ suffices. The lower bound pays
+for an unlikely first iteration. It does not
+imply a typical delay on cubic graphs. The temperature restriction
+matters. A fixed positive temperature in $Q$ units
+eventually has $\lambda<20$.
+
+\subsection{A binary hierarchy with transverse edges}
+Use the constants
+\[
+ D=2^{110},\quad k=D/64,\quad K=2^{20},\quad
+ \eta=2^{-44},\quad q=(1-\eta)\frac{3D}{2K}.
+\]
+Here $D$ is the number of vertices per path and $q$ is an even
+integer. Use $K$ cores on a ring. Each has a left and right side,
+each of size $N=Dkg$ with $g=2^d-1$ and $d$ tending to infinity.
+Thus $n=2KN$.
+Each side contains $kg$ paths of $D$ vertices each, indexed by
+the same set on the two sides. A pair of paths with the same
+index is called a unit. Label the units consecutively, each as
+a left path followed by a right path in path order. Keep each core contiguous in this ordering. Within a core
+make $g$ cells of $k$ consecutive units, indexed by a complete binary heap with $d$ levels.
+
+We require the following edges. The detailed existence argument
+is given below.
+\begin{enumerate}
+\item Each side has a Hamiltonian cycle concatenating its paths.
+In addition every vertex has exactly one port for an extra edge.
+Each unit has one edge joining its own two paths. No two distinct
+units have more than one edge between them, counting both sides
+and all types of edge together. There are no other edges within
+a unit beyond its paths and this one joining edge.
+\item Units of each cell form a clique after contracting units.
+Every parent-child pair of cells is joined completely.
+\item Each path has $q$ marked vertices with cyclic separation
+at least $2L+3$ on the Hamiltonian cycle, $L=240000$.
+Their ports form a matching across the sides, except for one
+left and one right port per core used to link the ring. Thus
+$b=qkg-1$ edges join the sides within one core.
+\item The internal graph of each side has edge expansion at least
+$\alpha=1/30000$ against the smaller shore.
+\end{enumerate}
+
+\smallskip\noindent\textbf{Constructing the ports.}
+Reserve the within-unit edge at one mark of each path and
+implement the heap and clique links using left ports. These
+consume fewer than $4k$ ports per left path. Choose two disjoint
+Hamiltonian cycles of unit indices avoiding these links, one per
+side, and connect path ends accordingly. A simple graph on
+$kg$ indices of bounded forbidden degree leaves such a cycle
+for large $g$. Indeed a longest path in the allowed graph has
+both endpoints' neighbors on it. Since each has at least half
+the graph order in neighbors, some two consecutive positions
+allow closing the path into a cycle by reversing a segment.
+Connectivity then implies the path spans.
+
+Space the $q$ marks evenly, using the first vertex in selected
+consecutive chunks of length 128. For instance select chunk
+numbers $\lfloor j D/(128q)\rfloor$ for $0\le j<q$ starting at
+zero. This also leaves the required spacing across path ends.
+For the remaining $q-1$ marks per path, we will match left to
+right all at once. Also reserve positions 1 through 32 and 33
+through 64 in each chunk, numbering from zero, as outgoing and
+incoming slots for expansion. Assign the heap and clique links to
+unreserved positions. Each path still has at least $\lfloor D/3\rfloor$
+free ports since
+\[
+ \lfloor D/3\rfloor+q+4k+64(D/128)\le D.
+\]
+Each side has an even number of free ports. Indeed $D,q$ are
+even, expansion reserves an even number, and each internal link
+uses two. Split the free ports of each side into two equal lists
+in any way.
+
+\smallskip\noindent\textbf{Avoiding repeated unit pairs.}\label{sec:expansion}
+Here is a finite switching argument used for all five lists of
+links. Match $m_0$ source slots to $m_0$ target slots by a
+permutation $p$. Each slot carries its unit label, written $L_i$
+or $R_i$ on the two lists. Each label occurs at most $r$ times
+in each list. Let $F$ be a symmetric forbidden relation on the
+labels, including the diagonal, with at most $B$ forbidden labels
+per row. A legal assignment avoids $F$ and uses each unordered
+label pair at most once. Suppose
+\[
+ 20(B+2r)r\le m_0.
+\]
+Then legal assignments exist. Moreover for any legal $p$ and
+fixed $i$, at least $9m_0/10$ choices of $j$ allow exchanging
+$p(i)$ and $p(j)$ while retaining legality.
+
+To prove both assertions, temporarily include in $F$ all label
+pairs used by the current assignment, even when it is illegal.
+This adds at most $2r$ entries per row. Exclude $j$ if either
+of the proposed new links $L_i R_{p(j)}$ and $L_j R_{p(i)}$
+falls in this enlarged relation. At most $2(B+2r)r$ choices
+are excluded. First maximize the number of nonloops. If $i$
+is a loop, an allowed exchange makes both entries nonloops,
+a contradiction. Now among loopless assignments maximize the
+number of entries that are legal and unique. If $i$ is bad,
+an allowed exchange introduces two fresh links. They are
+distinct even as unordered pairs. Equality in the same direction
+would give $L_i=L_j$ and repeat an old link, and equality in
+reverse would make $i$ a loop. No unchanged good entry is lost.
+This proves existence, and the same count proves the exchange
+bound at every legal assignment.
+
+\smallskip\noindent\textbf{Expansion under these exclusions.}
+On one side there are $s=N/128$ chunks, so $m_0=32s$.
+Choose uniformly among the legal assignments. For a set of
+$u$ chunks with $0<u\le s/2$, put $x=u/s$ and let $T$ denote
+its $32u$ slots on either list. For a specified set $S$ of
+sources,
+\[
+ \Prb(p(S)\subseteq T)\le (10x/9)^{|S|}.
+\]
+Indeed fix $i\notin S$. From each assignment mapping
+$S\cup\{i\}$ into $T$ take every legal exchange at $i$,
+retaining the index $j$ and leaving the assignment unchanged
+if $j\in S$. This map on assignment-index pairs is injective,
+since the same operation undoes it. The output maps $S$ into
+$T$ and sends $j$ into $T$. Thus the ratio of counts at
+$S\cup\{i\}$ and $S$ is bounded by $|T|/(9m_0/10)$ whenever
+the denominator is positive. Induction proves the claim.
+
+If $Z$ counts arcs leaving the set, expanding the product gives
+\begin{align*}
+ \E x^Z
+ &=\E\prod_{i\in T}\big[x+(1-x)\one_{\{p(i)\in T\}}\big]\\
+ &\le [x+(1-x)10x/9]^{32u}
+ \le (x/16)^u x^{2u}.
+\end{align*}
+For the last inequality bound three factors per chunk by $3x$
+and the other 29 by $4/5$. Then $27(4/5)^{29}\le1/16$.
+It follows that $\Prb(Z\le2u)\le(x/16)^u$. Since
+$\binom su x^u\le(1+x)^s\le e^u\le4^u$, the union bound
+over every bad cut is at most $\sum_{u\ge1}4^{-u}=1/3$.
+Thus a single legal assignment supplies the required expansion.
+
+\smallskip\noindent\textbf{Combining the batches.}
+After the two cycles, the heap links and the diagonal, the
+forbidden count per unit is at most $D/2$. First match the
+$q-1$ transverse marks per path with $r=q-1$. The new bound
+is at most $D$. Next place the two expanding assignments in
+order, each with $r=D/4$, increasing the bound to at most
+$2D$. Finally match the two lists of free ports on each side,
+one side at a time. Here $r=D/2$ suffices, the forbidden count
+before either assignment is at most $3D$, and each list has
+size at least $\lfloor D/3\rfloor kg/2\ge 40D^2$ for $d\ge16$.
+The first three batches satisfy the switching inequality already
+when $kg\ge70D$. In every batch we forbid all pairs already
+used on either side. Remove one of the transverse links between
+distinct units in each core and reconnect its two ports around
+the ring, right to next left. This preserves the within-unit
+matching, simplicity and degree three. The side cycles and
+transverse edges connect each core, and the ring connects them all.
+
+For a cut with $C$ crossing edges inside one side, color each
+chunk by its first vertex. Let $w$ count chunks with an internal
+path crossing. All other chunks are monochromatic, and $w\le C$.
+For the smaller rounded class of $u$ chunks, at least $2u$
+outgoing arcs cross the rounded cut. At most $64w$ of these
+touch a nonmonochromatic chunk, so $2u\le C+64w$.
+The smaller vertex shore has size at most
+$128u+128w\le30000C$, as required.
+
+\subsection{The first iteration}
+At scales $a=1,2,4,\ldots,D$ running through powers of two, use
+the aligned intervals of length $a$ inside each unit. Each
+sibling pair is adjacent by exactly one edge. A current node
+has at most one edge to any other sibling pair. For $a=D$ this is
+simplicity between units. For smaller scales, within one
+path this follows from its linear order. Between paths it follows
+from the single joining edge and simplicity between units.
+
+Suppose these nodes start a local phase in separate communities.
+In any queue order the only groups formed are the sibling pairs.
+An unpaired visitor sees its free sibling with positive score
+$1-3a^2/n$, at least as good as every free target and strictly
+better than any formed pair. The tie rule selects its sibling.
+A paired visitor has no strictly better offer. The initial queue
+covers all nodes. Thus even appended visits preserve the conclusion.
+Within each such parent the two visits fail to contract it only
+if both stay. For $d\ge 13$, $n\ge384\cdot 2^{220}$, so
+$p=3a^2/n\le1/128$. For $\lambda\ge20$ the failure probability
+satisfies
+\[
+ (1+e^{\lambda(1-p)})^{-2}\le e^{-2\lambda(1-p)}
+ \le e^{-39} < 1/(8\cdot10^{16}).
+\]
+On full success the inherited partition again consists of
+singleton current nodes. There are fewer than $n$ required
+pair contractions in all. Their joint probability is at least
+$\exp(-15n/10^{18})$ by conditional multiplication, using
+$e^{-15/10^{18}}\le (1+15/10^{18})^{-1}\le 1-1/(8\cdot10^{16})$.
+
+The resulting nodes are the mixed units. In each core require
+its root cell first in arbitrary order, and the other cells by
+nondecreasing depth, with no constraints inside a depth.
+The first root visitor selects its dyadic sibling in the same
+cell, since the cell is aligned and $k$ is a power of two.
+This holds for interleaved cores by induction. The passive
+sibling has no reason to leave. Each other root visitor has at least two
+edges to the growing group, beating any singleton since the null
+penalty there is at most $6D/(Kg)\le 1/2$ for $d\ge94$.
+At every subsequent depth it has at least $k$ edges to the
+group through the preceding depth and loses at most $6D/K$
+to the null penalty. An outside singleton or a group in another
+core offers at most one edge. After the initial queue the entire
+cores are formed. No single unit then has a profitable move,
+as also follows from the cut calculation below.
+
+The order costs at most $\exp(4kg)$ per core for large $g$.
+For example use independent priorities, assigning intervals of
+length $2^{-j-1}$ to the depth $j$ above the last depth, placing
+the intervals in increasing depth order. The log
+cost per unit is at most
+$\log 2\sum_{j\ge0}(j+1)2^{-j}=4\log 2<4$,
+since the fraction at depth $j$ is at most $2^{-j}$.
+The total probability of the prescribed entry is at least
+\begin{equation}\label{eq:cubicentry}
+ \exp[-n(15/10^{18}+2/D)]\ge\exp(-2\cdot10^{-17}n).
+\end{equation}
+
+\subsection{Comparing entry and escape}\label{sec:comparison}
+The side cut has gain $h-b=\eta h+1$ in $H$, where
+$h=3N/(2K)$. The argument of Theorem~\ref{thm:cubic} applies
+verbatim to these side graphs, since it uses only the cycles,
+spacing, expansion and number of links. An improving move
+must disagree with the side split at fewer than $b/10000$
+vertices, since $3(h-b+1)/\alpha<b/10000$ for large $g$.
+Every union of mixed units disagrees at exactly $N$ vertices.
+No later level of the first iteration can make a strict change,
+so the prescribed entry really is an output.
+
+From that output each fresh iteration changes it with probability
+at most $K e^{-9b/40000}$. Here
+$b/n\to 3(1-\eta)/(4K^2)>6.81\cdot 10^{-13}$.
+In particular $b/n\ge6.81\cdot10^{-13}$ and
+$K\le\exp(n/10^{27})$ for all sufficiently large $g$.
+Thus the conditional change probability is at most
+$\exp(-1.53\cdot10^{-16}n)$. Geometric domination after
+\eqref{eq:cubicentry} proves Theorem~\ref{thm:singleton}.
+In particular a tiny probability of entry suffices. The order of the first queue of original vertices is unrestricted.
+The escape estimate is uniform over nonnegative inverse temperatures,
+so after entry the same lower bound holds if the temperature is
+chosen anew from the past before each attempt.
+
+\subsection{Coupling the cubic example to the finite experiment}
+Here we describe the bridge between the unbounded hierarchy and
+the finite comparison in \texttt{Comparison.explicit\_wait}.
+The more general \texttt{GraphWait.graph\_wait} permits adaptive
+execution trees.
+
+\smallskip\noindent\textbf{Entry.}
+At a successful matching level keep only the current pair index,
+whether the pair has already formed, and the best competing
+edge count and target size. If no competitor exists use a dummy
+offer with zero edges and unit size, together with the empty
+destination. Dividing the node volumes by the common unit
+volume, the offer has the form $e-sp$ with $p=3a^2/n$,
+$e\le1$ and $s\ge1$. A word containing every pair index is
+enough, with repetitions allowed. Each formed pair has just
+two singleton opportunities to contract, the second needed
+only when the first stays. Expose them consecutively for each pair, delaying
+revelation of other independent samples as needed. With
+$z=(1+e^{\lambda(1-p)})^{-1}$, the conditional value is
+$(1-z)u+z((1-z)v+zw)$, where the continuation after a merger
+can have different values $u,v$ on the two visits. The branch
+with value $w\ge0$ can be discarded. The matching budget is
+$\sum_{j=0}^{110}\lfloor n/2^{j+1}\rfloor\le n$.
+
+At the heap level, testing a priority for membership in a
+designated dyadic interval of length $2^{-j-1}$ exposes $j+1$
+fair bits. For the complete heap this costs exactly
+$Kk\sum_{j=0}^{d-1}2^{d-1-j}(j+1)\le n/10^{29}$ bits when
+all tests pass. Within the event
+the order may be arbitrary subject to the depth constraints.
+Record the two initial units of each core, then the additional
+arrivals with the margins above. Passive visits that make no
+change can be deleted. All such records give the same entry
+weight. Any change after completion would move the fiber of a
+map constant on each mixed unit. Pairing the left and right
+vertices of each unit in path order rules this out. Failed entry
+branches receive zero credit, even if they take a long time.
+
+\smallskip\noindent\textbf{Fresh attempts.}
+For each core take the retained radius-two balls, restricted to
+that core, and pad each to ten positions, placing its center
+in slot zero. Put the residual vertices in separate positions.
+Use one uniform permutation of this padded population. Restrict
+it to actual vertices in each core. These orders have the
+desired joint law by symmetry. Independently choose a uniform
+quarter of $[0,1)$ for each retained center and sample uniformly
+inside that quarter.
+
+For each ball record the index of its earliest slot and the
+sample quarter. Every vector of such pairs has the same number
+of preimages. To transform one vector into another, interchange
+the indicated two slot labels within each ball and interchange
+the indicated quarter labels. This is an involution between
+the two fibers. Thus the entries are independent uniform pairs
+in $\{0,\ldots,9\}\times\{0,\ldots,3\}$. A zero pair
+forces a merger. Indeed an earlier visitor outside the ball
+cannot absorb the center or any neighbor. With weight
+$w=e^{\lambda(1-3/n)}\ge1$ the marked partner's initial interval
+has length at least $w/(1+3w)\ge1/4$. In detail, the two
+endpoints are eligible since a single internal neighbor beats
+the null penalty $3(2N-1)/n$. A target with nonnegative score
+contains a neighbor and hence is that neighbor's singleton
+when the neighborhood is free. Thus there are at most three
+such targets, each of weight $w$, and staying has weight one.
+This argument leaves the permutation unconditioned on later decisions.
+
+Record a joining vertex by pointing it to the current label of
+one of its neighbors in the chosen block. Such a neighbor exists
+because nonadjacent positive-volume sets have negative interaction.
+The source is a singleton, so old equalities of labels persist.
+All higher nodes before the first change are fibers of compositions
+of maps from earlier nodes to later nodes. A first change must
+therefore supply the moving fiber, its destination and the recorded
+visits at each marked center in the source core. The record \texttt{BallTrace.First} uses a common ordered scan
+in the source core. Projecting it at each exposed center gives
+the fields of \texttt{RefineTrace.Change}. The finite experiment grants
+immediate success at this first change. This can only shorten
+the waiting time.
+
+\smallskip\noindent\textbf{An explicit comparison.}
+For each padded permutation and vector of quarters, count an
+escape whenever \emph{some} source core, admissible scan and
+sequence of later aggregation maps can expose a strict move.
+The scan uses the marked partner's exact first interval. On
+the rest of the interval allow any eligible nonnegative merge
+or a stay. Allow any position within a prescribed quarter.
+Let $r_*$ be the fraction of these finite draws admitting escape.
+The forced-pair argument applies to every witness, so
+$r_*\le\exp(-1.53\cdot10^{-16}n)$. The original singleton
+phase cannot change the cores. All later strict changes have
+a witness of this form. Even if a witness is never used in an
+actual run, the comparison stops on that draw. Thus, writing
+$B$ for the priority bit count above, the finite quantity
+\[
+ 2^{-B}\prod_{j=0}^{110}
+ \left[1-\big(1+e^{\lambda(1-3\cdot 2^{2j}/n)}\big)^{-2}\right]^{n/2^{j+1}}
+ \sum_{h=0}^t(1-r_*)^h
+\]
+is a lower bound on the expected wait. It charges only successful
+entry and stops at the first possible change or at the horizon.
+
+\smallskip\noindent\textbf{Residual randomness and truncation.}
+At a finite horizon we can preassign fresh permutations and
+quarters at every attempt. Fix the remaining independent randomness,
+including the position inside each quarter. At a given attempt
+one has a decision for every possible draw. Each stop comes
+with its scan and its first strict change. The other draws have
+their own continuations. There are finitely many Boolean decision
+tables through the horizon, so grouping the residual randomness by
+table gives a finite mixture. A witnessing trace for each stop
+suffices. Almost sure termination suffices for this argument since
+only finitely many draw histories are involved.
+
+Let $p_*=\exp(-1.53\cdot10^{-16}n)$. Counting the missed output
+at entry and at most $t$ further missed outputs gives expected
+count at least $\sum_{j=0}^t(1-p_*)^j$ conditional on entry.
+Indeed each fresh attempt contributes the continuation count
+unless it changes the output. This recursion is preserved by
+mixtures. Allowing $a$ remaining pair tests and $b'$ remaining
+priority bits multiplies this lower bound by at least
+$\exp(-15a/10^{18}-b')$. This follows by induction on the
+entry tree using the two-visit formula, $1/2\ge e^{-1}$ and
+\[
+ e^{-15/10^{18}}\le (1+15/10^{18})^{-1}
+ \le 1-1/(8\cdot10^{16}).
+\]
+After paying for entry the limiting lower bound is at least
+$\exp(-2n/10^{17})/p_*>\exp(1.3\cdot10^{-16}n)$.
+One finite $t$ therefore suffices uniformly over all such trees.
+Each counted output precedes subset optimality, which proves
+the expectation bound without assuming the expectation is finite.

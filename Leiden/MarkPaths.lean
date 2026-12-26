@@ -1,4 +1,8 @@
-import Leiden.SideFamily
+module
+
+public import Leiden.SideFamily
+
+@[expose] public section
 
 /-! Disjoint arms of length L going in the two directions from a
 marked vertex. A direction either sees a crossing or uses up L

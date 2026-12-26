@@ -1,0 +1,116 @@
+\subsection{The degree threshold for a negative cut}\label{sec:padding}
+Write $J=\overline G$, $\alpha=1-\gamma$, and consider
+\[
+ D_J(X)=\alpha |X||\bar X|-E_J(X,\bar X).
+\]
+Theorem~\ref{thm:hard} asks whether $\min_X D_J(X)\ge0$ in the
+one-community case. The empty cut is allowed. If $J$ has order $n$
+and $\Delta(J)\le\alpha n/2$, the answer is always yes, by summing
+degrees on the smaller shore. We give bounds on both sides of this
+threshold. Throughout, $\alpha$ is fixed and rational in $(0,1)$.
+
+\begin{theorem}[Degree threshold]\label{thm:threshold}
+For every fixed rational $0<\epsilon<1$, deciding whether a negative
+cut exists is NP-complete even for $\Delta(J)\le\alpha n/2+n^\epsilon$.
+Equivalently the hardness in Theorem~\ref{thm:hard} holds for graphs
+of minimum degree at least $(1+\gamma)n/2-1-n^\epsilon$.
+
+For $c\ge0$ and $\Delta(J)\le\alpha n/2+c$, a minimizing cut can
+be found in $2^{O_\alpha(c+1)}n^{O_\alpha(1)}$ time. In particular,
+logarithmic additive slack admits polynomial time.
+\end{theorem}
+
+\begin{proof}
+Start with an arbitrary complement instance of order $u$. Add a
+disjoint regular bipartite component with shores of size $N$ and
+degree $d=\alpha(N+u)$. Choose $N$ so $d$ is integral,
+$u\le d\le N$ and $\alpha u/2\le(2N+u)^\epsilon$. It suffices to
+take a large enough polynomial in $u$ and round up in the prescribed
+residue class. Join each left vertex to the $d$ cyclic offsets
+$0,\ldots,d-1$ on the right. At order $n=2N+u$ the maximum degree
+is $d=\alpha n/2+\alpha u/2$, as required.
+
+Orient a cut so its chosen shore contains $k\le N$ added vertices
+and let $v$ be its original vertex count. At most $kd$ added edges
+cross. Relative to the original cut, the increase in cost is at least
+\begin{equation}\label{eq:padding}
+ \alpha\big[k(2N-k)+k(u-v)+(2N-k)v\big]-kd
+ =\alpha(N-k)(k+2v)\ge0.
+\end{equation}
+Adding exactly the left shore to any original cut attains zero
+increase. The minimum cost is therefore preserved exactly.
+The reduction preserves singleton safety for large outputs since
+$d<\alpha(n-1)$. In the complement every original vertex is adjacent
+to every added vertex, so the CPM graph has diameter at most two.
+
+\smallskip\noindent\textbf{Search near the threshold.}
+
+Include the empty cut among the candidates. It suffices to recover
+a global minimizer of negative cost if one exists. Write its shore
+sizes as $n/2\pm z$ with $z\ge0$. The degree bound on the smaller
+shore gives $z<c/\alpha$. If $n<2c/\alpha$ use exhaustive search.
+Otherwise, writing $d_\times(v)$ for the number of neighbors across
+this cut, we have
+\[
+ \sum_v (\alpha n/2+c-d_\times(v))
+ < nc+2\alpha z^2\le 2nc .
+\]
+Put $\delta=\alpha^2/128$ and $s=\lceil 2c/\delta\rceil$.
+At most $s$ vertices have deficit greater than $\delta n$.
+Call the others good. A good vertex has degree at least $\alpha n/4$
+and at most $\delta n$ neighbors on its own shore. Good vertices
+with more than $2\delta n$ common neighbors must agree in color.
+
+Choose a maximal set of good representatives with pairwise common
+neighbor counts at most $2\delta n$. If there are $r$ representatives,
+let $a_v$ count the representatives adjacent to $v$. Then
+\[
+ r^2\alpha^2 n^2/16\le (\textstyle\sum_v a_v)^2
+ \le n\sum_v a_v^2\le n(rn+2\delta nr^2).
+\]
+Thus $r\le64/(3\alpha^2)$. Enumerate all tuples up to this size
+and all their binary colorings. For each, keep the assigned colors
+and give each other vertex the color of any representative with
+more than $2\delta n$ common neighbors, using an arbitrary default.
+The true tuple gives a tentative coloring with at most $s$ errors.
+
+For a vertex, compare its contributions to $D_J$ in the two
+possible colors, holding all other colors fixed. Each mistaken
+neighbor or nonneighbor changes this difference by at most two.
+Using the tentative coloring, fix every vertex whose absolute
+difference exceeds $2s$ to the cheaper color, making all decisions
+before changing any colors. For the true tuple, global optimality
+forces every decision made this way. Indeed, in the minimizing cut
+a good vertex has an increase on flipping of at least
+\[
+ \alpha n/2-2\delta n-2c-\alpha .
+\]
+The edge term contributes at least $d_\times(v)-\delta n$,
+and the product term loses at most $\alpha(2z+1)$.
+If this displayed bound is at most $4s$, then $n=O_\alpha(c+1)$
+and exhaustive search suffices. Otherwise every good vertex is
+fixed for the true tuple. Skip tuples leaving more than $s$ vertices
+unfixed and try every coloring of the remaining vertices for each
+other tuple. Evaluating the resulting cuts proves the time bound.
+
+\end{proof}
+
+\begin{corollary}[Induced subgraph games]\label{cor:core}
+For $\gamma=p/q$ in lowest terms, assign weight $q-p$ to each
+edge of $G$ and $-p$ to each nonedge. A coalition earns the sum
+of weights inside it. Both core nonemptiness and membership of the
+Shapley allocation in the core are coNP-complete for these prescribed
+weights, even when every weighted degree is positive.
+\end{corollary}
+\begin{proof}
+The Shapley allocation gives each vertex half
+its weighted degree, since either endpoint of a pair is last with
+probability $1/2$. Thus the excess of a coalition's allocation over
+its value is half its cut weight. Conversely a negative cut makes
+the core empty by summing the two shore constraints, since the
+total payment must equal the grand coalition's value.
+This is the cut criterion of~\cite[Lemmas~1 and~2]{deng}.
+The cut weight equals $q$ times the centered cut in Theorem~\ref{thm:hard}.
+The reduction there gives strictly positive singleton cuts, hence
+strictly positive weighted degrees.
+\end{proof}

@@ -1,5 +1,9 @@
-import Leiden.Entry
-import Leiden.Robust
+module
+
+public import Leiden.Entry
+public import Leiden.Robust
+
+@[expose] public section
 
 namespace Leiden
 noncomputable section
@@ -96,10 +100,10 @@ theorem witness_probability {n : ℕ} (hn : 0 < n) {β : ℝ}
     (z : ℕ → ℝ) (hz : ∀ i < n, 1/((n:ℝ)*Real.exp β) ≤ z i) :
     Real.exp (-(n:ℝ)*β)/((n.factorial:ℝ)*(n:ℝ)^n) ≤
     (1/(n.factorial:ℝ)) * ∏ i ∈ range n, z i := by
-  apply le_trans _ (mul_le_mul_of_nonneg_left (prod_le_prod
+  apply le_trans _ (mul_le_mul_of_nonneg_left (prod_le_prod₀
     (s:=range n) (f:=fun _ => 1/((n:ℝ)*Real.exp β)) (g:=z) (fun _ _ => by positivity)
     (fun i hi => hz i (mem_range.mp hi))) (by positivity : (0:ℝ) ≤ 1/(n.factorial:ℝ)))
-  rw [prod_const,card_range,neg_mul,Real.exp_neg,Real.exp_nat_mul,div_pow,one_pow,mul_pow]
+  rw [prod_const,card_range,neg_mul,Real.exp_neg,Real.exp_natCast_mul,div_pow,one_pow,mul_pow]
   apply le_of_eq
   ring
 

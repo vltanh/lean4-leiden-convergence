@@ -1,4 +1,8 @@
-import Leiden.Time
+module
+
+public import Leiden.Time
+
+@[expose] public section
 
 namespace Leiden
 open Finset

@@ -1,4 +1,8 @@
-import Leiden.CubicAssembly
+module
+
+public import Leiden.CubicAssembly
+
+@[expose] public section
 
 /-! Greedy packing and the cubic Moore bounds, with no girth
 hypothesis. Neighbors of labels outside the graph can be empty. -/

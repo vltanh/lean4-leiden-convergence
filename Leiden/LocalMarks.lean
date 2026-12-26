@@ -1,4 +1,8 @@
-import Leiden.Budget
+module
+
+public import Leiden.Budget
+
+@[expose] public section
 
 namespace Leiden.Modularity.Budget
 open Finset Real
@@ -30,7 +34,7 @@ theorem representative_weight {I J : Type*} {R : Finset I} {U : Finset J}
       have hx := exp_le_exp.mp hh
       apply (local_price (hb i hir) (hl i hir) (hv i hir) ht).trans
       unfold z
-      rw [← exp_nat_mul,← exp_add,exp_le_exp]
+      rw [← exp_natCast_mul,← exp_add,exp_le_exp]
       push_cast
       linarith
     _ ≤ exp (31*K/128)*exp (K/128) := by

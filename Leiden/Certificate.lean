@@ -1,4 +1,8 @@
-import Leiden.Delay
+module
+
+public import Leiden.Delay
+
+@[expose] public section
 
 /-!
 A finite reduction of the maximum-degree example. Inputs are volume

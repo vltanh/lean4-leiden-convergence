@@ -1,4 +1,8 @@
-import Leiden.PadSlots
+module
+
+public import Leiden.PadSlots
+
+@[expose] public section
 
 /-! The graph input has no chosen centers, order record, unit pairing,
 entry weight, tail inequality or local escape estimate. Repacking
@@ -12,7 +16,7 @@ variable {G : Ring} {d : ℕ}
 
 structure Graph (G : Ring) (d : ℕ) where
   depth : 13 ≤ d
-  count : G.cores.card = 2^32
+  count : G.cores.card = 2^20
   n : G.n = total d
   links : G.b = (q:ℝ)*units d-1
   draw : ∀ i ∈ G.cores, Drawing G (IndexSet d) i
@@ -57,9 +61,9 @@ theorem graph_wait (s : Graph G d) :
     ∃ P, ∃ b : Blueprint (repack G P) d,
       ∃ pad : Padding (repack G P) ((vertices G).card+1),
       Set.InjOn pad.code (vertices G) ∧
-      ∃ t, ∀ {β v : ℝ}, 64 ≤ β →
+      ∃ t, ∀ {β v : ℝ}, 20 ≤ β →
         Run pad (pairing b) β t (matchCount d) (bitCount d) v →
-        exp (4*G.n/10^24) < v := by
+        exp (13*G.n/10^17) < v := by
   obtain ⟨P,⟨b⟩,⟨g⟩⟩ := prepare s
   obtain ⟨pad,inj⟩ := padded b g
   obtain ⟨miss,t,h⟩ := cubic_wait b

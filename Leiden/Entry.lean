@@ -1,4 +1,8 @@
-import Leiden.Ballot
+module
+
+public import Leiden.Ballot
+
+@[expose] public section
 
 namespace Leiden
 noncomputable section

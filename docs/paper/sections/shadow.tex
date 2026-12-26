@@ -1,0 +1,87 @@
+\section{Why escape is rare}\label{sec:rare}
+\begin{lemma}[Shape of improvements]\label{lem:shape}
+If $r\ge1$, every strict move at $P$ goes from $C$ to $D$. If it takes
+$u$ vertices of $S$ and $x$ of $T$, then $k-u<h$ and $x<h$. For $h=1$
+there is exactly one strict move. It takes $S$ to $D$.
+\end{lemma}
+\begin{proof}
+Splitting either clique into two parts cannot help. A subset of $D$
+has nonpositive interaction with $C$, since $k-rk\le0$. The rescaled
+gain from $C$ to $D$ equals
+\[
+ g(u,x)=(u-rx)(k+h)-(u+x)(2k-u-x).
+\]
+It is largest in $r$ at $r=1$ over the range in the lemma. There it is
+\[
+ u(u+h-k)+x(2u+x-3k-h)
+  =(k-x)(h-x)-(k-u)(h+u+2x).
+\]
+The left expression is nonpositive for $u\le k-h$ and the right
+expression is nonpositive for $x\ge h$. Finally $g(k,0)=kh$.
+\end{proof}
+
+For $k=20$, $h=1$ and $\gamma=1/2$, a single vertex of $S$ would
+lose 9 units of quality by moving. Moving 19 together breaks even.
+All 20 together gain 10. Adding even one vertex of $T$ to that group
+again gives zero gain. Strict acceptance is essential here.
+
+In any maximizing partition each of $T,S,D$ is intact. Indeed, if two
+blocks split one such class, fix the other vertices and reallocate
+that class between these two blocks with their total held fixed.
+The objective is a strictly convex quadratic in the allocation since
+the within-class coefficient is positive. An endpoint improves any
+interior choice. With each class intact the only positive interactions
+are $k^2$ and $k(k+h)$ in rescaled units. Joining all three classes
+adds $k^2-rk(k+h)<0$ to the score of $Q$. This proves uniqueness and
+the gap claimed in Theorem~\ref{thm:main}.
+
+\begin{lemma}[Counting across all levels]\label{lem:shadow}
+Suppress local moves and refine the two fixed parent cliques repeatedly
+until each is a single node. Let $\mathcal F$ contain all distinct nodes
+exposed in $C$ at the starts of the local moving phases, including the
+original singletons. Conditional on an unlabelled history, one may assign
+the $k$ labels of type $S$ uniformly among the $2k$ leaves of $C$.
+An escape in the actual iteration occurs exactly when some
+$B\in\mathcal F$ has a strict move.
+\end{lemma}
+\begin{proof}
+Until a strict move, the actual and suppressed processes can use exactly
+the same choices. The first local phase with any strict move available
+must take one, because every node is visited before the queue can end.
+Strict improvements cannot be undone by later phases. This proves the
+equivalence without conditioning the random choices on earlier failures.
+
+Every block inside either clique satisfies the connectivity tests.
+Random orders, merge gains and eligibility in $C$ depend only on the
+internal graph and node masses. A permutation of its original vertices
+carries the law of the suppressed history into itself. Equivalently,
+apply an independent uniform permutation to the leaves after drawing
+the history. The inverse image of $S$ is a uniform $k$-set. External
+edges are used to test for improvement only after this random assignment.
+Since the first visitor in a nonsingleton parent can merge with
+probability at least $1/2$, the suppressed process terminates almost surely.
+\end{proof}
+
+For $h=1$ the desired set must occur exactly. Aggregation can only
+coarsen the partition of leaves. Any two recorded nodes are disjoint
+or nested, so distinct $k$-sets are disjoint. There are at most two,
+even if a level repeats. In fact
+\begin{equation}\label{eq:exact}
+ p_{k,1}=\frac{\E\,|\{B\in\mathcal F:|B|=k\}|}{\B}.
+\end{equation}
+In general Lemma~\ref{lem:shape} gives $k-h<|B|<k+h$ and
+$|B\mathbin{\triangle} S|\le2h$. At most two blocks of each possible
+size fit since $3(k-h)>2k$. For a fixed $B$ the map
+$S\mapsto B\mathbin{\triangle} S$ is injective. A union bound proves
+\eqref{eq:cap}. This counting argument also works for any
+permutation-invariant internal hierarchy with nested blocks and a
+move test at the exposed nodes.
+
+For example, at $k=4t$ and $h=t$, use
+\[
+ 3^{2k-2h}\sum_{i=0}^{2h}\binom{2k}{i}\le4^{2k},
+ \qquad \B\ge 4^k/(2k+1)
+\]
+to obtain $\prob\le4t(8t+1)(256/729)^t$. Here $n=13t$ and the lost
+quality is $4(1-\gamma)n^2/169$. Both communities are cliques
+throughout the wait.

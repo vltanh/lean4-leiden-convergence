@@ -1,4 +1,8 @@
-import Leiden.Tickets
+module
+
+public import Leiden.Tickets
+
+@[expose] public section
 
 /-! One common ordered scan, not a separate history per center.
 A favorable priority is computed from the actual preceding list

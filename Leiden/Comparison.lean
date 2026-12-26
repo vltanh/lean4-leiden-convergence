@@ -1,4 +1,8 @@
-import Leiden.WeightedScan
+module
+
+public import Leiden.WeightedScan
+
+@[expose] public section
 
 /-! A specific lower comparison, with no execution-tree premise.
 Count a draw as an immediate escape whenever *some* weighted scan
@@ -99,8 +103,8 @@ theorem explicit_wait (s : Graph G d) :
     (∃ i ∈ G.cores, ∃ X ⊆ G.core i, 0 < delta G.w (G.core i) ∅ X) ∧
     ∃ P, ∃ pad : Padding (repack G P) ((PadSlots.vertices G).card+1),
       Set.InjOn pad.code (PadSlots.vertices G) ∧
-      risk pad ≤ exp (-(405*G.n/10^26)) ∧
-      ∃ t, ∀ β : ℝ, 64 ≤ β → exp (4*G.n/10^24) < comparison pad d t β := by
+      risk pad ≤ exp (-(153*G.n/10^18)) ∧
+      ∃ t, ∀ β : ℝ, 20 ≤ β → exp (13*G.n/10^17) < comparison pad d t β := by
   obtain ⟨P,⟨blue⟩,⟨graph⟩⟩ := prepare s
   obtain ⟨pad,inj⟩ := PadSlots.padded blue graph
   obtain ⟨miss,t,h⟩ := cubic_wait blue

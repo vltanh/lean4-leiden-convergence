@@ -1,4 +1,8 @@
-import Leiden.Modularity
+module
+
+public import Leiden.Modularity
+
+@[expose] public section
 
 /-! Modularity gap and the obstruction to a high-imbalance union.
 The normalized ordinary imbalance y is expressed as a fraction of N. -/
@@ -67,7 +71,7 @@ theorem union_obstruction {ι : Type*} [DecidableEq ι] (S T : Finset ι)
     (r b : ι → ℕ) :
     ∑ i ∈ S, score (r i) (b i) ≤
       3 * ((∑ i ∈ S ∩ T, b i) + ∑ i ∈ S \ T, r i) := by
-  rw [← sum_inter_add_sum_diff S T (fun i => score (r i) (b i)), mul_add,
+  rw [← sum_inter_add_sum_sdiff S T (fun i => score (r i) (b i)), mul_add,
     mul_sum, mul_sum]
   apply add_le_add
   · exact sum_le_sum fun i _ => (minority _ _).trans (Nat.mul_le_mul_left _ (min_le_right _ _))

@@ -1,4 +1,8 @@
-import Leiden.Graph
+module
+
+public import Leiden.Graph
+
+@[expose] public section
 
 /-!
 A shuffled suffix is drawn without replacement. Bound the chance of

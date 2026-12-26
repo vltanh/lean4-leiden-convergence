@@ -1,4 +1,8 @@
-import Leiden.Modularity
+module
+
+public import Leiden.Modularity
+
+@[expose] public section
 
 namespace Leiden.Modularity
 open Finset

@@ -1,5 +1,9 @@
-import Leiden.CubicLaw
-import Mathlib.Data.Fintype.Perm
+module
+
+public import Leiden.CubicLaw
+public import Mathlib.Data.Fintype.Perm
+
+@[expose] public section
 
 /-! Uniform random permutations with forbidden positions and pair
 constraints. Only a lower bound on legal switches is needed. -/
@@ -55,9 +59,9 @@ theorem switch_bound {P : Finset (Perm A)} (h : Rich P) (S T : Finset A) (x : A)
     have h0 (a) (ha : a ∈ S) := good a (mem_insert_of_mem ha)
     have hy0 := good x (mem_insert_self _ _)
     by_cases hy : y ∈ S
-    · simp only [R,switchPair,hy,if_true,mem_filter,mem_product,mem_univ,and_true,hit]
+    · simp only [R,switchPair,hy,ite_true,mem_filter,mem_product,mem_univ,and_true,hit]
       exact ⟨⟨hp,h0⟩,h0 y hy⟩
-    · simp only [R,switchPair,hy,if_false,mem_filter,mem_product,mem_univ,and_true,hit]
+    · simp only [R,switchPair,hy,ite_false,mem_filter,mem_product,mem_univ,and_true,hit]
       refine ⟨⟨sw,?_⟩,by simpa [swapAt] using hy0⟩
       intro a ha
       have ax : a ≠ x := by rintro rfl; contradiction

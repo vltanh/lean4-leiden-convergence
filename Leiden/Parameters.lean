@@ -1,4 +1,8 @@
-import Leiden.Certificate
+module
+
+public import Leiden.Certificate
+
+@[expose] public section
 
 /-! Limiting scale, padding mixture and numerical slack for the fixed
 degree example. The comparisons are exact rational calculations. -/

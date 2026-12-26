@@ -1,4 +1,8 @@
-import Leiden.Dyadic
+module
+
+public import Leiden.Dyadic
+
+@[expose] public section
 /-! The ordered portion of the first macro queue, and its priority
 price. Only the initial two visitors can tie with an outside target.
 After the first visit the passive sibling is already in the root. -/
@@ -16,7 +20,7 @@ structure Arrival where
   outside : ℝ
   alternative : outside ≤ 1
   support : (2 ≤ edges ∧ penalty ≤ 1/2) ∨
-    (2^104 ≤ edges ∧ penalty ≤ 6*(2:ℝ)^110/2^32)
+    (2^104 ≤ edges ∧ penalty ≤ 6*(2:ℝ)^110/2^20)
 
 def advance (a : Arrival) (F : Finset ℕ) : Option (Finset ℕ) :=
   if max 0 a.outside < a.edges - a.penalty then some (insert a.unit F) else none
@@ -56,10 +60,10 @@ theorem priority {n : ℝ} (a : Phase)
     rw [exp_neg, ← one_div]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith [add_one_le_exp 1])
   unfold price
-  rw [grow, a.coverage, if_pos rfl]
-  apply le_trans _ (prod_le_prod (fun i _ => pow_nonneg (exp_pos _).le (a.rank i+1))
+  rw [grow, a.coverage, ite_eq_left rfl]
+  apply le_trans _ (prod_le_prod₀ (fun i _ => pow_nonneg (exp_pos _).le (a.rank i+1))
     (fun i _ => pow_le_pow_left₀ (exp_pos _).le h (a.rank i+1)) (s:=a.units))
-  simp_rw [← exp_nat_mul]
+  simp_rw [← exp_natCast_mul]
   rw [← exp_sum, ← sum_mul, exp_le_exp]
   push_cast
   linarith

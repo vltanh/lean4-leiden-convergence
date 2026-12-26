@@ -1,4 +1,8 @@
-import Leiden.Layout
+module
+
+public import Leiden.Layout
+
+@[expose] public section
 
 /-! Geometric certificate at the scale of paths and chunks. The
 coarse cut bounds, normalization, spacing charge, parameter margins
@@ -7,7 +11,7 @@ namespace Leiden.PortGeometry
 open Finset Real Leiden.CubicCuts Leiden.CubicProcess Leiden.General
 noncomputable section
 
-def K : ℝ := 2^32
+def K : ℝ := 2^20
 def ideal (N : ℝ) : ℝ := 3*N/(2*K)
 def links (N : ℝ) := (1-1/2^44)*ideal N-1
 

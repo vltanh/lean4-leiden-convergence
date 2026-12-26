@@ -1,5 +1,9 @@
-import Leiden.Bounded
-import Leiden.Exposure
+module
+
+public import Leiden.Bounded
+public import Leiden.Exposure
+
+@[expose] public section
 
 /-! Degree interpolation. Scores in H units. In the second construction
 q = k neighbors on the hub side. The gap is tuned in single edges. -/
@@ -100,7 +104,7 @@ theorem useful_mass {I : Type*} (F : Finset I) (a b loss : I → ℝ) {k : ℝ}
 theorem local_price {a b loss β u : ℝ} (hb : b ≤ a) (hl : loss ≤ 15*a/16)
     (hu : u ≤ a+b) (ht : 0 ≤ β) :
     exp (β*u) ≤ exp (β*(a-loss))^32 := by
-  rw [← exp_nat_mul,exp_le_exp]
+  rw [← exp_natCast_mul,exp_le_exp]
   push_cast
   nlinarith
 

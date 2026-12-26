@@ -1,4 +1,8 @@
-import Leiden.Barrier
+module
+
+public import Leiden.Barrier
+
+@[expose] public section
 
 /-! A finite conditional-probability argument. Guesses are fixed before
 the experiment. Success at a marked visit includes the check of the
@@ -123,7 +127,7 @@ theorem exponential_cost {n m : ℕ} {c a : ℝ}
     (hu : a ≤ (4:ℝ)^n * exp (-(m:ℝ)*c)) :
     a ≤ exp (-(m:ℝ)*c/2) := by
   apply hu.trans
-  rw [show (4:ℝ)^n = exp ((n:ℝ)*log 4) by rw [exp_nat_mul, exp_log (by norm_num)],
+  rw [show (4:ℝ)^n = exp ((n:ℝ)*log 4) by rw [exp_natCast_mul, exp_log (by norm_num)],
       ← exp_add,exp_le_exp]
   linarith
 

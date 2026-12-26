@@ -1,4 +1,8 @@
-import Leiden.Graph
+module
+
+public import Leiden.Graph
+
+@[expose] public section
 
 /-! Finite inequalities for the fixed-resolution reduction.
 The matrix is centered before the small number of pair changes.

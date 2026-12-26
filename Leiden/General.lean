@@ -1,8 +1,12 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 /-! General graphs. A symmetric pair score can be positive, zero or
 negative. Blocks and improving subsets are actual finite vertex sets. -/
@@ -53,7 +57,7 @@ lemma split_identity (hw : ∀ x y, w x y = w y x) {A B X Y : Finset V}
     simpa [union_sdiff_of_subset hy] using
       (union_left w (show Disjoint Y (X \ Y) from disjoint_sdiff) D)
   unfold delta
-  rw [pieces hx hy,pieces hx hz,sdiff_sdiff_eq_self hy,
+  rw [pieces hx hy,pieces hx hz,Finset.sdiff_sdiff_eq_self hy,
     union_right w hd,union_right w he,hadd B,hadd (A \ X),
     symmetric w hw Y (X \ Y)]
   ring
@@ -73,11 +77,16 @@ lemma nonempty {A X : Finset V} (hg : Grows w A X) : X.Nonempty := by
 def Better (A B X : Finset V) : Prop :=
   0 < delta w A B X ∨ 0 < delta w A ∅ X
 
-/-- Minimality may be taken over just the specified destination and
-the empty destination. The set need not be minimal for other moves. -/
-theorem witness (hw : ∀ x y, w x y = w y x) {A B Z : Finset V}
+/-- A minimal improving set can grow from every seed. Each proper
+nonempty prefix admits a next vertex with a quantitative gain. -/
+theorem quantitative_witness (hw : ∀ x y, w x y = w y x) {A B Z : Finset V}
     (hz : Z ⊆ A) (hg : 0 < delta w A B Z) :
-    ∃ X ⊆ Z, Better w A B X ∧ Grows w A X := by
+    ∃ X ⊆ Z, X.Nonempty ∧ ∃ D, (D = B ∨ D = ∅) ∧ 0 < delta w A D X ∧
+      ∀ Y ⊂ X, Y.Nonempty →
+        0 ≤ interaction w Y (A \ Y) ∧
+        delta w A D X ≤ 2 * interaction w (X \ Y) Y ∧
+        ∃ u ∈ X \ Y, delta w A D X ≤
+          2 * ((X \ Y).card : ℝ) * ∑ y ∈ Y, w u y := by
   classical
   let candidates := Z.powerset.filter (Better w A B)
   have hne : candidates.Nonempty :=
@@ -98,6 +107,43 @@ theorem witness (hw : ∀ x y, w x y = w y x) {A B Z : Finset V}
     by_contra h
     rw [not_nonempty_iff_eq_empty.mp h] at h₂
     simp [Better,delta,interaction] at h₂
+  obtain ⟨D,hd,pos⟩ : ∃ D, (D = B ∨ D = ∅) ∧ 0 < delta w A D X := by
+    rcases h₂ with h | h
+    · exact ⟨B, Or.inl rfl, h⟩
+    · exact ⟨∅, Or.inr rfl, h⟩
+  refine ⟨X, hXZ, hxne, D, hd, pos, ?_⟩
+  intro Y hy nonemptyY
+  have hz' : X \ Y ⊂ X := by
+    obtain ⟨z,hz⟩ := nonemptyY
+    exact (ssubset_iff_of_subset sdiff_subset).mpr
+      ⟨z,hy.1 hz,fun h => (mem_sdiff.mp h).2 hz⟩
+  have small (T : Finset V) (hT : T ⊂ X) : delta w A D T ≤ 0 := by
+    rcases hd with rfl | rfl
+    · exact (hsmall T hT).1
+    · exact (hsmall T hT).2
+  have cut : delta w A D X ≤ 2 * interaction w (X \ Y) Y := by
+    linarith [small Y hy, small _ hz', split_identity w hw (B := D) hXA hy.1]
+  refine ⟨by simpa [delta, interaction] using (hsmall Y hy).2, cut, ?_⟩
+  obtain ⟨u,hu,hmax⟩ := exists_max_image (X \ Y) (fun v => ∑ y ∈ Y, w v y)
+    (sdiff_nonempty.mpr hy.2)
+  refine ⟨u,hu,cut.trans ?_⟩
+  rw [mul_assoc]
+  have hsum := sum_le_sum hmax
+  rw [sum_const, nsmul_eq_mul] at hsum
+  exact mul_le_mul_of_nonneg_left hsum (by norm_num)
+
+/-- Minimality may be taken over just the specified destination and
+the empty destination. The set need not be minimal for other moves. -/
+theorem witness (hw : ∀ x y, w x y = w y x) {A B Z : Finset V}
+    (hz : Z ⊆ A) (hg : 0 < delta w A B Z) :
+    ∃ X ⊆ Z, Better w A B X ∧ Grows w A X := by
+  classical
+  obtain ⟨X,hXZ,hxne,D,hd,pos,extend⟩ := quantitative_witness w hw hz hg
+  have hXA := hXZ.trans hz
+  have h₂ : Better w A B X := by
+    rcases hd with rfl | rfl
+    · exact Or.inl pos
+    · exact Or.inr pos
   obtain ⟨v,hv⟩ := hxne
   let R := X.powerset.filter (Grows w A)
   have hR : R.Nonempty := ⟨{v}, mem_filter.mpr
@@ -109,22 +155,10 @@ theorem witness (hw : ∀ x y, w x y = w y x) {A B Z : Finset V}
   by_cases eq : X ⊆ Y
   · rwa [Subset.antisymm eq hy]
   have hy' : Y ⊂ X := ssubset_def.mpr ⟨hy,eq⟩
-  have hz' : X \ Y ⊂ X := by
-    obtain ⟨z,hz⟩ := nonempty w hgr
-    exact (ssubset_iff_of_subset sdiff_subset).mpr
-      ⟨z,hy hz,fun h => (mem_sdiff.mp h).2 hz⟩
-  obtain ⟨ha,hb⟩ := hsmall Y hy'
-  obtain ⟨hc,hd⟩ := hsmall (X \ Y) hz'
-  have hp : 0 < interaction w (X \ Y) Y := by
-    rcases h₂ with h|h
-    · linarith [split_identity w hw (B:=B) hXA hy]
-    · linarith [split_identity w hw (B:=∅) hXA hy]
-  have elig : 0 ≤ interaction w Y (A \ Y) := by
-    simpa [delta,interaction] using hb
-  have pos : ∃ u ∈ X \ Y, 0 < ∑ y ∈ Y, w u y := by
-    by_contra! h
-    exact (not_le.mpr hp) (sum_nonpos h)
-  obtain ⟨u,hu,hg'⟩ := pos
+  obtain ⟨elig,_,u,hu,hscore⟩ := extend Y hy' (nonempty w hgr)
+  have hg' : 0 < ∑ y ∈ Y, w u y := by
+    by_contra! hn
+    exact (pos.trans_le hscore).not_ge (mul_nonpos_of_nonneg_of_nonpos (by positivity) hn)
   obtain ⟨hu₁,hu₂⟩ := mem_sdiff.mp hu
   have hr : insert u Y ∈ R := mem_filter.mpr
     ⟨mem_powerset.mpr (insert_subset hu₁ hy),Grows.join hgr (hXA hu₁) hu₂ elig hg'⟩
@@ -139,6 +173,16 @@ theorem local_density (A : Finset V) (γ : ℝ) (degree : V → ℝ)
     γ*(#A:ℝ)*((#A:ℝ)-1) ≤ ∑ v ∈ A, degree v := by
   have h := sum_le_sum stable
   rw [sum_const,nsmul_eq_mul] at h
+  linarith
+
+/-- Exact upper root of the quadratic constraint imposed by cycle rank. -/
+theorem cycle_root {γ b k : ℝ} (hg : 0 < γ)
+    (hd : γ*k*(k-1) ≤ 2*(b+k-1)) :
+    k ≤ (γ+2+Real.sqrt ((2-γ)^2+8*γ*b))/(2*γ) := by
+  have e : (2*γ*k-(γ+2))^2 ≤ (2-γ)^2+8*γ*b := by
+    nlinarith only [mul_le_mul_of_nonneg_left hd hg.le]
+  have h := Real.le_sqrt_of_sq_le e
+  rw [le_div_iff₀ (by positivity)]
   linarith
 
 /-- A connected ambient graph with excess b has at most b+k-1 edges

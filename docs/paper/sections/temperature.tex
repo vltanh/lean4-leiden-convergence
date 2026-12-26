@@ -1,0 +1,58 @@
+\section{How temperature affects this family}\label{sec:rates}
+\begin{proposition}\label{prop:rates}
+For $h=1$, $r\ge1$ and $k\ge2$ a power of two, an absolute constant
+$K$ gives
+\[
+ \exp[-K k(1+\beta)]\le p_{k,1}
+ \le \min\left\{\frac{2}{\B},\
+  2^{2k}\min(1,2k e^{-\beta})^{\lceil k/2\rceil}\right\}.
+\]
+Thus the waiting time at $P$ has mean $\exp(\Theta(k))$ for every
+fixed temperature including uniform refinement. For
+$\beta\ge 10\log(2k)$ its mean is $\exp(\Theta(k\beta))$.
+\end{proposition}
+\begin{proof}
+For the second upper bound look only at the first refinement of $C$.
+Escape requires every final block to be pure, so its maximum size is
+at most $k$. Let $g,b,z$ count best choices, strictly suboptimal
+choices and skipped visits. Every best choice increases the current
+maximum size by one. A skipped visit is possible only when a pair
+was started with an unvisited target. At most one pair creation is
+a best choice. Therefore
+\[
+ g+1\le k,\quad z\le b+1,\quad 2k=g+b+z,\quad b\ge k/2.
+\]
+At each visit, conditionally on the past, a strictly suboptimal
+choice has probability at most $2k e^{-\beta}$ since the deficit in
+target size is at least one, counting a stay as size zero. Sum over
+sets of $\lceil k/2\rceil$ positions.
+
+For the lower bound construct a successful sequence in $C$. Initially
+there are $m=k$ nodes per type of common mass $w=1$. While $m>1$ and
+$\lambda=\beta w^2\le1$, designate half of each type as movers.
+With probability at least $4^{-m}$ all $m$ movers precede the
+remaining nodes. Require each to choose an unused nonmover of the
+same type. With $i$ such targets left the conditional probability is
+at least $i/(2m e^2)$, since every available target has mass at most
+$2w$. The resulting probability has the following lower bound in terms of $m$.
+\[
+ 4^{-m}\left(\frac{(m/2)!}{(2m e^2)^{m/2}}\right)^2
+ \ge (16e^3)^{-m}.
+\]
+All remaining visits are skipped. Replace $(m,w)$ by $(m/2,2w)$ and
+repeat. The sum of all $m$ is at most $2k$. If $m=1$, $S$ is exposed.
+
+Otherwise $\lambda>1$. Require an alternating order of the two types,
+with probability $1/\binom{2m}{m}\ge4^{-m}$. Each of the first two
+visitors targets the last node of its own type, at conditional cost
+at most a factor $2m e^{\lambda}$ per choice. Grow the two resulting
+blocks in alternation, always targeting the block of the visitor's
+type. When its size in current nodes is $i\ge2$, the rival has size
+at most $i+1$. The reciprocal of the desired probability is at most
+$1+e^\lambda+2m e^{-\lambda(i-1)}$. The log cost over the at most
+two visits per $i$ is $O(m(1+\lambda))$, by
+$\log(1+z)\le z$ and the geometric series with ratio $e^{-\lambda}$.
+Here $\lambda\le4$ if a pairing phase preceded this one, and
+$\lambda=\beta$ otherwise. The last two targets are skipped, leaving
+$S$ as a node at the next local phase. This proves the claim.
+\end{proof}

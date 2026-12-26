@@ -1,0 +1,195 @@
+\section{Checks and formal scope}\label{sec:verification}
+\subsection*{Exact finite calculations}
+The companion program computes~\eqref{eq:exact} by rational arithmetic
+for $b_0=e^\beta$ an integer. Within one refinement it tracks the
+multisets of unvisited singletons, visited singletons and merged blocks.
+A visitor of mass $x$ chooses an outside block of mass $y$ with weight
+$b_0^{xy}$ or stays with weight one. Targets removed from the queue
+merely skip their visits. At the level boundary count only newly
+created blocks of size $k$ and recurse on the sorted masses. A
+self-loop of probability $z$ contributes no new blocks, so divide the
+other contributions by $1-z$. This sums arbitrarily many repeated
+levels exactly.
+
+\begin{center}
+\begin{tabular}{r rrr r}
+\toprule
+$k$ & $b_0=1$ & $b_0=2$ & $b_0=10$ & $2/\binom{2k}{k}$\\
+\midrule
+2 & .172309 & .113504 & .0303905 & .333333\\
+3 & .0369568 & .0225494 & .00233174 & .100000\\
+4 & .00802502 & .00480867 & .000651103 & .0285714\\
+5 & .00174751 & .000835069 & .0000627017 & .00793651\\
+6 & .000397543 & .000165804 & .0000198385 & .00216450\\
+\bottomrule
+\end{tabular}
+
+\small Escape probabilities from $P$ for $h=1$, rounded for display.
+\end{center}
+
+Separate checks enumerate moves from the two-clique partition,
+small Max-Cut instances with thresholds and centered-block bounds.
+They compare minimum costs under bipartite padding and verify
+the signs of individual gains between consecutive breakpoints.
+For $k=2,3$ an independent enumeration retaining every label and
+permutation gives the same exact fractions at each displayed base.
+
+\subsection*{Checks for the split graph}
+The seven-vertex calculation enumerates all $7!$ initial orders and
+branches over all tied improving destinations. Exactly 120 orders force
+the first pass to the stated partition. Direct enumeration of labelled
+refinements gives the formula in Proposition~\ref{prop:seven} exactly
+at $x=1,2,3,4,10,100,10^9$. The calculation separately tests removal
+of the stay option. For the larger construction the checker evaluates
+forward count pairs at resolutions on both sides of $1/2$.
+
+\subsection*{Formal verification}
+The statements in \texttt{Palomar/Challenge.lean} use only mathlib.
+Their proofs in \texttt{Palomar/Solution.lean} use the finite lemmas
+described below. The library uses the namespace \texttt{Leiden}.
+For every nonempty proper part,
+\texttt{General.quantitative\_witness} proves~\eqref{eq:next-score}.
+The theorem \texttt{General.witness} constructs an improving subset
+reachable by legal seed growth for an arbitrary finite symmetric pair
+score. The file \texttt{General.lean} also checks the density and
+cycle-rank inequalities. \texttt{Seven.lean} checks move signs, solves
+the scalar renewal equation and verifies the numerical lower bound.
+For recognition, \texttt{Switch} proves the terminal inequalities,
+the rectangle bound given a Gram row bound and the rounding estimate.
+Theorem \texttt{Padding.minimum} proves the equivalence of cut lower
+bounds given the row sums and an attaining shore. The construction
+of the centered matrix, the complexity reductions and the parameterized
+search are written arguments.
+
+For the main construction, \texttt{Split.lean} proves the cut and gain
+identities, bounds the number of independent vertices that can merge,
+and checks the three drift inequalities. \texttt{Barrier.lean} controls
+target weights at the two types of visits.
+\texttt{Exposure.lean} checks both probability costs, the conditioning
+and union argument given a covering family of marked histories and
+one-step mass bounds, and the absorption of the number of guesses
+into the exponent. For the clique example, \texttt{theoremE} and
+\texttt{fixed\_graph\_bound} check the finite tail inequality under
+the nested-history and relabelling hypotheses. The latter is transferred
+to a mean bound in \texttt{expected\_iterations}.
+
+\subsection*{Modularity verification}
+The exact checks enumerate move counts and
+destinations in the three-hub and five-class examples.
+The additional parameter checker works directly with integers and
+rational numbers. It verifies volume targets and gain margins without
+allocating the very large graphs.
+
+In Lean, \texttt{Modularity.move} derives the gain from pair sums.
+\texttt{Bounded} and \texttt{Certificate} combine the cut bounds,
+rounding comparison, possible move types and charge for omitted hubs.
+\texttt{Waiting} proves exponential tail estimates on finite binary
+trees of adaptive trials. \texttt{Delay} converts them to waiting
+bounds. In particular, \texttt{bounded\_convergence} proves both
+a missed gain and the finite exponential mean bound given the volume
+conditions, a lower bound for entry, the conditional trial model and
+move data for escapes. It does not assume an escape rate.
+\texttt{Hubs} treats the three-hub example, and \texttt{Dense} checks
+the limiting five-class gain inequalities. \texttt{SparseOrder}
+checks the residue count including noncoprime degrees, degree mass
+and rank estimates. \texttt{PathBound} combines per-step bounds along
+a trajectory and sums over the auxiliary orders. \texttt{Parameters}
+checks the exact limiting inequalities for the explicit cap.
+\texttt{Budget} and \texttt{LocalMarks} verify the refined cell cut,
+one-edge adjustment, move restrictions, useful mass and score
+comparison for growing degrees, including the weight bound under an
+injective assignment of earlier targets to later useful blocks.
+
+\subsection*{Imbalance and branching}
+\texttt{CoreEnergy} derives the two-core accounting identity for
+arbitrary finite vertex sets and partition labels.
+\texttt{CellEntry} verifies the queue coverage invariant for the
+projected cell transitions and the singleton comparison inequalities.
+\texttt{Landscape} checks the imbalance dichotomy from the normalized
+loss budget, the potential increments and the union obstruction.
+\texttt{Coarsening} checks the potential along singleton attachments
+and arbitrary later relabellings. \texttt{Typical} proves the finite
+exponential estimate on adaptive trees with a conditional mass bound.
+\texttt{Outer} proves persistence of low imbalance during small
+steps, the quality comparison, and finite time and restart bounds
+given a covering inequality for the two cores.
+For the two-hub upper bound, \texttt{Cover} verifies the split and
+merger formulas, the deterministic imbalance bound and the final strict
+gain. The coupling to fair signs and its probability estimate are
+written arguments.
+\texttt{Branching} checks contraction of degree excess, the neighborhood
+count, shrinkage from the mean and the stay cost.
+\texttt{Cubic} verifies the port and subdivision estimates, charges
+for the marked vertices, restrictions on improving moves and the
+last exponential comparison. \texttt{Constant} checks single-edge
+tuning, the rounding inequalities, an exponential tangent giving the
+total attraction, and the product bound for all stays.
+
+\subsection*{The cubic certificate}
+The checker \texttt{cubic.py} constructs a separate 3,072-vertex
+simple cubic graph. It tests requeued visits and tie decisions
+on sampled orders and interleavings of the mixed units, conditional
+on contraction. The asymptotic construction uses different parameters.
+Further checks enumerate the switching injection on six labels
+and the permutation and quarter outcomes for two three-slot balls
+with one residual position. Each joint outcome in the latter test
+has exactly $560$ preimages.
+
+For degree three, the principal theorems give the following
+separate guarantees.
+\begin{itemize}
+\item \texttt{PortOverlay.overlay} constructs all five batches
+of extra links given the initial forbidden pairs and the two
+lists of free ports on each side, with explicit size and
+multiplicity bounds. The intermediate modules prove the legal
+exchange count, the simultaneous expansion estimate for a
+constrained bijection, and the cut bound for arbitrary vertex
+colorings. The assignment theorem applies at unbounded sizes.
+\item \texttt{GraphWait.graph\_wait} starts from a labelled
+graph with side drawings. It proves a positive split, chooses
+the retained centers, constructs the padded shuffle and bounds
+the truncated waiting time for every admissible execution tree.
+The bound is $\exp(1.3\cdot10^{-16}n)$ with one horizon for all
+trees and all $\lambda\ge20$. The formal argument derives the
+two cut alternatives, path charges, pairing, heap counts and
+sampling law. It charges individual entry draws and permits a
+different continuation after either visit of a contracting pair.
+\item \texttt{WeightedScan} derives the partner's first interval
+from eligible blocks and modularity weights.
+Theorem \texttt{FiniteWait.cover} bounds the mass of any
+escape event requiring too few marked pairs in some core, even with
+overlapping test sets. Theorem \texttt{FiniteWait.horizon} gives a
+common finite horizon for every rate below the resulting bound,
+with arbitrary matching penalties at most $1/128$.
+Theorem \texttt{Comparison.explicit\_wait} constructs the finite comparison
+above and proves the bound without an execution tree as a premise.
+\end{itemize}
+
+The placement and waiting theorems have distinct interfaces. The graph input records
+the side vertex bijections, path and slot edges counted by each
+side cut, disjoint arms from the marks, the cycle cut minimum,
+matching decomposition and labelling. Realizing these records
+by placing the heap, cycles and ports on one connected cubic
+graph remains a written argument. The execution tree records
+the relevant draws and allows arbitrary behavior on discarded
+branches. The queue comparisons in \texttt{Layout},
+\texttt{Dyadic} and \texttt{HeapGrowth} and the shuffled scan
+reduction in \texttt{ActualScan} are checked. The paper relates an unrestricted
+Algorithm A.2 execution to this tree, including the initial queue,
+requeuing and entry schedule. For the other graph families the
+paper supplies graph existence, the initial queue events, covers
+of the possible histories and the derivation of conditional laws
+from actual refinements. The attachment argument and the passage
+to asymptotic bounds are written proofs. The probability model
+describes mathematical sampling and gives no correctness guarantee
+for a software implementation.
+
+\subsection*{Remaining questions}
+For cubic graphs from singletons, typical delay, arbitrary local
+tie rules and fixed positive temperature in normalized $Q$ units
+remain unresolved. The minimum degree cap giving an exponential
+mean uniformly over both scales and tie rules lies between three
+and $450\,000$. For fixed $0<\lambda<\infty$ the lower and
+upper leading coefficients of $n\log n$ in our unrestricted bounds
+are one and two. Closing this gap requires going beyond the
+small-witness conclusion of Theorem~\ref{thm:constant}.

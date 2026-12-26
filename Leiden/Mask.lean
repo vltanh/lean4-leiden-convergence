@@ -1,4 +1,8 @@
-import Leiden.CubicCuts
+module
+
+public import Leiden.CubicCuts
+
+@[expose] public section
 /-! The exact product law on sets of marked centers. A success is
 the first of ten priority ranks and the first sampling quarter. -/
 namespace Leiden.Mask
@@ -16,10 +20,10 @@ theorem total (U : SetV) : ∑ S ∈ U.powerset, mass U S = 1 := by
   norm_num
 
 theorem moment {P U : SetV} (hp : P ⊆ U) :
-    ∑ S ∈ U.powerset, mass U S * (1/2:ℝ)^(S ∩ P).card =
-      (1-1/80:ℝ)^P.card := by
-  let d := fun i => if i ∈ P then (1/2:ℝ) else 1
-  have h (S : SetV) : (1/2:ℝ)^(S ∩ P).card = ∏ i ∈ S, d i := by
+    ∑ S ∈ U.powerset, mass U S * (1/4:ℝ)^(S ∩ P).card =
+      (1-3/160:ℝ)^P.card := by
+  let d := fun i => if i ∈ P then (1/4:ℝ) else 1
+  have h (S : SetV) : (1/4:ℝ)^(S ∩ P).card = ∏ i ∈ S, d i := by
     have e : S ∩ P = S.filter (fun i => i ∈ P) := by ext; simp
     rw [e, ← prod_const, prod_filter]
   simp_rw [mass, h]
@@ -33,28 +37,28 @@ theorem moment {P U : SetV} (hp : P ⊆ U) :
   exact prod_congr rfl fun i hi => by norm_num [d,hi]
 
 def price (P : SetV) (b : ℝ) (S : SetV) :=
-  exp (b/5000*log 2) * (1/2:ℝ)^(S ∩ P).card
+  exp (b/10000*log 4) * (1/4:ℝ)^(S ∩ P).card
 
 theorem markov {P S : SetV} {b : ℝ} (h : ((S ∩ P).card:ℝ) < b/10000) :
     1 ≤ price P b S := by
   unfold price
   rw [one_div,inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity), one_mul]
-  have l : 0 ≤ log 2 := log_nonneg (by norm_num)
+  have l : 0 ≤ log 4 := log_nonneg (by norm_num)
   have h2 := exp_le_exp.mpr (mul_le_mul_of_nonneg_right
     (by linarith [Nat.cast_nonneg (α:=ℝ) (S ∩ P).card] :
-      ((S ∩ P).card : ℝ) ≤ b/5000) l)
-  rwa [exp_nat_mul, exp_log (by norm_num : (0:ℝ) < 2)] at h2
+      ((S ∩ P).card : ℝ) ≤ b/10000) l)
+  rwa [exp_natCast_mul, exp_log (by norm_num : (0:ℝ) < 4)] at h2
 
 theorem estimate {P U : SetV} {b : ℝ} (hp : P ⊆ U) (hb : 0 ≤ b)
     (pack : b ≤ 50*P.card) :
-    ∑ S ∈ U.powerset, mass U S * price P b S ≤ exp (-b/10000) := by
+    ∑ S ∈ U.powerset, mass U S * price P b S ≤ exp (-(9*b/40000)) := by
   unfold price
   simp_rw [mul_left_comm (mass U _) (exp _)]
   rw [← mul_sum, moment hp]
   apply le_trans _ (Leiden.Cubic.rare hb)
   apply mul_le_mul_of_nonneg_left _ (exp_pos _).le
-  apply (pow_le_pow_left₀ (by norm_num) (one_sub_le_exp_neg (1/80)) P.card).trans
-  rw [← exp_nat_mul, exp_le_exp]
+  apply (pow_le_pow_left₀ (by norm_num) (one_sub_le_exp_neg (3/160)) P.card).trans
+  rw [← exp_natCast_mul, exp_le_exp]
   linarith
 
 def centers (G : Ring) := G.cores.biUnion G.pack
@@ -72,7 +76,7 @@ def failed (G : Ring) (S : SetV) : ℝ := if Escape G S then 1 else 0
 def hazard (G : Ring) := ∑ S ∈ (centers G).powerset, mass (centers G) S * failed G S
 
 theorem cap {G : Ring} (g : Geometry G) :
-    hazard G ≤ G.cores.card * exp (-G.b/10000) := by
+    hazard G ≤ G.cores.card * exp (-(9*G.b/40000)) := by
   have h (S : SetV) : failed G S ≤ ∑ i ∈ G.cores, price (G.pack i) G.b S := by
     unfold failed
     have nn (i : ℕ) (_ : i ∈ G.cores) : 0 ≤ price (G.pack i) G.b S := by

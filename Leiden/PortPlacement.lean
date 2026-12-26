@@ -1,4 +1,8 @@
-import Leiden.ChunkExpansion
+module
+
+public import Leiden.ChunkExpansion
+
+@[expose] public section
 
 /-! A switching argument for simultaneous simplicity, exclusion
 of earlier adjacencies, and expansion. Left and right labels may

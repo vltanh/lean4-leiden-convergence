@@ -1,5 +1,9 @@
-import Leiden.Landscape
-import Leiden.Waiting
+module
+
+public import Leiden.Landscape
+public import Leiden.Waiting
+
+@[expose] public section
 
 /-! A finite coupling. The children are all outcomes of the visit
 (including its random visitor). A leaf contains an arbitrary partition
@@ -95,7 +99,7 @@ theorem exponential {n a N : ℕ} (t : Run n 0)
     linarith [Real.add_one_le_exp (-(1/400))]
   apply (mul_le_mul (pow_le_pow_left₀ (by norm_num) h1 (3*a))
     (pow_le_pow_left₀ (by norm_num) h2 n) (by positivity) (by positivity)).trans
-  rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp]
+  rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, ← Real.exp_add, Real.exp_le_exp]
   push_cast
   linarith
 end

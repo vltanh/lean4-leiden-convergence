@@ -1,5 +1,9 @@
-import Leiden.Hierarchy
-import Mathlib.Data.Finset.SymmDiff
+module
+
+public import Leiden.Hierarchy
+public import Mathlib.Data.Finset.SymmDiff
+
+@[expose] public section
 
 namespace Leiden
 noncomputable section

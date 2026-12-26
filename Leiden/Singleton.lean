@@ -1,4 +1,8 @@
-import Leiden.BallTrace
+module
+
+public import Leiden.BallTrace
+
+@[expose] public section
 
 /-! A finite-time lower bound using raw rank/quarter vectors. Its
 horizon is common to all adaptive continuations. No integrability
@@ -41,7 +45,7 @@ theorem repeated (g : Geometry G) (sc : Scale G)
       cases h : action f with
       | some x => simp [z,failed,cover g (Leiden.BallTrace.convertFirst x)]
       | none =>
-        simp only [Option.isSome_none,Bool.false_eq_true, if_false]
+        simp only [Option.isSome_none,Bool.false_eq_true, ite_false]
         apply le_trans _ (ih f)
         apply mul_le_of_le_one_left (pow_nonneg lo t)
         unfold failed

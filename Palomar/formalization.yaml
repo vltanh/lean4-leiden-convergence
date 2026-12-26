@@ -1,0 +1,154 @@
+version: "v0.4"
+
+project:
+  name: Sharp convergence bounds for Leiden under CPM and modularity
+  description: >-
+    Finite estimates for the time until Leiden exposes a profitable subset
+    move. Results include quantitative growth of a minimal improving set,
+    exact renewal and counting bounds for CPM, cut padding, a modularity
+    split criterion, constrained permutation expansion and a finite
+    exponential waiting bound with explicit entry costs.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO, cs.DS]
+  msc2020: ["05C85", "68W20", "05C70", "68Q17"]
+
+sources:
+  - title: Sharp convergence bounds for Leiden under CPM and modularity
+    type: original-proof
+    relationship: other
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    note: The manuscript gives the graph constructions and interprets the finite estimates.
+  - title: "From Louvain to Leiden: guaranteeing well-connected communities"
+    type: paper
+    authors: [Vincent A. Traag, Ludo Waltman, Nees Jan van Eck]
+    relationship: background
+    location: https://doi.org/10.1038/s41598-019-41695-z
+    note: Algorithm A.2 and the proof of subset optimality motivate the refinement law and witness.
+  - title: On the complexity of cooperative solution concepts
+    type: paper
+    authors: [Xiaotie Deng, Christos H. Papadimitriou]
+    relationship: background
+    location: https://doi.org/10.1287/moor.19.2.257
+    note: The recognition proof uses the signed cut and terminal construction.
+  - title: A correlation clustering framework for community detection
+    type: paper
+    authors: [Nate Veldt, David F. Gleich, Anthony Wirth]
+    relationship: background
+    location: https://doi.org/10.1145/3178876.3186110
+    note: The one-community threshold is the uniform sparsest cut value.
+  - title: On the hardness of switching to a small number of edges
+    type: paper
+    authors: [Vít Jelínek, Eva Jelínková, Jan Kratochvíl]
+    relationship: background
+    location: https://doi.org/10.1002/jgt.70063
+    note: Supplies the switching problems and the density reduction.
+
+related_formalizations:
+  - id: https://github.com/formal-network-science/lean4-leiden/tree/0c00300354115f77f58438b397aeb5aa6825d890
+    relationship: independent
+    note: Qualitative guarantees for Leiden including almost sure convergence.
+  - id: https://github.com/andreswebs/meso
+    relationship: independent
+    note: Deduces structural guarantees from a stability predicate that includes subset stability.
+
+status:
+  scope: >-
+    The challenge proves a growth inequality for arbitrary symmetric real
+    pair scores, a cycle rank inequality, a scalar renewal formula, bounds
+    for laminar families, an equivalence of cut lower bounds, a modularity
+    identity, a deterministic imbalance estimate, constrained expansion
+    and a truncated waiting bound. The last theorem bounds the mass of
+    an event under independent marks and pays a product of entry costs.
+    Graph existence, the coupling to an unrestricted execution, the
+    complexity reductions and asymptotic statements are written proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex
+      tool_setup: >-
+        Lean and mathlib v4.37.1, formalize-math-paper 4.8.3, a library-wide
+        axiom audit, independent statement comparison and finite calculations
+        in Python.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Check the mathematical arguments and strengthen the finite bounds.
+  spend_usd: not tracked
+  notes: The maintainer directed the mathematical scope and presentation.
+
+fidelity:
+  divergences: >-
+    The renewal law and the laminar history are inputs to the respective
+    theorems. Padding takes a row bound and an attaining shore. The
+    imbalance theorem assumes the sign and exception bounds. The
+    expansion theorem concerns paths and assignment slots. The waiting
+    theorem starts from an event covered by deficient mark sets. The
+    graph and queue arguments justifying these hypotheses for the paper's
+    algorithm are outside the comparator.
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated mathematical review of CPM, modularity and the scope of prior work
+  notes: No independent human review is claimed.
+
+alignment:
+  namespace: LeidenBounds
+  statements:
+    - source: "eq:next-score"
+      lean: LeidenBounds.seedGrowth
+      module: Palomar.Solution
+      status: proved
+      note: Eligibility, cut margin and next vertex for every proper nonempty part.
+    - source: "thm:local"
+      lean: LeidenBounds.cycleRank
+      module: Palomar.Solution
+      status: proved
+      note: Upper root of the community density inequality.
+    - source: "prop:seven"
+      lean: LeidenBounds.renewal
+      module: Palomar.Solution
+      status: proved
+      note: Exact solution of the recurrence and its cold numerical bound.
+    - source: "lem:shadow"
+      lean: LeidenBounds.hiddenSets
+      module: Palomar.Solution
+      status: proved
+      note: Cardinality estimates for any given nested history.
+    - source: "eq:padding"
+      lean: LeidenBounds.padding
+      module: Palomar.Solution
+      status: proved
+      note: Equivalence for all cut lower bounds under the padding hypotheses.
+    - source: "sec:mod"
+      lean: LeidenBounds.modularityGain
+      module: Palomar.Solution
+      status: proved
+      note: Move identity for unnormalized modularity.
+    - source: "eq:cover-band"
+      lean: LeidenBounds.coverSplit
+      module: Palomar.Solution
+      status: proved
+      note: Strict final gain under bounded excursions and exceptional visits.
+    - source: "sec:expansion"
+      lean: LeidenBounds.constrainedExpansion
+      module: Palomar.Solution
+      status: proved
+      note: Simultaneous assignment and expansion for chunk and vertex cuts.
+    - source: "sec:comparison"
+      lean: LeidenBounds.finiteDelay
+      module: Palomar.Solution
+      status: proved
+      note: Independent marks, exceptional event mass and a common finite horizon.

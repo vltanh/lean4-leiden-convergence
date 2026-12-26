@@ -1,0 +1,203 @@
+\section{The degree threshold for a supplied partition}\label{sec:cubic}
+When a partition is supplied, the degree threshold is exact.
+This change of initialization matters. A slow state need not be
+reached from singletons with sufficient probability.
+
+\begin{theorem}[Few branching vertices]\label{thm:branch}
+On a connected graph put $B=1+\sum_i(d_i-2)_+$.
+From any starting partition,
+\[
+ \log(1+\E\tau)=O\left(B(1+\lambda)\log(2+n/B)\right).
+\]
+In particular paths and cycles take polynomial expected time at
+fixed temperature. At bounded degree, exponential waiting requires
+linearly many vertices of degree at least three along the hard
+sequence.
+\end{theorem}
+\begin{proof}
+We may assume $2\le n$ and $B\le n$, by~\eqref{eq:sparseupper}
+when $B>n$, since $M\le 2n+B$. Fix a minimal improving set $X$
+after a first phase without a move. Recall that all its internal
+cuts have positive interaction and all proper prefixes are eligible.
+The set is connected. Until a strict move occurs or $X$ becomes
+one node, we maintain that $X$ is a union of current nodes.
+Since all mergers follow edges, each current node is connected.
+Contracting connected sets leaves a loopless multigraph of external
+edges with
+\[
+ \sum_U (\deg_{\rm ext}(U)-2)_+\le B-1.
+\]
+Indeed at least $|U|-1$ original edges are internal. The interaction
+still uses original volumes, including the internal edges.
+Likewise $X$ has at most $B+1$ edges to the outside.
+
+\smallskip\noindent\textbf{Many nodes.}
+Write $r$ for the current number of nodes in $X$. When $r>200B$,
+protect both endpoints of each boundary edge by requiring them
+to stay whenever they have a choice. An endpoint already absorbed
+on its own side cannot initiate a merger. Thus no boundary edge
+can be used. There are at most $2(B+1)$ protected nodes, with sum
+of external degrees at most $9B$. Compare with an auxiliary law
+forcing these stays and otherwise sampling as usual. For every
+path the original probability is at least the auxiliary one times
+$\exp(-9B(1+\lambda))$, since a stay at external degree $d$ costs
+at most $(1+d)e^{\lambda d}$.
+
+Discard from consideration the protected nodes and those of external
+degree greater than two, together with their immediate neighbors.
+At most $17B$ nodes are discarded, by the same degree sum bound
+and $\sum_{\deg_{\rm ext}>2}\deg_{\rm ext}\le 3(B-1)$.
+For each surviving node of $X$, its radius-two ball has at most
+five nodes. With probability at least $1/5$ it is earliest there
+in the interleaved order. Its neighbors are then still singleton
+current nodes. All are in $X$ and all are eligible because the
+local phase made no move. Positive interaction of its cut inside
+$X$ ensures a positive choice. It therefore initiates a merger
+with conditional probability at least $1/2$. Each such initiation
+reduces the count by one. Thus the expected reduction under the
+auxiliary law is at least $(r-17B)/10\ge r/12$.
+As the reduction is at most $r$, it is at least $r/24$ with
+probability at least $1/24$. This requires no independence.
+After $O(\log(2+n/B))$ such levels either there has been progress
+or $r\le200B$.
+
+\smallskip\noindent\textbf{Finishing without a factorial.}
+At the next level with no move, order just the at most $B+1$
+exterior nodes adjacent to $X$ in its parent before the $r$ nodes,
+at cost at most $2^{r+B+1}$. Require those exterior nodes to stay
+if still singleton. They may already have been absorbed, or may
+subsequently be joined by other exterior nodes. Neither case lets
+them initiate a merger across the boundary. Every target touching
+$X$ from the outside contains one of these nodes. Other visits
+may be interleaved freely. Grow $X$ by the order rule of
+Section~\ref{sec:mod}, using as degree the original volume of
+each current node. These volumes are positive integers of sum
+at most $M$. Prefix volumes are strictly increasing and all edge
+multiplicities integral. Thus the same deficit count, applied
+to $r-1$ steps, costs $O(r\log(1+M/r))$ on the logarithmic scale.
+In detail the factors are at most
+$4^{r-1}((4M)^{r-1}/(r-1)!)^2$ times the product of the chosen
+volumes, bounded by $(1+M/r)^r$ for the product alone.
+The action costs of all prescribed visits are at most
+$\exp(O(B(1+\lambda)))$ since their total external degree is $O(B)$.
+This last estimate also covers competition from nonsingleton
+targets. The completed node forces progress at the next level.
+
+The conditional probability of this entire route, allowing earlier
+progress, is at least $\exp(-O(B(1+\lambda)\log(2+n/B)))$.
+Use $M\le3n$, monotonicity of $r\log(1+M/r)$ and the polynomial
+move budget. This proves the bound. For paths and cycles $B=1$.
+If the maximum degree is bounded and only $o(n)$ vertices branch,
+then $B\log(2+n/B)=o(n)$.
+\end{proof}
+
+\begin{theorem}\label{thm:cubic}
+There are connected simple cubic graphs with specified initial
+partitions on which, uniformly for $\lambda\ge0$, all outputs through
+$\lfloor e^{cn}\rfloor$ iterations equal the initial partition with
+probability at least $1-e^{-cn}$. That partition misses a fixed positive
+gain in $Q$. Thus at fixed temperature degree three is necessary and
+sufficient for exponential worst-case waiting from supplied partitions.
+\end{theorem}
+\begin{proof}
+The upper bound in degree two follows from Theorem~\ref{thm:branch}.
+For the lower bound we construct a core admitting a profitable cut.
+Every profitable move must agree with this cut on nearly all vertices.
+Random refinement joins many disjoint pairs across the cut.
+
+\smallskip\noindent\textbf{Building cubic sides.}
+Use $F$ of Section~\ref{sec:cell} on $g$ vertices. Replace each
+vertex by a cycle on 100 ports. Join the last port of each cycle
+to the first port of the next in cyclic order. The paths through
+the cycles give a Hamiltonian cycle. For each edge of $F$ use
+two links on distinct unused ports at each end. Pair the remaining
+ports within each cell by matching the first half in cyclic order
+to the second half in order. There are at least 56 remaining ports,
+an even number, and no paired ports are consecutive. This gives a
+simple cubic graph on $B=100g$ vertices.
+
+For any cut, round the cells to majority sides. If $u$ is the
+smaller rounded count and $e$ the number of exceptions, the
+smaller original shore has size at most $100u+e$. The cut has
+size $C\ge 2e/100$ from the cycles and $C\ge u-e$ from the links.
+In particular the smaller shore has size at most $10000C$.
+Subdivide any selection of Hamiltonian edges once. The smaller
+shore in the new graph has size at most $20001C'$ for a cut of
+size $C'$. Indeed the induced old cut costs at most $C'$, and on
+its smaller side charge new vertices to their distinct predecessors
+on the old cycle or to crossing edges. Hence the expansion is at
+least $\alpha=1/30000$ after subdivision.
+
+Fix $L=\lceil 8/\alpha\rceil$, $\eta=\alpha/10^7$ and a sufficiently
+large fixed integer $K$, say $10^4 L$. On each side subdivide
+$b+1$ evenly spaced Hamiltonian edges so that the marked new vertices
+have cyclic distances at least $2L+3$. Choose $b$ by rounding down
+the solution of
+\[
+ b=(1-\eta)\frac{3(B+b+1)}{2K}.
+\]
+The spacing is possible for all large $g$. Write $N=B+b+1$,
+$h=3N/(2K)$, so $0<h-b=\eta h+O(1)$.
+Use $K$ cores on a ring. Each consists of two sides, joined by
+a matching between $b$ of the marks on each side. Join the remaining
+right mark to the remaining left mark of the next core. All degrees
+are three and $M=6KN$. Supply one community per core. A split into
+the two sides gains $h-b$ in $H$, a gain bounded away from zero in
+$Q$ as $g$ increases with $K$ fixed.
+
+\smallskip\noindent\textbf{Precision required for a change.}
+For a minority set of $y$ vertices of one side with $t$ marks,
+its internal boundary $C$ satisfies
+\[
+ C\ge \alpha y,\qquad C\ge2t-y/L,\qquad C-t\ge\alpha y/3.
+\]
+Indeed follow the two length-$L$ paths from each of the $t$ marks.
+The paths are disjoint except at their own origins. Each incurs a
+cut edge or consumes $L$ distinct minority vertices other than the
+origin. The last bound follows by averaging.
+
+Consider a first improving move from a core, rounding each side
+to its majority, breaking ties arbitrarily. A whole merge loses,
+since there is at most one edge to any other core and the null
+penalty grows linearly. For a proper split, let $z$ be the smaller
+shore size and $C_*$ the cut within the core. Its gain, even with
+an existing destination, is at most
+\[
+ 1-C_*+\frac{3z(2N-z)}{2KN}\le 1-C_*+\min(3z/K,h).
+\]
+If the two rounded decisions agree then $C_*\ge\alpha z$ and
+$C_*\ge2$ by the Hamiltonian cycles. This excludes improvement.
+If they disagree and $y$ vertices in total deviate, then
+$C_*\ge b+\alpha y/3$ since only edges incident to exceptional
+marks can disappear. Thus
+\[
+ y<3(h-b+1)/\alpha<b/10000
+\]
+for all large $g$. In particular no individual vertex moves.
+
+\smallskip\noindent\textbf{Irreversible pairs.}
+Every vertex is eligible. In each core designate the left endpoints
+of the $b$ matching edges. Greedily keep at least $b/50$ centers
+with disjoint radius-two balls, since a cubic radius-four ball
+contains at most 46 vertices. Use independent priorities for the
+first refinement, and independent uniform numbers for the choices.
+When the center is earliest in its ball, all its neighbors are still
+singletons. All three are in its core and give equal positive gain.
+Order the sampling intervals with its partner first. A uniform
+number below $1/4$ then guarantees a pair across the matching.
+These sufficient events are independent for the retained centers
+and have probability at least $1/40$ each. If $Z$ is their count,
+\[
+ \Prb(Z\le b/10000)\le 4^{b/10000}(1-3/160)^{b/50}
+                \le \exp(-9b/40000).
+\]
+Indeed apply Markov's inequality to $4^{-Z}$, use
+$1-z\le e^{-z}$ and $\log 4\le 3/2$.
+A first improving move at any level must respect all these disjoint
+pairs. Each requires a distinct exception to opposite rounding, so
+the move is impossible on the complementary event. Union bounds
+over $K$ cores and exponentially many fresh attempts prove the
+claim. The matching upper rate at fixed temperature follows from
+\eqref{eq:sparseupper}, whose proof applies to arbitrary partitions
+on connected graphs.
+\end{proof}

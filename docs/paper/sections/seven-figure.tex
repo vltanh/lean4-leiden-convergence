@@ -1,0 +1,27 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,vertex/.style={circle,fill=black,inner sep=2.2pt}]
+  \draw[rounded corners,dashed] (-.55,-1.05) rectangle (2.25,1.05);
+  \draw[rounded corners,dashed] (3.15,-1.05) rectangle (6.6,1.05);
+  \coordinate (t) at (0,0);
+  \coordinate (a) at (1.65,.62);
+  \coordinate (b) at (1.65,-.62);
+  \coordinate (x) at (3.75,.72);
+  \coordinate (y) at (4.35,0);
+  \coordinate (z) at (3.75,-.72);
+  \coordinate (d) at (6,0);
+  \draw (t)--(a)--(b)--cycle (x)--(y)--(z)--cycle;
+  \foreach \i in {x,y,z}{\draw (\i)--(d);
+    \foreach \j in {a,b}{\draw[gray] (\i)--(\j);}}
+  \foreach \i in {t,a,b,x,y,z,d}{\node[vertex] at (\i) {};}
+  \node at (0,1.35) {$T$};
+  \node at (1.65,1.35) {$S$};
+  \node at (4,1.35) {$D_+$};
+  \node at (6,1.35) {$D_-$};
+  \node at (.85,-1.36) {$C$};
+  \node at (4.88,-1.36) {$D$};
+\end{tikzpicture}
+\caption{The unique profitable move at $P$ transfers the pair $S$ to $D$.
+Inside $C$ the refinement sees a triangle. Only one pair is useful.}
+\label{fig:seven}
+\end{figure}

@@ -1,0 +1,61 @@
+\section{Seven vertices and an exact escape probability}\label{sec:seven}
+Here is a small case that isolates the effect of temperature.
+Use an independent vertex $T$, a pair $S$, three vertices $D_+$ and
+one vertex $D_-$. Within each class put every edge. Between classes
+put all edges along the path $T,S,D_+,D_-$ and no others.
+Set $C=T\cup S$, $D=D_+\cup D_-$, $P=\{C,D\}$ and $\gamma=1/2$.
+The graph has 15 edges. For a subset of $C$ taking $u$ vertices of $S$
+and $v$ of $T$, the rescaled gain to $D$ is
+$u(u-1)+v(2u-5-v)$. Only $(u,v)=(2,0)$ improves.
+In the other direction the gain for $y$ vertices of $D_+$ and $z$ of
+$D_-$ is $y-3z-(y+z)(4-y-z)\le0$. Both parents are cliques.
+
+\input{sections/seven-figure}
+
+\begin{proposition}\label{prop:seven}
+Write $x=e^\beta$. The full iteration escape probability at $P$ is
+\[
+ p(x)=\frac{2x^3+11x^2+12x+6}
+ {6(x^2+1)(4x^2+6x+3)} .
+\]
+From singletons $\E\tau\ge 1/(42p(x))$. At $\theta=0.01$ this exceeds
+$1.48\cdot10^{21}$ iterations under the mathematical sampling law.
+\end{proposition}
+\begin{proof}
+For entry require the first five visits to interleave $T,S,S$ and
+$D_-,D_+$, keeping the order within each list. $T$ starts a pair
+with an $S$ and $D_-$ with a $D_+$. At an $S$ visit the other block
+offers at most one, since it has at most two $D_+$ alongside $D_-$.
+The $D_+$ visitor sees at most one against the $T$ block because the
+latter contains at most two $S$. Unvisited singletons also offer at
+most one. A seed partner remains on a tie, and a fresh vertex joins
+its intended block with score at least two. No unvisited vertex from
+the other list can be taken as a seed partner. After the five visits
+the last two $D_+$ vertices join or stay in $D$. All subsequent
+revisits are inert. The event has probability
+$\binom53\,2!\,3!/7!=1/42$.
+
+In a refinement of three singletons in $C$ let $a=1/(1+2x)$,
+$b=1/(1+x^2)$. All three stay with probability $a^3$. The probability
+of a pair and a singleton is
+\[
+ (1-a)\left(b+a(1+b)/2+a^2\right).
+\]
+The terms correspond to the first merge occurring on visit one, two
+or three. On visit two the target is equally likely to be the already
+visited vertex or the last vertex. In the former case the last vertex
+must stay, and in the latter it is skipped. Each pair is equally likely.
+Only $S$ succeeds. Once a wrong pair forms, no later level can expose
+$S$. If all three stay, the same trial recurs, independently of progress
+in $D$. Thus $p(x)$ is one third of the pair probability divided by
+$1-a^3$, giving the displayed expression. It satisfies $1/p(x)>12x-48$
+by direct multiplication. On the sufficient entry event the attempts
+start at the first refinement. Their mean number is $1/p(x)$, and
+$x=e^{50}$ at the stated temperature.
+\end{proof}
+
+This prediction is sensitive to the sampling convention. In particular,
+forbidding a stay whenever an admissible other target exists rules out
+the pair-and-singleton outcome on a three-clique. Then $P$ is absorbing
+despite the strict improvement. No implementation-specific claim is
+needed for this example.

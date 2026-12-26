@@ -1,4 +1,8 @@
-import Leiden.Typical
+module
+
+public import Leiden.Typical
+
+@[expose] public section
 
 /-! From the two finite visit trees to the probability of hitting
 a high state in an arbitrary number of attempts. -/

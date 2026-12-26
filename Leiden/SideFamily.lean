@@ -1,4 +1,8 @@
-import Leiden.SideCuts
+module
+
+public import Leiden.SideCuts
+
+@[expose] public section
 
 /-! Generate both sides at the path length in the cubic theorem.
 One unit has 2^103 chunks per side and 2^108 outgoing slots. -/
@@ -55,7 +59,7 @@ def make {b : ℕ} (pre : Prior V b) (cap : b ≤ 3*2^110)
   right := multiplicity
   size := by
     simp only [Index,Slot,Ch,Fintype.card_prod,Fintype.card_fin]
-    omega
+    linarith only [cap, size]
 
 def Suitable (F : V → Finset V) (p : Perm (Index V)) :=
   (∀ i, unitOf (p i) ∉ F (unitOf i)) ∧
