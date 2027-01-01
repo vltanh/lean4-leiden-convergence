@@ -1,10 +1,35 @@
 """Exhaustive checks for cut padding and the rational sign comparison."""
 from fractions import Fraction
 from itertools import combinations
+from math import ceil
 
 
 def crossing(edges, mask):
     return sum(((mask >> i) ^ (mask >> j)) & 1 for i, j in edges)
+
+
+def check_reduction(u, p, q, epsilon):
+    """Enumerate the input graphs and all cuts of their disjoint sums."""
+    t = (u + 1) ** ceil(1 / epsilon)
+    N, d = q * t - u, p * t
+    n = u + 2 * N
+    assert u < d < N
+    excess = d - Fraction(p * n, 2 * q)
+    assert 0 <= excess and excess ** epsilon.denominator <= n ** epsilon.numerator
+    links = {(u + i, u + N + (i + j) % N) for i in range(N) for j in range(d)}
+
+    def cost(edges, order, mask):
+        k = mask.bit_count()
+        return p * k * (order - k) - q * crossing(edges, mask)
+
+    pairs = list(combinations(range(u), 2))
+    for bits in range(1 << len(pairs)):
+        base = {edge for i, edge in enumerate(pairs) if bits >> i & 1}
+        padded = base | links
+        assert max(crossing(padded, 1 << i) for i in range(n)) == d
+        assert all(cost(padded, n, 1 << i) > 0 for i in range(n))
+        assert min(cost(base, u, x) for x in range(1 << u)) == min(
+            cost(padded, n, y) for y in range(1 << n))
 
 
 def check_padding(u, N, p, q):
@@ -59,6 +84,9 @@ def check_mediants():
 
 
 if __name__ == "__main__":
+    for case in [(0, 2, 3, Fraction(1, 3)), (1, 1, 2, Fraction(2, 3)),
+                 (2, 2, 3, Fraction(1)), (3, 1, 2, Fraction(1))]:
+        check_reduction(*case)
     for case in [(3, 3, 1, 2), (4, 4, 1, 2), (3, 6, 1, 3),
                  (3, 6, 2, 3), (5, 5, 2, 5)]:
         check_padding(*case)

@@ -10,7 +10,7 @@ How long can Leiden miss a profitable move? On a graph with seven vertices, the 
 
 *The outside edges identify the profitable pair $S$. Refinement inside $C$ sees a triangle. If either orange vertex merges with $T$, the pair cannot move alone at any later level of that iteration.*
 
-The paper proves the graph and running-time results. The Lean 4 library checks finite steps of the proofs, including a quantitative witness, constrained expansion and a waiting-time comparison. Constructing the full graph families, relating their queues to the finite experiments and proving the asymptotic and complexity theorems are written arguments. [Formal scope](docs/verification.md)
+The Lean 4 library proves the degree reduction for negative cuts and checks finite steps of the convergence proofs, including a quantitative witness, constrained expansion and a waiting-time comparison. The paper constructs the graph families for the waiting bounds, relates their queues to the finite experiments and proves the asymptotic and complexity theorems. [Formal scope](docs/verification.md)
 
 ## Definitions
 
@@ -53,7 +53,7 @@ The [Challenge](Palomar/Challenge.lean) imports mathlib. The [Solution](Palomar/
 | `cycleRank` | The community density inequality gives an explicit quadratic upper root. |
 | `renewal` | The triangle recurrence determines the exact escape probability and the cold waiting estimate. |
 | `hiddenSets` | A laminar history exposes at most two hidden sets at excess one, with a binomial bound at larger excess. |
-| `padding` | Regular bipartite padding preserves every lower bound on the centered cut cost. |
+| `padding` | For rational $0<\alpha<1$ and real $\epsilon>0$, a cyclic bipartite construction preserves the minimum centered cut cost and gives maximum degree at most $\alpha n/2+n^\epsilon$ on the output graph. |
 | `modularityGain` | Pair sums give the volume formula for the gain of a transfer. |
 | `coverSplit` | Bounded sign excursions and exceptional hub visits force a strictly improving split. |
 | `constrainedExpansion` | A legal slot assignment expands small chunk sets and controls the boundary of every vertex cut. |

@@ -26,9 +26,19 @@ python3 scripts/check_sync.py
 
 [Seven.renewal](../Leiden/Seven.lean) starts with a scalar recurrence. The [graph argument](paper/sections/seven.tex) establishes that recurrence. [Nested counts](../Leiden/Robust.lean) take a laminar history as input. [Exposure](../Leiden/Exposure.lean) needs a covering family and bounds for the mass of visits. The written arguments establish these hypotheses from the refinement process.
 
-[Padding.minimum](../Leiden/Padding.lean) assumes a row bound and a shore attaining it. The [cyclic assignment](paper/sections/degree-threshold.tex), the matrix realizing centered cuts, the reduction from Max-Cut and the parameterized search are written proofs. The formal statements do not encode complexity classes.
-
 [Modularity.Cover](../Leiden/Cover.lean) controls the merger price and the final split conditional on sign excursions and exceptional visits. The [two-hub argument](paper/sections/cover.tex) supplies the probability of those conditions. The bounded-degree and restart proofs similarly distinguish finite adaptive trial trees from random orders and requeued visits on a graph.
+
+## Degree reduction for negative cuts
+
+For a simple graph $J$ of order $u$, [`LeidenBounds.padding`](../Palomar/Challenge.lean) uses the centered cost $D_J(X)=\alpha |X|(u-|X|)-E_J(X,\bar X)$. For $\alpha=p/q$ with integers $0<p<q$ and any real $\epsilon>0$, set
+
+$$
+t=(u+1)^{\lceil 1/\epsilon\rceil},\qquad N=qt-u,\qquad d=pt,\qquad n=u+2N.
+$$
+
+[The construction](../Leiden/Padding.lean) joins each left residue modulo $N$ to the right residues at offsets $0$ through $d-1$. Each offset gives a perfect matching, and the matchings are edge-disjoint. In the disjoint union with $J$, the maximum degree is $d\le\alpha n/2+n^\epsilon$. The strict bound $d<\alpha(n-1)$ gives positive singleton costs.
+
+The proof orients a cut so it contains $k\le N$ added vertices. If it contains $v$ input vertices, restricting it to $J$ lowers the cost by at least $\alpha(N-k)(k+2v)$. Conversely, adding the entire left shore to any input cut preserves its cost. The minima therefore agree, so both graphs admit a cut below the same strict thresholds $z$. Taking $z=0$ gives the [negative-cut reduction](paper/sections/degree-threshold.tex). The matrix construction, the reduction from Max-Cut, the complexity classification and the parameterized search are written arguments.
 
 ## Cubic comparison
 
@@ -53,7 +63,7 @@ The [test runner](../scripts/check.sh) invokes each program with assertions enab
 | [general.py](../scripts/checks/general.py) | Initial orders, tie branches, the triangle recurrence, forced merging and split-graph inequalities |
 | [exact.py](../scripts/checks/exact.py) | Exact all-level clique escape probabilities, signed cuts and balanced blocks |
 | [labelled.py](../scripts/checks/labelled.py) | Independent labelled computation without quotienting the states by permutation symmetry |
-| [padding.py](../scripts/checks/padding.py) | Mixed cuts in cyclic bipartite padding and individual gain signs at mediants |
+| [padding.py](../scripts/checks/padding.py) | Degree bounds, singleton costs and cut minima on padded graphs, mixed shore bounds and individual gain signs at mediants |
 | [modularity.py](../scripts/checks/modularity.py) | Move counts, destinations and finite escape bounds in the hub and dense families |
 | [degrees.py](../scripts/checks/degrees.py) | Integer and rational parameter checks without materializing asymptotic graphs |
 | [escape.py](../scripts/checks/escape.py) | Cell entry, imbalance, cubic inequalities and leading-constant parameters |

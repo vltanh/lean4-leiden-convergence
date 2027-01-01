@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.SimpleGraph.Sum
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.Pi
@@ -18,7 +20,7 @@ the growth of such a block and the probability of exposing a hidden set.
 The cubic construction uses a constrained permutation of slots and a finite
 waiting experiment. A marked center represents a pair that refinement forces
 across a cut. The experiment counts only successful entry followed by missed
-attempts. The graph realization and the coupling to the full queue are in the
+attempts. The cubic graph and its coupling to the full queue are in the
 manuscript. All probabilities here are finite sums.
 -/
 
@@ -74,21 +76,30 @@ theorem hiddenSets {V : Type*} [DecidableEq V] (C : Finset V)
       (good h).card ≤ 4*h * ∑ j ∈ range (2*h+1), (2*k).choose j := by
   sorry
 
-/-- A regular bipartite component of order 2N preserves every lower bound
-on the complement cut cost. Orient the cut so at most N of the added
-vertices lie in Y. The set L realizes equality for every original X. -/
-theorem padding {V W : Type*} [Fintype V] [Fintype W] [DecidableEq W]
-    {α : ℝ} (ha : 0 ≤ α) (N : ℕ) (size : Fintype.card W = 2*N)
-    (edges : W → W → ℝ) (nonneg : ∀ x y, 0 ≤ edges x y)
-    (degree : ∀ x, ∑ y, edges x y ≤ α * (N + (Fintype.card V : ℝ)))
-    (L : Finset W) (half : L.card = N)
-    (full : ∀ x ∈ L, ∑ y ∈ Lᶜ, edges x y = α * (N + (Fintype.card V : ℝ)))
-    (cut : Finset V → ℝ) (z : ℝ) :
-    (∀ X : Finset V, z ≤ α * X.card * ((Fintype.card V : ℝ) - X.card) - cut X) ↔
-    (∀ (X : Finset V) (Y : Finset W), Y.card ≤ N →
-      z ≤ α * (X.card + (Y.card : ℝ)) *
-        ((Fintype.card V : ℝ) + Fintype.card W - X.card - Y.card) -
-        (cut X + ∑ x ∈ Y, ∑ y ∈ Yᶜ, edges x y)) := by
+open scoped Classical in
+/-- Degree threshold reduction for centered cuts. For α = p/q, add a
+disjoint bipartite graph on cyclic offsets 0 through d-1. The output
+has maximum degree at most αn/2 + n^ε and strictly positive singleton
+costs. Every strict cut threshold z is preserved, including z = 0. -/
+theorem padding {V : Type*} [Fintype V] [DecidableEq V] (J : SimpleGraph V)
+    (p q : ℕ) (hp : 0 < p) (hpq : p < q) (ε : ℝ) (he : 0 < ε) :
+    let α := (p : ℝ) / q
+    let u := Fintype.card V
+    let t := (u+1)^⌈1/ε⌉₊
+    let N := q*t-u
+    let d := p*t
+    let n := u+2*N
+    ∃ H : SimpleGraph (Fin N ⊕ Fin N),
+      (∀ i j, ¬ H.Adj (.inl i) (.inl j) ∧ ¬ H.Adj (.inr i) (.inr j) ∧
+        (H.Adj (.inl i) (.inr j) ↔ (j-i).val < d)) ∧
+      H.IsRegularOfDegree d ∧
+      let G := J ⊕g H
+      G.maxDegree = d ∧ (d : ℝ) ≤ α*n/2 + (n : ℝ)^ε ∧ (d : ℝ) < α*((n : ℝ)-1) ∧
+      ∀ z : ℝ,
+        (∃ X : Finset V, α*X.card*((u : ℝ)-X.card) -
+          (∑ i ∈ X, ∑ j ∈ Xᶜ, if J.Adj i j then (1 : ℝ) else 0) < z) ↔
+        (∃ Y : Finset (V ⊕ (Fin N ⊕ Fin N)), α*Y.card*((n : ℝ)-Y.card) -
+          (∑ i ∈ Y, ∑ j ∈ Yᶜ, if G.Adj i j then (1 : ℝ) else 0) < z) := by
   sorry
 
 /-- The unnormalized modularity move identity, with M the total volume. -/

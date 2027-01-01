@@ -11,7 +11,7 @@
 | [Seven](../Leiden/Seven.lean), [Graph](../Leiden/Graph.lean), [Ballot](../Leiden/Ballot.lean), [Entry](../Leiden/Entry.lean), [Queue](../Leiden/Queue.lean) | Move signs, renewal calculation, sampling without replacement, score comparisons and queue invariants |
 | [Hierarchy](../Leiden/Hierarchy.lean), [Labels](../Leiden/Labels.lean), [Robust](../Leiden/Robust.lean), [Time](../Leiden/Time.lean), [Scale](../Leiden/Scale.lean), [Mean](../Leiden/Mean.lean) | Nested packing, label symmetry, large gains, survival and expectation estimates |
 | [Switch](../Leiden/Switch.lean) | Anchor inequalities, Gram identity, discrepancy and rounding bounds |
-| [Padding](../Leiden/Padding.lean) | Cut bounds and attainment for a regular auxiliary component |
+| [Padding](../Leiden/Padding.lean) | Cyclic bipartite graphs, the degree bound for the disjoint sum and preservation of the minimum centered cut cost |
 
 ## Modularity
 

@@ -21,14 +21,21 @@ logarithmic additive slack admits polynomial time.
 \end{theorem}
 
 \begin{proof}
-Start with an arbitrary complement instance of order $u$. Add a
-disjoint regular bipartite component with shores of size $N$ and
-degree $d=\alpha(N+u)$. Choose $N$ so $d$ is integral,
-$u\le d\le N$ and $\alpha u/2\le(2N+u)^\epsilon$. It suffices to
-take a large enough polynomial in $u$ and round up in the prescribed
-residue class. Join each left vertex to the $d$ cyclic offsets
-$0,\ldots,d-1$ on the right. At order $n=2N+u$ the maximum degree
-is $d=\alpha n/2+\alpha u/2$, as required.
+Let $J$ be an arbitrary complement instance of order $u$. Write
+$\alpha=p/q$ with integers $0<p<q$. For any real $\epsilon>0$ put
+\[
+ t=(u+1)^{\lceil 1/\epsilon\rceil},\qquad
+ N=qt-u,\qquad d=pt,\qquad n=u+2N.
+\]
+Since $t\ge u+1$, we have $u<d<N$ and $d=\alpha(N+u)$.
+Form $J'$ by adding a disjoint bipartite graph with each shore
+indexed by $\mathbb Z/N\mathbb Z$. Join left vertex $i$ to right
+vertex $j$ if $j-i$ is one of $0,\ldots,d-1$ modulo $N$.
+Each offset gives a perfect matching, and the matchings are
+edge-disjoint. Thus $\Delta(J')=d=\alpha n/2+\alpha u/2$.
+Since $n\ge t$, we have $n^\epsilon\ge u+1$. For fixed $p,q,\epsilon$
+the order $n$ is polynomial in $u$ and the edges can be listed in
+polynomial time.
 
 Orient a cut so its chosen shore contains $k\le N$ added vertices
 and let $v$ be its original vertex count. At most $kd$ added edges
@@ -37,14 +44,20 @@ cross. Relative to the original cut, the increase in cost is at least
  \alpha\big[k(2N-k)+k(u-v)+(2N-k)v\big]-kd
  =\alpha(N-k)(k+2v)\ge0.
 \end{equation}
-Adding exactly the left shore to any original cut attains zero
-increase. The minimum cost is therefore preserved exactly.
-The reduction preserves singleton safety for large outputs since
-$d<\alpha(n-1)$. In the complement every original vertex is adjacent
-to every added vertex, so the CPM graph has diameter at most two.
+Adding exactly the left shore to any original cut gives $k=N$ and
+$Nd$ crossing edges in the added graph, hence zero increase. This gives
+\begin{equation}\label{eq:degree-reduction}
+ \Delta(J')=d\le\alpha n/2+n^\epsilon,\qquad
+ \min_{S\subseteq V(J')} D_{J'}(S)=\min_{X\subseteq V(J)}D_J(X).
+\end{equation}
+Thus $J'$ has a cut of cost strictly below $z$ if and only if $J$
+does. Taking $z=0$ transfers hardness from Theorem~\ref{thm:hard}.
+Every singleton cut in $J'$ has positive cost since $N>1$ gives
+$d<\alpha(n-1)$. For $u>0$ the CPM graph $\overline{J'}$ has
+diameter at most two since every original vertex is adjacent to
+every added vertex.
 
 \smallskip\noindent\textbf{Search near the threshold.}
-
 Include the empty cut among the candidates. It suffices to recover
 a global minimizer of negative cost if one exists. Write its shore
 sizes as $n/2\pm z$ with $z\ge0$. The degree bound on the smaller

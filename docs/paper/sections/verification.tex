@@ -56,10 +56,14 @@ cycle-rank inequalities. \texttt{Seven.lean} checks move signs, solves
 the scalar renewal equation and verifies the numerical lower bound.
 For recognition, \texttt{Switch} proves the terminal inequalities,
 the rectangle bound given a Gram row bound and the rounding estimate.
-Theorem \texttt{Padding.minimum} proves the equivalence of cut lower
-bounds given the row sums and an attaining shore. The construction
-of the centered matrix, the complexity reductions and the parameterized
-search are written arguments.
+For~\eqref{eq:degree-reduction}, \texttt{Padding.parameters} verifies
+the choice of shore size and degree. Theorem \texttt{Padding.cyclic\_regular}
+counts the offsets at each endpoint and \texttt{Padding.cyclic\_cut}
+proves preservation of every strict cut threshold. The compared theorem
+\texttt{LeidenBounds.padding} constructs the disjoint sum and proves
+its maximum degree and the strict singleton bound. The centered matrix,
+the reduction from Max-Cut, the complexity classification and the
+parameterized search are written arguments.
 
 For the main construction, \texttt{Split.lean} proves the cut and gain
 identities, bounds the number of independent vertices that can merge,

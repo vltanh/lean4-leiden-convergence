@@ -3,11 +3,13 @@ version: "v0.4"
 project:
   name: Sharp convergence bounds for Leiden under CPM and modularity
   description: >-
-    Finite estimates for the time until Leiden exposes a profitable subset
-    move. Results include quantitative growth of a minimal improving set,
-    exact renewal and counting bounds for CPM, cut padding, a modularity
-    split criterion, constrained permutation expansion and a finite
-    exponential waiting bound with explicit entry costs.
+    Finite estimates for Leiden refinement include quantitative growth of
+    a minimal improving set, renewal and counting bounds for CPM, a
+    modularity split criterion, constrained permutation expansion and a
+    waiting bound with explicit entry costs. For rational 0 < α < 1
+    and real ε > 0, cyclic bipartite padding transforms any finite
+    simple graph into an n-vertex graph of maximum degree at most
+    αn/2 + n^ε with the same minimum centered cut cost.
   authors: [The-Anh Vu-Le]
   responsible_maintainers:
     - name: The-Anh Vu-Le
@@ -24,7 +26,7 @@ sources:
     relationship: other
     authors: [The-Anh Vu-Le]
     location: docs/paper/main.pdf
-    note: The manuscript gives the graph constructions and interprets the finite estimates.
+    note: The manuscript gives the degree threshold reduction and the graph arguments for the waiting bounds.
   - title: "From Louvain to Leiden: guaranteeing well-connected communities"
     type: paper
     authors: [Vincent A. Traag, Ludo Waltman, Nees Jan van Eck]
@@ -62,12 +64,16 @@ status:
   scope: >-
     The challenge proves a growth inequality for arbitrary symmetric real
     pair scores, a cycle rank inequality, a scalar renewal formula, bounds
-    for laminar families, an equivalence of cut lower bounds, a modularity
-    identity, a deterministic imbalance estimate, constrained expansion
-    and a truncated waiting bound. The last theorem bounds the mass of
-    an event under independent marks and pays a product of entry costs.
-    Graph existence, the coupling to an unrestricted execution, the
-    complexity reductions and asymptotic statements are written proofs.
+    for laminar families, a modularity identity, a deterministic imbalance
+    estimate, constrained expansion and a truncated waiting bound under
+    independent marks and explicit entry costs. For the degree threshold
+    reduction it constructs a regular cyclic bipartite graph, proves
+    the maximum degree and strict singleton bound for the disjoint sum,
+    and shows that a cut of cost below z exists in the input exactly
+    when one exists in the output, for every real z.
+    The Max-Cut reduction, complexity classification, parameterized search,
+    graph families for the waiting bounds, coupling to an unrestricted
+    execution and asymptotic results are written proofs.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -87,13 +93,16 @@ automation:
         hardware: local machine
       prompting_notes: Check the mathematical arguments and strengthen the finite bounds.
   spend_usd: not tracked
-  notes: The maintainer directed the mathematical scope and presentation.
+  notes: The maintainer directed the mathematical scope and presentation. See docs/CREDITS.md.
 
 fidelity:
   divergences: >-
     The renewal law and the laminar history are inputs to the respective
-    theorems. Padding takes a row bound and an attaining shore. The
-    imbalance theorem assumes the sign and exception bounds. The
+    theorems. The padding result covers the graph transformation in
+    Theorem 18 for real ε > 0. Its explicit output order is polynomial
+    for fixed parameters. The complexity claim for fixed rational
+    0 < ε < 1 and the running time analysis are outside the comparator.
+    The imbalance theorem assumes the sign and exception bounds. The
     expansion theorem concerns paths and assignment slots. The waiting
     theorem starts from an event covered by deficient mark sets. The
     graph and queue arguments justifying these hypotheses for the paper's
@@ -102,6 +111,7 @@ review:
   status: agent-reviewed
   reviewers:
     - Automated mathematical review of CPM, modularity and the scope of prior work
+    - Independent automated check of the cyclic construction, degree estimates and cut comparison
   notes: No independent human review is claimed.
 
 alignment:
@@ -127,11 +137,11 @@ alignment:
       module: Palomar.Solution
       status: proved
       note: Cardinality estimates for any given nested history.
-    - source: "eq:padding"
+    - source: "eq:degree-reduction"
       lean: LeidenBounds.padding
       module: Palomar.Solution
       status: proved
-      note: Equivalence for all cut lower bounds under the padding hypotheses.
+      note: Cyclic bipartite construction, maximum degree bound, singleton safety and preservation of every strict cut threshold.
     - source: "sec:mod"
       lean: LeidenBounds.modularityGain
       module: Palomar.Solution
